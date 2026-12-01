@@ -530,3 +530,13 @@ a.card:hover { border-color: var(--green); }
 .quote blockquote { margin: 0; font-size: 18px; line-height: 1.45; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
 .quote figcaption { margin-top: auto; display: flex; align-items: center; gap: 10px; }
 .quote figcaption b { display: block; }
+
+/* Home: lean Foundry side and the three steps */
+@media (min-width: 1180px) { .f-cols.f-lean { height: auto; } }
+.f-lean .f-card { padding: 18px; }
+.f-lean .f-card .t { font-size: 16px; }
+.how { list-style: none; margin: 0; padding: 0; }
+.how li { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.how .mono { font-size: 13px; color: var(--gold); }
+.how b { font-size: 18px; }
+.how li > span:last-child { color: var(--on-dark-2); font-size: 14px; }
