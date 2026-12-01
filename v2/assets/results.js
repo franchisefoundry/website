@@ -38,6 +38,7 @@
     if (a.m !== undefined) out.push(['Hands-on', 'Hands-on, then manager', 'Manager-run'][a.m])
     if (a.g !== undefined) out.push(['1 site', '2–3 sites', 'A group'][a.g])
     if (saved.brand) out.push('Looked at ' + saved.brand)
+    else if (saved.from && saved.fromSector) out.push('Started from ' + saved.from)
     if (out.length) $('brief-chips').innerHTML = out.map(function (t) { return '<span class="brief-chip">' + esc(t) + '</span>' }).join('')
   }
 

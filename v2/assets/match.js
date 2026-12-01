@@ -64,6 +64,10 @@
     var sec = p.get('sector'); if (sec && FOODK.indexOf(sec) >= 0) { st.ans.f = {}; st.ans.f[sec] = true }
     // Came from a brand spotlight: they still match against every brand, and Harry sees which one caught their eye.
     var brand = (p.get('brand') || '').trim().slice(0, 40); if (brand) st.brand = brand
+    // Came from a sector, budget or area link: that answer is a starting point, not a filter.
+    var from = (p.get('from') || '').trim().slice(0, 40)
+    if (!from && sec && FOODK.indexOf(sec) >= 0) from = FOODN[FOODK.indexOf(sec)]
+    if (from) { st.from = from; st.fromSector = !!(sec && FOODK.indexOf(sec) >= 0) }
     Object.keys(st.ans).forEach(function (k) { st.src[k] = 'tap' })
     st.q = firstOpen(st.ans)
     history.replaceState(null, '', location.pathname)
@@ -191,8 +195,11 @@
     go.tabIndex = canGo ? 0 : -1
     $('go-note').textContent = canGo ? 'Or keep going for a sharper list' : 'Answer 2 to unlock'
 
-    $('brand-note').hidden = !st.brand
-    if (st.brand) $('brand-name').textContent = st.brand
+    var note = $('from-note')
+    note.hidden = !st.brand && !st.from
+    if (st.brand) note.innerHTML = '<b>You were looking at ' + esc(st.brand) + '.</b> It’s one option. We’ll score you against it and every other brand we work with, across every sector, and talk it through on your call.'
+    else if (st.from && !st.fromSector) note.innerHTML = '<b>We’ve filled in ' + esc(st.from) + ' for you.</b> Change it any time. We’ll score you against every brand we work with, across every sector.'
+    else if (st.from) note.innerHTML = '<b>You started from ' + esc(st.from) + '.</b> That’s one option, not a filter. We’ll score you against every brand we work with, across every sector, and tell you straight if nothing fits.' + (st.ans.f && !st.ans.f.any ? ' Open to other food types too? Tick them when you get there.' : '')
     $('dots').innerHTML = Q.map(function (q, i) {
       var on = i === qi, has = A[q.id] !== undefined
       return '<span style="width:' + (on ? 22 : 8) + 'px;height:6px;border-radius:3px;background:' + (on ? '#3A4A3A' : has ? '#8FA38F' : '#E3E8E3') + ';transition:all .2s"></span>'
