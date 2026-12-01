@@ -31,8 +31,8 @@ const SECTOR = '/v2/franchises/coffee/'
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
 const list = (arr, href) => arr.map(t => ({ t, href }))
 const start = (t, q) => ({ t, href: '/v2/match/?' + q + '&amp;from=' + encodeURIComponent(t).replace(/%20/g, '+') })
-const SECTORS = [['Quick service', 'sector=qsr'], ['Asian food', 'sector=asian'], ['Desserts', 'sector=dessert'], ['Healthy & bowls', 'sector=healthy']]
-const BUDGETS = [['Under £50k', 'budget=0'], ['£50k to £100k', 'budget=1'], ['£100k to £250k', 'budget=2'], ['£250k+', 'budget=4']]
+const SECTORS = [['Quick service', 'sector=qsr'], ['Bakery', 'sector=bakery'], ['Asian food', 'sector=asian'], ['Desserts', 'sector=dessert'], ['Healthy & bowls', 'sector=healthy']]
+const BUDGETS = [['Under £50k', 'budget=0'], ['£50k to £100k', 'budget=1'], ['£100k to £150k', 'budget=2'], ['£150k to £250k', 'budget=3'], ['£250k+', 'budget=4']]
 const AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol'].map(a => [a, 'area=' + a])
 
 const NAV = [

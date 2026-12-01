@@ -71,6 +71,7 @@
     Object.keys(st.ans).forEach(function (k) { st.src[k] = 'tap' })
     st.q = firstOpen(st.ans)
     history.replaceState(null, '', location.pathname)
+    try { sessionStorage.setItem(STORE, JSON.stringify(st)) } catch (e) {}
   })()
 
   function save() { try { sessionStorage.setItem(STORE, JSON.stringify(st)) } catch (e) {} }
