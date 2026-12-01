@@ -11,10 +11,10 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
   var STORE = 'ffv2-match'
 
-  var KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+  var KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']
   var BUD = [['Under £50k', 0, 50], ['£50k–£100k', 50, 100], ['£100k–£150k', 100, 150], ['£150k–£250k', 150, 250], ['£250k+', 250, 9999]]
-  var FOODK = ['coffee', 'bakery', 'qsr', 'asian', 'healthy', 'dessert', 'any']
-  var FOODN = ['Coffee & drinks', 'Bakery', 'Quick service', 'Asian', 'Healthy & bowls', 'Desserts', 'Open to anything']
+  var FOODK = ['coffee', 'drinks', 'bakery', 'sandwich', 'qsr', 'pizza', 'asian', 'healthy', 'dessert', 'any']
+  var FOODN = ['Coffee', 'Drinks & bubble tea', 'Bakery', 'Sandwiches & delis', 'Quick service', 'Pizza', 'Asian', 'Healthy & bowls', 'Desserts', 'Open to anything']
   var AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol', 'Somewhere else']
   var RULES = ['late', 'weekend', 'big']
   var onKeys = function (v) { return Object.keys(v || {}).filter(function (k) { return v[k] }) }
@@ -56,18 +56,21 @@
   // Prefill from the home and sector forms: ?budget=&area=&start=&sector=
   ;(function prefill() {
     var p = new URLSearchParams(location.search)
-    if (![].concat('budget', 'area', 'start', 'sector', 'brand').some(function (k) { return p.has(k) })) return
+    if (![].concat('budget', 'area', 'start', 'sector', 'brand', 'run', 'from').some(function (k) { return p.has(k) })) return
     var b = Number(p.get('budget')); if (p.get('budget') !== null && b >= 0 && b < BUD.length) st.ans.b = b
     var area = (p.get('area') || '').trim().toLowerCase()
     if (area) { var ai = AREAS.slice(0, 5).map(function (x) { return x.toLowerCase() }).indexOf(area); st.ans.a = ai < 0 ? 5 : ai }
     var s = Number(p.get('start')); if (p.get('start') !== null && s >= 0 && s < 3) st.ans.start = s
     var sec = p.get('sector'); if (sec && FOODK.indexOf(sec) >= 0) { st.ans.f = {}; st.ans.f[sec] = true }
+    // Came from the manager-run page: that's an answer to "how hands-on".
+    var run = Number(p.get('run')); if (p.get('run') !== null && run >= 0 && run < 3) st.ans.m = run
     // Came from a brand spotlight: they still match against every brand, and Harry sees which one caught their eye.
     var brand = (p.get('brand') || '').trim().slice(0, 40); if (brand) st.brand = brand
     // Came from a sector, budget or area link: that answer is a starting point, not a filter.
     var from = (p.get('from') || '').trim().slice(0, 40)
     if (!from && sec && FOODK.indexOf(sec) >= 0) from = FOODN[FOODK.indexOf(sec)]
-    if (from) { st.from = from; st.fromSector = !!(sec && FOODK.indexOf(sec) >= 0) }
+    // A cuisine or a way of running it is "one option"; a budget or area is just filled in.
+    if (from) { st.from = from; st.fromSector = !!(sec && FOODK.indexOf(sec) >= 0) || p.get('kind') === 'format' }
     Object.keys(st.ans).forEach(function (k) { st.src[k] = 'tap' })
     st.q = firstOpen(st.ans)
     history.replaceState(null, '', location.pathname)
@@ -92,7 +95,7 @@
     if (/group/.test(L)) t.g = 2; else if (/second|third|couple of sites|sites|2-3|2–3|a few/.test(L)) t.g = 1; else if (/one site|1 site|single site/.test(L)) t.g = 0
     if (/no hospitality|career change|never worked in|new to all/.test(L)) t.k = 2; else if (/kitchen|pub|restaurant|hospitality|chef/.test(L)) t.k = 0; else if (/retail|managed|director|management/.test(L)) t.k = 1
     var tf = {}
-    ;[['coffee', 0], ['bakery', 1], ['quick service', 2], ['burger', 2], ['chicken', 2], ['asian', 3], ['sushi', 3], ['healthy', 4], ['bowls', 4], ['dessert', 5]].forEach(function (x) { if (L.indexOf(x[0]) >= 0) tf[FOODK[x[1]]] = true })
+    ;[['coffee', 'coffee'], ['bubble tea', 'drinks'], ['juice', 'drinks'], ['smoothie', 'drinks'], ['bakery', 'bakery'], ['sandwich', 'sandwich'], ['deli', 'sandwich'], ['quick service', 'qsr'], ['burger', 'qsr'], ['chicken', 'qsr'], ['pizza', 'pizza'], ['asian', 'asian'], ['sushi', 'asian'], ['healthy', 'healthy'], ['bowls', 'healthy'], ['dessert', 'dessert']].forEach(function (x) { if (L.indexOf(x[0]) >= 0) tf[x[1]] = true })
     if (/food-led/.test(L)) { tf.qsr = true; tf.asian = true; tf.bakery = true; tf.healthy = true }
     if (/not (really )?desserts?/.test(L)) delete tf.dessert
     if (/open to anything|anything/.test(L)) tf = { any: true }

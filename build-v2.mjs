@@ -12,7 +12,10 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSy
 import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
-import { SECTORS as SECTOR_PAGES } from './v2-src/sectors.mjs'
+import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
+// Browse order for the cuisines; anything not listed goes at the end.
+const ORDER = ['coffee', 'drinks', 'bakery', 'sandwiches', 'quick-service', 'pizza', 'asian-food', 'desserts', 'healthy-food']
+const SECTOR_PAGES = [...SECTOR_LIST].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99))
 
 const ROOT = process.cwd()
 const SRC = join(ROOT, 'v2-src', 'pages')
@@ -25,8 +28,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|nbsp);/g, (m, e) => ({ '#39': "'", '#x27': "'", quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]).replace(/\s+/g, ' ').trim()
 
-// Sector links go to the sector guides (v2-src/sectors.mjs). Budget and area links start
-// matching with that answer filled in (the matching page says so), until those pages exist.
+// Cuisine and "how you'd run it" links go to their guides (v2-src/sectors.mjs). Budget and area
+// links start matching with that answer filled in (the matching page says so), until those pages exist.
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
 const list = (arr, href) => arr.map(t => ({ t, href }))
 const start = (t, q) => ({ t, href: '/v2/match/?' + q + '&amp;from=' + encodeURIComponent(t).replace(/%20/g, '+') })
@@ -41,13 +44,14 @@ const NAV = [
   { k: 'about', t: 'About', href: '/v2/about/' }
 ]
 const MEGA = [
-  { h: 'BY SECTOR', items: SECTOR_PAGES.map(x => ({ t: x.short, href: `/v2/franchises/${x.slug}/` })).concat([{ t: 'All sectors', href: '/v2/franchises/' }]) },
+  { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: x.menu || x.short, href: `/v2/franchises/${x.slug}/` })) },
+  { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })).concat([{ t: 'Explore all', href: '/v2/franchises/' }]) },
   { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
   { h: 'BY AREA', items: AREAS.slice(0, 4).map(x => start(...x)) },
-  { h: 'LEARN', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties explained', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] }
 ]
 const FOOT = [
-  { h: 'EXPLORE BY SECTOR', items: SECTOR_PAGES.map(x => ({ t: `${x.short} franchises`, href: `/v2/franchises/${x.slug}/` })) },
+  { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: `${x.short} franchises`, href: `/v2/franchises/${x.slug}/` })) },
+  { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
   { h: 'BY AREA', items: AREAS.map(x => start(...x)) },
   { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', href: GUIDE }, { t: 'Funding a franchise', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] },
@@ -345,19 +349,114 @@ function sectorPage(x) {
 
   <section class="rule-t">
     <div class="wrap" style="padding-top:40px;padding-bottom:64px">
-      <div class="kicker" style="margin-bottom:12px">OTHER SECTORS</div>
+      <div class="kicker" style="margin-bottom:12px">OTHER CUISINES</div>
       <div class="row" style="gap:8px">${others.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.short)} franchises</a>`).join('')}</div>
+      <div class="kicker" style="margin:24px 0 12px">HOW YOU’D RUN IT</div>
+      <div class="row" style="gap:8px">${FORMATS.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.name)}</a>`).join('')}</div>
     </div>
   </section>
 </main>`
   return page({ title: `${x.short} franchises in the UK: what to know first · Franchise Foundry`, description: `What ${lower} franchises cost across the UK, the formats, what day-to-day looks like, and how to tell if one suits you.`, active: 'find' }, body, `/v2/franchises/${x.slug}/`)
 }
-for (const x of SECTOR_PAGES) {
+function formatPage(x) {
+  const cap = x.name, lower = x.noun
+  const others = FORMATS.filter(o => o !== x)
+  const bySlug = Object.fromEntries(SECTOR_PAGES.map(c => [c.slug, c]))
+  const matchHref = `/v2/match/?kind=format&amp;from=${encodeURIComponent(x.name).replace(/%20/g, '+')}${x.run !== undefined ? `&amp;run=${x.run}` : ''}`
+  const faq = [[`How much does a ${lower} franchise cost?`, '[UK market range, and what drives it: kit, site, fit-out.]']].concat(x.faq)
+    .concat([[`Will matching only show me ${lower} franchises?`, `No. It’s where you started, not a filter. We score you against every brand we work with, however it runs, and tell you honestly if nothing fits.`]])
+  const body = `<main id="main">
+  <section class="gridbg rule-b">
+    <nav aria-label="Breadcrumb" class="wrap crumb" style="padding-top:20px"><a href="/v2/">Home</a><span aria-hidden="true">/</span><a href="/v2/franchises/">Explore franchising</a><span aria-hidden="true">/</span><span aria-current="page">${esc(cap)}</span></nav>
+    <div class="wrap split" style="--min:480px;--gap:40px 56px;padding-top:28px;padding-bottom:64px">
+      <div class="stack" style="--gap:20px">
+        <div class="eyebrow"><span class="d">◆</span> How you’d run it · ${esc(cap)}</div>
+        <h1 style="font-size:clamp(40px,5.4vw,68px);line-height:.98;letter-spacing:-.05em;font-weight:700">${esc(cap)} franchises: what to know first</h1>
+        <p class="lede mw-560">${esc(x.lede)}</p>
+        <div class="facts" style="--min:140px">
+          <div><div class="k">TYPICAL INVESTMENT</div><div class="v" style="font-size:15px">${MONEY}</div></div>
+          <div><div class="k">TYPICAL TEAM</div><div class="v" style="font-size:15px">${esc(x.team)}</div></div>
+          <div><div class="k">HOURS</div><div class="v" style="font-size:15px">${esc(x.hours)}</div></div>
+        </div>
+        <div class="mono label" style="font-size:11px">UK market ranges, not one brand’s figures · updated [Month 2026]</div>
+      </div>
+      <div class="dark stack" style="--gap:14px;padding:24px;border-radius:20px">
+        <div class="kicker">◆ FREE · ABOUT 4 MINUTES</div>
+        <div style="font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em">${esc(x.short)}’s one way to run it. Let’s find what fits you.</div>
+        <p style="font-size:14px;color:var(--on-dark)">We’ll score you against every brand we work with, however it runs. If nothing fits, we’ll tell you straight.</p>
+        <a class="btn btn-gold btn-lg" href="${matchHref}">Start matching <span aria-hidden="true">↗</span></a>
+        <div class="xs" style="color:var(--on-dark-2);text-align:center">Free. Ben or Harry talks it through with you on a 20-minute call.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:80px;padding-bottom:56px">
+    <h2 class="h3" style="margin-bottom:8px">Where it works</h2>
+    <p class="muted mb-24">The cuisines where this way of running a franchise is common.</p>
+    <div class="auto" style="--min:260px;--gap:12px">
+      ${x.works.map(w => { const c = bySlug[w[0]]; return c ? `<a class="card stack" style="--gap:6px;padding:18px;border-radius:14px" href="/v2/franchises/${c.slug}/"><b>${esc(c.short)} franchises</b><span class="small muted">${esc(w[1])}</span></a>` : '' }).join('\n      ')}
+    </div>
+  </section>
+
+  <section class="surface">
+    <div class="wrap split" style="padding-top:72px;padding-bottom:72px">
+      <div>
+        <div class="row" style="gap:12px">
+          <span class="avatar">${esc(x.author.charAt(0))}</span>
+          <div><div class="kicker green">OUR TAKE</div><div class="muted" style="font-size:14px">${esc(x.author)}, co-founder</div></div>
+        </div>
+        <h2 class="h3 mt-16">What we look at before recommending one.</h2>
+      </div>
+      <ol class="rules sm">
+        ${x.take.map((t, i) => `<li><span class="n">0${i + 1}</span><div><div class="t">${esc(t[0])}</div><div class="muted">${esc(t[1])}</div></div></li>`).join('\n        ')}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top:80px">
+    <div class="card split" style="--min:380px;--gap:24px 48px;--align:center;padding:32px;border-radius:20px">
+      <div>
+        <div class="kicker gold">NOT SURE IT’S FOR YOU?</div>
+        <h2 class="h3 mt-10">It’s one way to run a franchise. There are others.</h2>
+      </div>
+      <div class="stack" style="--gap:14px">
+        <p class="muted">${esc(x.alt)} Matching looks at every option, so you see what fits your budget, area and life.</p>
+        <div class="row"><a class="btn btn-primary" href="${matchHref}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare options ↗</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap split" style="--gap:40px 56px;padding-top:80px;padding-bottom:64px">
+    <div>
+      <h2 class="h3">${esc(cap)} franchise questions</h2>
+      <div class="stack mt-24" style="--gap:10px">
+        <a class="card between" style="align-items:center;gap:12px;padding:14px 16px;border-radius:12px" href="${GUIDE}"><span><span class="mono" style="display:block;font-size:10px;color:var(--green)">GUIDE</span><b style="font-weight:600">How to buy a franchise in the UK</b></span><span aria-hidden="true">↗</span></a>
+        <a class="card between" style="align-items:center;gap:12px;padding:14px 16px;border-radius:12px" href="/v2/guides/"><span><span class="mono" style="display:block;font-size:10px;color:var(--green)">GUIDES</span><b style="font-weight:600">Everything we’ve written for franchisees</b></span><span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="faq" data-faq>
+      ${faq.map((q, i) => `<div><button type="button" data-q aria-expanded="${i === 0}">${esc(q[0])}</button><p class="a">${esc(q[1])}</p></div>`).join('\n      ')}
+    </div>
+  </section>
+
+  <section class="rule-t">
+    <div class="wrap" style="padding-top:40px;padding-bottom:64px">
+      <div class="kicker" style="margin-bottom:12px">OTHER WAYS TO RUN IT</div>
+      <div class="row" style="gap:8px">${others.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.name)}</a>`).join('')}</div>
+      <div class="kicker" style="margin:24px 0 12px">BY CUISINE</div>
+      <div class="row" style="gap:8px">${SECTOR_PAGES.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.short)} franchises</a>`).join('')}</div>
+    </div>
+  </section>
+</main>`
+  return page({ title: `${cap} franchises: what to know first · Franchise Foundry`, description: x.lede, active: 'find' }, body, `/v2/franchises/${x.slug}/`)
+}
+
+for (const [list, make] of [[SECTOR_PAGES, sectorPage], [FORMATS, formatPage]]) for (const x of list) {
   const dest = join(OUT, 'franchises', x.slug, 'index.html')
   mkdirSync(dirname(dest), { recursive: true })
-  writeFileSync(dest, sectorPage(x))
+  writeFileSync(dest, make(x))
 }
-log(`wrote ${SECTOR_PAGES.length} sector guides from v2-src/sectors.mjs`)
+log(`wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs`)
 
 const GUIDES = loadGuides()
 const FEATURED = GUIDES.find(g => g.featured) || GUIDES[0]
@@ -376,9 +475,10 @@ const MARKERS = {
   'guides:list': () => GUIDES.filter(g => g !== FEATURED).map(guideCard).join('\n      '),
   'guides:count': () => `${GUIDES.length - (FEATURED ? 1 : 0)} GUIDES`,
   'sectors:cards': () => SECTOR_PAGES.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker green">${esc(x.name.toUpperCase())}</span><b>${esc(x.short)} franchises</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team)} · ${x.formats.length} FORMATS</span></a>`).join('\n      '),
+  'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team.toUpperCase())} · ${esc(x.hours.toUpperCase())}</span></a>`).join('\n      '),
   'guides:latest': () => GUIDES.slice(0, 3).map(g => guideCard(g).replace(' sm"', '"')).join('\n      '),
 }
-const fill = src => src.replace(/<!--((?:guides|sectors):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
+const fill = src => src.replace(/<!--((?:guides|sectors|formats):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
 
 for (const g of GUIDES) {
   const dest = join(OUT, 'guides', g.slug, 'index.html')
