@@ -193,7 +193,7 @@ a.card:hover { border-color: var(--green); }
 .nav .m-only { display: none; }
 .menu-btn { display: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; }
 .mega { border-top: 1px solid var(--line); background: #fff; }
-.mega-in { padding: 24px var(--gut) 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 24px; max-width: 1328px; margin: 0 auto; }
+.mega-in { padding: 24px var(--gut) 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 24px; max-width: 1328px; margin: 0 auto; }
 .mega-cta { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 20px; border-radius: 14px; background: var(--deep); color: #fff; text-decoration: none; }
 .mega-cta .k { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--gold-soft); }
 .mega-cta .t { font-size: 20px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
