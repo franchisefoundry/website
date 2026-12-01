@@ -56,12 +56,14 @@
   // Prefill from the home and sector forms: ?budget=&area=&start=&sector=
   ;(function prefill() {
     var p = new URLSearchParams(location.search)
-    if (![].concat('budget', 'area', 'start', 'sector').some(function (k) { return p.has(k) })) return
+    if (![].concat('budget', 'area', 'start', 'sector', 'brand').some(function (k) { return p.has(k) })) return
     var b = Number(p.get('budget')); if (p.get('budget') !== null && b >= 0 && b < BUD.length) st.ans.b = b
     var area = (p.get('area') || '').trim().toLowerCase()
     if (area) { var ai = AREAS.slice(0, 5).map(function (x) { return x.toLowerCase() }).indexOf(area); st.ans.a = ai < 0 ? 5 : ai }
     var s = Number(p.get('start')); if (p.get('start') !== null && s >= 0 && s < 3) st.ans.start = s
     var sec = p.get('sector'); if (sec && FOODK.indexOf(sec) >= 0) { st.ans.f = {}; st.ans.f[sec] = true }
+    // Came from a brand spotlight: they still match against every brand, and Harry sees which one caught their eye.
+    var brand = (p.get('brand') || '').trim().slice(0, 40); if (brand) st.brand = brand
     Object.keys(st.ans).forEach(function (k) { st.src[k] = 'tap' })
     st.q = firstOpen(st.ans)
     history.replaceState(null, '', location.pathname)
@@ -189,6 +191,8 @@
     go.tabIndex = canGo ? 0 : -1
     $('go-note').textContent = canGo ? 'Or keep going for a sharper list' : 'Answer 2 to unlock'
 
+    $('brand-note').hidden = !st.brand
+    if (st.brand) $('brand-name').textContent = st.brand
     $('dots').innerHTML = Q.map(function (q, i) {
       var on = i === qi, has = A[q.id] !== undefined
       return '<span style="width:' + (on ? 22 : 8) + 'px;height:6px;border-radius:3px;background:' + (on ? '#3A4A3A' : has ? '#8FA38F' : '#E3E8E3') + ';transition:all .2s"></span>'
