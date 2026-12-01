@@ -26,6 +26,12 @@
       document.addEventListener('click', function (e) { if (!head.contains(e.target)) setMega(false) })
     }
 
+    // Footer columns and guide contents: folded on phones, open above
+    var phone = window.matchMedia('(max-width: 720px)')
+    var syncFolds = function () { $$('details[data-m-fold]').forEach(function (d) { d.open = !phone.matches }) }
+    syncFolds()
+    if (phone.addEventListener) phone.addEventListener('change', syncFolds)
+
     // FAQ accordions: one open at a time, the first open to start
     $$('[data-faq]').forEach(function (faq) {
       var items = $$('[data-q]', faq)
