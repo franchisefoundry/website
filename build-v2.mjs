@@ -24,10 +24,16 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|nbsp);/g, (m, e) => ({ '#39': "'", '#x27': "'", quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]).replace(/\s+/g, ' ').trim()
 
-// Only one sector page and one guide are built so far: their links point at the templates.
+// Only the coffee sector guide and one launch guide are built so far. Every other sector,
+// budget or area link starts matching with that answer filled in as a starting point (the
+// matching page says so), rather than landing on a page about something else.
 const SECTOR = '/v2/franchises/coffee/'
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
 const list = (arr, href) => arr.map(t => ({ t, href }))
+const start = (t, q) => ({ t, href: '/v2/match/?' + q + '&amp;from=' + encodeURIComponent(t).replace(/%20/g, '+') })
+const SECTORS = [['Quick service', 'sector=qsr'], ['Bakery', 'sector=bakery'], ['Asian food', 'sector=asian'], ['Desserts', 'sector=dessert'], ['Healthy & bowls', 'sector=healthy']]
+const BUDGETS = [['Under £50k', 'budget=0'], ['£50k to £100k', 'budget=1'], ['£100k to £150k', 'budget=2'], ['£150k to £250k', 'budget=3'], ['£250k+', 'budget=4']]
+const AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol'].map(a => [a, 'area=' + a])
 
 const NAV = [
   { k: 'work', t: 'Who we work with', href: '/v2/brands/' },
@@ -37,15 +43,15 @@ const NAV = [
   { k: 'about', t: 'About', href: '/v2/about/' }
 ]
 const MEGA = [
-  { h: 'BY SECTOR', items: list(['Coffee & drinks', 'Quick service', 'Asian food', 'Desserts', 'Healthy & bowls'], SECTOR) },
-  { h: 'BY BUDGET', items: list(['Under £50k', '£50k to £100k', '£100k to £250k', '£250k+'], SECTOR) },
-  { h: 'BY AREA', items: list(['London', 'Manchester', 'Birmingham', 'Leeds', 'All areas'], SECTOR) },
+  { h: 'BY SECTOR', items: [{ t: 'Coffee & drinks', href: SECTOR }].concat(SECTORS.map(x => start(...x))) },
+  { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
+  { h: 'BY AREA', items: AREAS.slice(0, 4).map(x => start(...x)) },
   { h: 'LEARN', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties explained', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] }
 ]
 const FOOT = [
-  { h: 'FRANCHISES BY SECTOR', items: list(['Coffee franchises', 'Quick service franchises', 'Asian food franchises', 'Dessert franchises', 'Healthy food franchises'], SECTOR) },
-  { h: 'BY BUDGET', items: list(['Under £50k', '£50k to £100k', '£100k to £250k', 'Manager-run franchises'], SECTOR) },
-  { h: 'BY AREA', items: list(['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol'], SECTOR) },
+  { h: 'EXPLORE BY SECTOR', items: [{ t: 'Coffee franchises', href: SECTOR }].concat(SECTORS.map(x => start(...x))) },
+  { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
+  { h: 'BY AREA', items: AREAS.map(x => start(...x)) },
   { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', href: GUIDE }, { t: 'Funding a franchise', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] },
   { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: '/v2/login/' }] }
 ]
@@ -65,7 +71,7 @@ function header(active) {
   <div class="bar-in">
     <a class="brand" href="/v2/">${LOGO()}<b>Franchise Foundry</b></a>
     <nav class="nav" id="site-nav" aria-label="Main">
-      <button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Find a franchise <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       ${nav}
       <a class="m-only" href="/v2/login/">Log in</a>
       <a class="m-only" href="/v2/match/" style="font-weight:700">Start matching ↗</a>
@@ -78,7 +84,7 @@ function header(active) {
   </div>
   <div class="mega" id="mega" hidden>
     <div class="mega-in">
-      <a class="mega-cta" href="/v2/match/"><span class="k">◆ FREE · ABOUT 4 MINUTES</span><span class="t">Get matched with brands that fit you</span><span class="go">Start matching ↗</span></a>
+      <a class="mega-cta" href="/v2/match/"><span class="k">◆ FREE · ABOUT 4 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
       ${mega}
     </div>
   </div>
