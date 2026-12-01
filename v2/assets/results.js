@@ -1,6 +1,7 @@
 // Franchise Foundry v2: match results, three quick questions, book the call.
 // Ported from the Results v3 board. The shortlist is example data until the
 // matching service is wired in; the brief chips come from the answers saved on /v2/match/.
+// Downsides and the lower-scoring brands are left for the call, so the page doesn't put people off first.
 (function () {
   'use strict'
   var $ = function (id) { return document.getElementById(id) }
@@ -8,14 +9,11 @@
 
   var M = [
     { code: 'A', sector: 'Quick service', s: 93, inv: '£110–150k', terr: 'Manchester open', line: 'Built for a manager from year two. Closes by 9pm.',
-      f: [97, 100, 100, 100, 100], why: [['Middle of your budget, room for working capital', 'BRAND FEES · 2026'], ['Manager-run from year two is the norm', 'FRANCHISEE CALLS'], ['Three owners already run 2+ sites', 'BRAND DATA']],
-      watch: 'Royalty plus marketing levy is on the high side. Ask how that lands at your expected turnover.' },
+      f: [97, 100, 100, 100, 100], why: [['Middle of your budget, room for working capital', 'BRAND FEES · 2026'], ['Manager-run from year two is the norm', 'FRANCHISEE CALLS'], ['Three owners already run 2+ sites', 'BRAND DATA']] },
     { code: 'G', sector: 'Bakery', s: 92, inv: '£120–150k', terr: 'Open', line: 'Daytime only. Clear path to a second site.',
-      f: [90, 100, 100, 100, 100], why: [['Daytime trade, no late nights', 'BRAND DATA'], ['Your kitchen background is a real edge here', 'YOUR STORY'], ['Second-site support built into the agreement', 'AGREEMENT SUMMARY']],
-      watch: 'Early starts. Ask what year one really looks like before you can step back.' },
+      f: [90, 100, 100, 100, 100], why: [['Daytime trade, no late nights', 'BRAND DATA'], ['Your kitchen background is a real edge here', 'YOUR STORY'], ['Second-site support built into the agreement', 'AGREEMENT SUMMARY']] },
     { code: 'B', sector: 'Coffee & drinks', s: 89, inv: '£90–130k', terr: '2 areas open', line: 'Lowest spend, so the most left in reserve.',
-      f: [100, 100, 100, 75, 100], why: [['Leaves the most in reserve', 'BRAND FEES · 2026'], ['Simple menu, small team', 'BRAND DATA'], ['Strong weekday trade near offices', 'SITE P&LS']],
-      watch: 'Less food-led than you asked for. Margins hinge on rent, so ask for P&Ls from sites like yours.' }
+      f: [100, 100, 100, 75, 100], why: [['Leaves the most in reserve', 'BRAND FEES · 2026'], ['Simple menu, small team', 'BRAND DATA'], ['Strong weekday trade near offices', 'SITE P&LS']] }
   ]
   var FL = ['Budget', 'Area', 'How you’ll run it', 'Sector', 'Growth plan']
   var A = [
@@ -39,6 +37,7 @@
     if (a.a !== undefined) out.push(AREAS[a.a])
     if (a.m !== undefined) out.push(['Hands-on', 'Hands-on, then manager', 'Manager-run'][a.m])
     if (a.g !== undefined) out.push(['1 site', '2–3 sites', 'A group'][a.g])
+    if (saved.brand) out.push('Looked at ' + saved.brand)
     if (out.length) $('brief-chips').innerHTML = out.map(function (t) { return '<span class="brief-chip">' + esc(t) + '</span>' }).join('')
   }
 
@@ -63,7 +62,6 @@
       return '<div class="factor"><span>' + FL[i] + '</span><span class="bar"><span style="width:' + v + '%;height:6px;background:' + c + '"></span></span><span class="mono" style="font-size:12px;text-align:right">' + v + '</span></div>'
     }).join('')
     $('why').innerHTML = s.why.map(function (w) { return '<div class="between" style="gap:12px;padding:7px 0;border-top:1px solid var(--grid);font-size:13px;flex-wrap:nowrap;align-items:baseline"><span>' + esc(w[0]) + '</span><span class="mono label" style="flex:0 0 auto;font-size:10px">' + esc(w[1]) + '</span></div>' }).join('')
-    $('watch').textContent = s.watch
 
     var out = used() >= MAX
     $('asks').innerHTML = A.map(function (x, i) {
@@ -108,12 +106,6 @@
       st.custom.push(q)
       st.ask = { q: q, a: 'Good one. That needs the detail we go through on your call, so I’ve passed it straight to Harry rather than guess.', src: ['SAVED FOR YOUR CALL'] }
       $('ask-input').value = ''; render()
-    })
-    $('lower-btn').addEventListener('click', function () {
-      var open = $('lower').hidden
-      $('lower').hidden = !open
-      this.setAttribute('aria-expanded', String(open))
-      this.textContent = open ? 'Hide them ↑' : 'Show them ↓'
     })
     $('slots').addEventListener('click', function (e) { var b = e.target.closest('[data-slot]'); if (b) { st.slot = Number(b.getAttribute('data-slot')); st.booked = false; render() } })
     $('book-btn').addEventListener('click', function () { st.booked = true; render() })

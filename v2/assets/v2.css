@@ -521,3 +521,12 @@ a.card:hover { border-color: var(--green); }
 .prose.cms th, .prose.cms td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
 .prose.cms hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
 .prose.cms .inline-cta { margin: 28px 0 8px; }
+
+/* Founders strip and testimonials (home, for brands) */
+.founder { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; }
+.founder-photo { flex: 0 0 auto; width: 72px; height: 88px; align-items: center; justify-content: center; padding: 0; border-radius: 12px; }
+.founder b { display: block; font-size: 18px; }
+.quote { margin: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-style: dashed; border-color: var(--line-3); }
+.quote blockquote { margin: 0; font-size: 18px; line-height: 1.45; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.quote figcaption { margin-top: auto; display: flex; align-items: center; gap: 10px; }
+.quote figcaption b { display: block; }
