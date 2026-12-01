@@ -102,7 +102,7 @@ function footer() {
         <span style="color:var(--gold-soft);font-weight:600">Discover. Connect. Franchise.</span>
         <a href="mailto:connect@franchisefoundry.co.uk" style="color:#fff;text-decoration:none">connect@franchisefoundry.co.uk</a>
       </div>
-      ${FOOT.map(c => `<div><h2>${c.h}</h2><ul>${links(c.items)}</ul></div>`).join('\n      ')}
+      ${FOOT.map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
     </div>
     <div class="legal">
       <span>© ${new Date().getFullYear()} Franchise Foundry · [Company number] · [Registered address]</span>
@@ -152,11 +152,11 @@ function page(meta, body, url) {
 ${schema(meta, body, url)}
 ${scripts}
 </head>
-<body${meta.bodyClass ? ` class="${meta.bodyClass}"` : ''}>
+<body${(() => { const c = [meta.bodyClass, !app && !meta.noBar ? 'has-m-bar' : ''].filter(Boolean).join(' '); return c ? ` class="${c}"` : '' })()}>
 <a class="skip" href="#main">Skip to content</a>
 ${strip_()}
 ${app ? '' : header(meta.active) + '\n'}${body.trim()}
-${app ? '' : footer() + '\n'}</body>
+${app ? '' : footer() + '\n'}${!app && !meta.noBar ? '<div class="m-bar"><small>FREE<br>ABOUT 4 MIN</small><a class="btn btn-primary" href="/v2/match/">Start matching <span aria-hidden="true">↗</span></a></div>\n' : ''}</body>
 </html>
 `
 }
@@ -238,7 +238,7 @@ function guidePage(g, all) {
     </div>
   </header>
   <div class="wrap-narrow guide-body">
-    ${toc.length >= 3 ? `<nav aria-label="On this page" class="toc"><div class="kicker" style="margin-bottom:10px">ON THIS PAGE</div><ol>${toc.map((t, i) => `<li><a href="#${t.id}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(t.text)}</a></li>`).join('')}</ol></nav>` : ''}
+    ${toc.length >= 3 ? `<nav aria-label="On this page" class="toc"><details data-m-fold open><summary class="kicker" style="margin-bottom:10px;cursor:pointer">ON THIS PAGE</summary><ol>${toc.map((t, i) => `<li><a href="#${t.id}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(t.text)}</a></li>`).join('')}</ol></details></nav>` : ''}
     <article class="prose cms">
 ${html}
       <div class="card row" style="margin-top:48px;gap:16px;padding:22px;border-radius:18px">
@@ -297,10 +297,10 @@ function sectorPage(x) {
     <h2 class="h3" style="margin-bottom:8px">${esc(x.short)} formats, side by side</h2>
     <p class="muted mb-24">The format changes the money, the hours and the team more than the brand does.</p>
     <div class="table-box">
-      <table class="table">
+      <table class="table cards">
         <thead><tr><th scope="col">FORMAT</th><th scope="col">INVESTMENT</th><th scope="col">TEAM</th><th scope="col">HOURS</th><th scope="col">SUITS</th></tr></thead>
         <tbody>
-          ${x.formats.map(f => `<tr><td style="font-weight:700">${esc(f[0])}</td><td class="mono">${MONEY}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td class="muted">${esc(f[3])}</td></tr>`).join('\n          ')}
+          ${x.formats.map(f => `<tr><td style="font-weight:700">${esc(f[0])}</td><td class="mono" data-label="INVESTMENT">${MONEY}</td><td data-label="TEAM">${esc(f[1])}</td><td data-label="HOURS">${esc(f[2])}</td><td class="muted" data-label="SUITS">${esc(f[3])}</td></tr>`).join('\n          ')}
         </tbody>
       </table>
     </div>
@@ -350,9 +350,9 @@ function sectorPage(x) {
   <section class="rule-t">
     <div class="wrap" style="padding-top:40px;padding-bottom:64px">
       <div class="kicker" style="margin-bottom:12px">OTHER CUISINES</div>
-      <div class="row" style="gap:8px">${others.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.short)} franchises</a>`).join('')}</div>
+      <div class="row scroll-m" style="gap:8px">${others.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.short)} franchises</a>`).join('')}</div>
       <div class="kicker" style="margin:24px 0 12px">HOW YOU’D RUN IT</div>
-      <div class="row" style="gap:8px">${FORMATS.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.name)}</a>`).join('')}</div>
+      <div class="row scroll-m" style="gap:8px">${FORMATS.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.name)}</a>`).join('')}</div>
     </div>
   </section>
 </main>`
@@ -393,7 +393,7 @@ function formatPage(x) {
   <section class="wrap" style="padding-top:80px;padding-bottom:56px">
     <h2 class="h3" style="margin-bottom:8px">Where it works</h2>
     <p class="muted mb-24">The cuisines where this way of running a franchise is common.</p>
-    <div class="auto" style="--min:260px;--gap:12px">
+    <div class="auto rail" style="--min:260px;--gap:12px">
       ${x.works.map(w => { const c = bySlug[w[0]]; return c ? `<a class="card stack" style="--gap:6px;padding:18px;border-radius:14px" href="/v2/franchises/${c.slug}/"><b>${esc(c.short)} franchises</b><span class="small muted">${esc(w[1])}</span></a>` : '' }).join('\n      ')}
     </div>
   </section>
@@ -442,9 +442,9 @@ function formatPage(x) {
   <section class="rule-t">
     <div class="wrap" style="padding-top:40px;padding-bottom:64px">
       <div class="kicker" style="margin-bottom:12px">OTHER WAYS TO RUN IT</div>
-      <div class="row" style="gap:8px">${others.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.name)}</a>`).join('')}</div>
+      <div class="row scroll-m" style="gap:8px">${others.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.name)}</a>`).join('')}</div>
       <div class="kicker" style="margin:24px 0 12px">BY CUISINE</div>
-      <div class="row" style="gap:8px">${SECTOR_PAGES.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.short)} franchises</a>`).join('')}</div>
+      <div class="row scroll-m" style="gap:8px">${SECTOR_PAGES.map(o => `<a class="pill" href="/v2/franchises/${o.slug}/">${esc(o.short)} franchises</a>`).join('')}</div>
     </div>
   </section>
 </main>`
