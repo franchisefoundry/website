@@ -537,3 +537,8 @@ a.card:hover { border-color: var(--green); }
 .how .mono { font-size: 13px; color: var(--gold); }
 .how b { font-size: 18px; }
 .how li > span:last-child { color: var(--on-dark-2); font-size: 14px; }
+
+/* Explore franchising: sector cards */
+.sector-card { --gap: 10px; padding: 22px; min-height: 190px; }
+.sector-card b { font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
+.sector-card .label { margin-top: auto; }
