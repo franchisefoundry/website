@@ -43,7 +43,7 @@ const MEGA = [
   { h: 'LEARN', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties explained', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] }
 ]
 const FOOT = [
-  { h: 'FRANCHISES BY SECTOR', items: list(['Coffee franchises', 'Quick service franchises', 'Asian food franchises', 'Dessert franchises', 'Healthy food franchises'], SECTOR) },
+  { h: 'EXPLORE BY SECTOR', items: list(['Coffee franchises', 'Quick service franchises', 'Asian food franchises', 'Dessert franchises', 'Healthy food franchises'], SECTOR) },
   { h: 'BY BUDGET', items: list(['Under £50k', '£50k to £100k', '£100k to £250k', 'Manager-run franchises'], SECTOR) },
   { h: 'BY AREA', items: list(['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol'], SECTOR) },
   { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', href: GUIDE }, { t: 'Funding a franchise', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] },
@@ -65,7 +65,7 @@ function header(active) {
   <div class="bar-in">
     <a class="brand" href="/v2/">${LOGO()}<b>Franchise Foundry</b></a>
     <nav class="nav" id="site-nav" aria-label="Main">
-      <button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Find a franchise <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       ${nav}
       <a class="m-only" href="/v2/login/">Log in</a>
       <a class="m-only" href="/v2/match/" style="font-weight:700">Start matching ↗</a>
@@ -78,7 +78,7 @@ function header(active) {
   </div>
   <div class="mega" id="mega" hidden>
     <div class="mega-in">
-      <a class="mega-cta" href="/v2/match/"><span class="k">◆ FREE · ABOUT 4 MINUTES</span><span class="t">Get matched with brands that fit you</span><span class="go">Start matching ↗</span></a>
+      <a class="mega-cta" href="/v2/match/"><span class="k">◆ FREE · ABOUT 4 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
       ${mega}
     </div>
   </div>
