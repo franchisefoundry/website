@@ -2,7 +2,7 @@
 title: "Revenue Isn't Profit: Assessing True Franchise Financial Performance"
 status: Draft
 featured: true
-date: 2026-12-03T09:00:00
+date: 2026-12-09T16:17:00
 category: Franchise Advice
 author: Franchise Foundry
 excerpt: A £1 million turnover sounds impressive, but how much actually reaches your pocket? Learn to distinguish between revenue, profit and cash flow before investing in a franchise.
