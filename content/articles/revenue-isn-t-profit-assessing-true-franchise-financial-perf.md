@@ -1,6 +1,6 @@
 ---
 title: "Revenue Isn't Profit: Assessing True Franchise Financial Performance"
-status: Draft
+status: Published
 featured: true
 date: 2026-12-09T16:17:00
 category: Franchise Advice
