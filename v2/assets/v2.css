@@ -409,6 +409,10 @@ a.card:hover { border-color: var(--green); }
 /* About */
 .person { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); border-radius: 22px; overflow: hidden; }
 .person .photo { position: relative; min-height: 380px; }
+.photo .initial { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 96px; letter-spacing: -.05em; color: rgba(255,255,255,.5); }
+.founder-photo .initial { font-family: var(--sans); font-weight: 800; font-size: 30px; color: rgba(255,255,255,.75); }
+.founder-photo { overflow: hidden; }
+@media (max-width: 560px) { .person .photo:has(.initial) { min-height: 150px; } }
 .person .badge { position: absolute; left: 14px; bottom: 14px; padding: 4px 10px; border-radius: 999px; background: var(--gold); color: var(--ink); font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
 .chip { padding: 4px 10px; border-radius: 999px; background: var(--tint); font-size: 12px; font-weight: 600; }
 .timeline { position: relative; }

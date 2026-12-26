@@ -14,6 +14,6 @@ Index of every page: `/v2/preview/`.
 
 ## Going live
 
-1. Fill the `[bracketed]` content.
+1. Fill in `v2-src/details.mjs` (company number and address, founder photos, bios and LinkedIn links, brands happy to be named). Blanks stay off the pages, and the build lists them. The sector guides, brand pages and prototypes still have `[bracketed]` content.
 2. Move routes to their launch URLs (drop the `/v2` prefix in `build-v2.mjs` and page links), add 301s from the old `.html` pages in `_redirects` (the guide ones are in `v2-src/guide-redirects.txt`).
 3. Remove `noindex`, the preview strip and the `robots.txt` lines, and add the pages to `sitemap.xml` with canonicals.

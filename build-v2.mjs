@@ -13,6 +13,7 @@ import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
 import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
+import { NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
 const ORDER = ['coffee', 'drinks', 'bakery', 'sandwiches', 'quick-service', 'pizza', 'asian-food', 'desserts', 'healthy-food']
 const SECTOR_PAGES = [...SECTOR_LIST].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99))
@@ -105,7 +106,7 @@ function footer() {
       ${FOOT.map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
     </div>
     <div class="legal">
-      <span>© ${new Date().getFullYear()} Franchise Foundry · [Company number] · [Registered address]</span>
+      <span>© ${new Date().getFullYear()} ${['Franchise Foundry', COMPANY.number && `Company number ${COMPANY.number}`, COMPANY.address].filter(Boolean).map(esc).join(' · ')}</span>
       <span class="row" style="gap:20px"><a href="${PORTAL}/privacy">Privacy</a><a href="/terms.html">Terms</a><a href="${PORTAL}/privacy#cookies">Cookies</a></span>
     </div>
   </div>
@@ -464,7 +465,6 @@ const TOPICS = [...new Set(GUIDES.map(g => g.category))]
 const MARKERS = {
   'guides:filters': () => ['<button type="button" class="pill" data-key="all" aria-pressed="true">All</button>'].concat(TOPICS.map(t => `<button type="button" class="pill" data-key="${topicKey(t)}" aria-pressed="false">${esc(t)}</button>`)).join('\n        '),
   'guides:feature': () => FEATURED ? `<a class="dark feature" href="/v2/guides/${FEATURED.slug}/">
-      <span class="ph" style="min-height:280px;border-radius:0;padding:18px">[PHOTO: A REAL SITE OR DISCOVERY DAY]</span>
       <span class="stack" style="--gap:14px;padding:36px;justify-content:center">
         <span class="kicker">FEATURED · ${esc(FEATURED.category.toUpperCase())}</span>
         <span style="font-size:clamp(28px,3.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.04em">${esc(FEATURED.title)}</span>
@@ -476,9 +476,37 @@ const MARKERS = {
   'guides:count': () => `${GUIDES.length - (FEATURED ? 1 : 0)} GUIDES`,
   'sectors:cards': () => SECTOR_PAGES.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker green">${esc(x.name.toUpperCase())}</span><b>${esc(x.short)} franchises</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team)} · ${x.formats.length} FORMATS</span></a>`).join('\n      '),
   'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team.toUpperCase())} · ${esc(x.hours.toUpperCase())}</span></a>`).join('\n      '),
+  // Read next on "How to buy a franchise": the published articles closest to it, topped up with the newest.
+  'guides:next': () => ['the-real-cost-of-buying-a-hospitality-franchise-in-2027.md', 'franchise-royalty-cost.md', 'franchisor-support-evaluation.md'].map(f => GUIDES.find(g => g.file === f)).concat(GUIDES).filter((g, i, a) => g && a.indexOf(g) === i).slice(0, 3).map(g => `<a class="card stack" style="--gap:8px;padding:20px;border-radius:14px" href="/v2/guides/${g.slug}/"><span class="kicker green">${esc(g.category.toUpperCase())}</span><b style="font-size:18px;line-height:1.25">${esc(g.title)}</b></a>`).join('\n        '),
   'guides:latest': () => GUIDES.slice(0, 3).map(g => guideCard(g).replace(' sm"', '"')).join('\n      '),
 }
-const fill = src => src.replace(/<!--((?:guides|sectors|formats):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
+// Brand strips and founder details come from v2-src/details.mjs. A blank there leaves nothing on the page.
+const wordmarks = (style = '', hidden = '') => NAMED_BRANDS.map(b => `<span class="wordmark"${style}${hidden}>${esc(b)}</span>`).join('')
+const marquee = (label, cls = '', style = '', mark = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
+      <span class="lab">${mark}${label.toUpperCase()}</span>
+      <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"')}</div>
+    </div>` : ''
+Object.assign(MARKERS, {
+  'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>'),
+  'brands:recruiting': () => marquee('Recruiting with us', ' surface', ' style="font-size:20px"'),
+  'brands:row': () => NAMED_BRANDS.length ? `<section aria-label="Brands we work with" class="rule-t rule-b">
+    <div class="wrap row" style="gap:16px 40px;padding-top:28px;padding-bottom:28px">
+      <span class="kicker"><span class="gold-text">◆</span> WHO WE WORK WITH</span>
+      ${wordmarks()}
+      <a class="link" style="margin-left:auto" href="/v2/brands/">See them all ↗</a>
+    </div>
+  </section>` : '',
+})
+for (const [k, p] of Object.entries(PEOPLE)) Object.assign(MARKERS, {
+  // Until there's a photo, an initial stands in for it.
+  [`${k}:photo`]: () => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}, co-founder" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<span class="initial" aria-hidden="true">${esc(p.name.charAt(0))}</span>`,
+  [`${k}:role`]: () => p.role ? ` · ${esc(p.role)}` : '',
+  [`${k}:bio`]: () => p.bio ? `<p style="color:var(--ink-2)">${esc(p.bio)}</p>` : '',
+  [`${k}:linkedin`]: () => p.linkedin ? `<a class="btn btn-outline btn-sm" href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>` : '',
+})
+const waiting = [...Object.entries(COMPANY).filter(e => !e[1]).map(e => 'company ' + e[0]), ...Object.values(PEOPLE).flatMap(p => Object.entries(p).filter(e => !e[1]).map(e => `${p.name} ${e[0]}`)), ...(NAMED_BRANDS.length ? [] : ['named brands'])]
+if (waiting.length) log('left off the pages, still blank in v2-src/details.mjs:', waiting.join(', '))
+const fill = src => src.replace(/<!--((?:guides|sectors|formats|brands|ben|harry):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
 
 for (const g of GUIDES) {
   const dest = join(OUT, 'guides', g.slug, 'index.html')
