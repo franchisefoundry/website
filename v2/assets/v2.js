@@ -29,7 +29,7 @@
     // Phones: the bottom bar steps aside while the same button, the home doors or a form is on screen
     var bar = $('.m-bar a')
     if (bar && 'IntersectionObserver' in window) {
-      var seen = []
+      var seen = [], words = function (a) { return a.textContent.replace(/[^a-z ]/gi, '').trim() }
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           seen = seen.filter(function (x) { return x !== e.target })
@@ -37,7 +37,7 @@
         })
         document.body.classList.toggle('bar-off', seen.length > 0)
       })
-      $$('[data-doors], main form').concat($$('main a').filter(function (a) { return a !== bar && a.href === bar.href })).forEach(function (el) { io.observe(el) })
+      $$('[data-doors], main form').concat($$('main a').filter(function (a) { return a !== bar && (a.href === bar.href || words(a) === words(bar)) })).forEach(function (el) { io.observe(el) })
     }
 
     // Phones: a tap outside the open menu, or Escape, closes it

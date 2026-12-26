@@ -33,6 +33,7 @@ body.bar-off .m-bar { visibility: hidden; transition: transform .2s ease, visibi
 .hero-left h1 { text-wrap: balance; }
 .door .soon-tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 600; letter-spacing: .04em; }
 .f-cols .f-card .d { display: none; }
+.hero-right { scroll-margin-top: 60px; }
 .hero + .dark .split { padding-bottom: 20px !important; }
 
 /* ── About ──────────────────────────────────────────────────────────────── */
@@ -58,14 +59,15 @@ body.bar-off .m-bar { visibility: hidden; transition: transform .2s ease, visibi
 #form .wrap > *, #apply .wrap > * { flex-basis: 100% !important; min-width: 0; }
 .money { grid-template-columns: 1fr 1fr !important; }
 .money > div { padding: 4px 12px; }
+.money > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .money .n { font-size: 24px !important; }
 /* Ticks keep a link in the sentence instead of splitting it into its own column */
 .ticks li { display: block; position: relative; padding-left: 34px; }
 .ticks li::before { position: absolute; left: 0; top: 0; }
 .steps3 { gap: 0 !important; }
 .steps3 li { padding: 16px 0; }
-.surface .auto:has(> .card) { grid-template-columns: 1fr 1fr; gap: 8px !important; }
-.surface .auto > .card { padding: 14px !important; }
+.surface .auto:has(> .card):not(:has(> a)) { grid-template-columns: 1fr 1fr; gap: 8px !important; }
+.surface .auto > .card:not(a) { padding: 14px !important; }
 main .card.split { padding: 20px !important; }
 main .card.split h2 { font-size: 26px !important; }
 /* The example candidate: one card, not a box inside a box */
