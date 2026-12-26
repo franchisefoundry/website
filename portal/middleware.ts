@@ -31,6 +31,7 @@ export async function middleware(request: NextRequest) {
     '/auth/confirm',
     '/auth/reset-password',
     '/get-matched',
+    '/privacy',                   // privacy policy: linked from the website and the matching consent box
     '/api/leads',
     '/api/foundry',              // Foundry search API — gated by FOUNDRY_MODE inside each route
     '/api/cron/',                // scheduled jobs — authorised by CRON_SECRET inside each route
