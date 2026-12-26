@@ -28,7 +28,11 @@
 
     // Footer columns and guide contents: folded on phones, open above
     var phone = window.matchMedia('(max-width: 720px)')
-    var syncFolds = function () { $$('details[data-m-fold]').forEach(function (d) { d.open = !phone.matches }) }
+    var syncFolds = function () {
+      $$('details[data-m-fold]').forEach(function (d) { d.open = !phone.matches })
+      // Footer columns only fold on phones, so keep them out of the tab order above that
+      $$('.site-f summary').forEach(function (s) { s.tabIndex = phone.matches ? 0 : -1 })
+    }
     syncFolds()
     if (phone.addEventListener) phone.addEventListener('change', syncFolds)
 

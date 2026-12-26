@@ -661,3 +661,13 @@ a.card:hover { border-color: var(--green); }
   /* Swipe rows snap to the page margin, not the screen edge */
   .rail, .scroll-m, .ex-matches, .f-cols { scroll-padding-inline: var(--gut); }
 }
+@media (max-width: 720px) {
+  /* The header is sticky, so an open menu scrolls inside itself and the matching bar steps aside */
+  .site-h.open { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain; }
+  body:has(.site-h.open) .m-bar { display: none; }
+  /* Preview strip on one line */
+  .v2-strip .wrap > span:first-child { flex: 1 1 0; min-width: 0; }
+  .v2-strip .wrap > span:last-child { flex: 0 0 auto; white-space: nowrap; }
+  .site-f .cols > div:first-child { padding-bottom: 20px; }
+  .live > div:last-child { flex-wrap: wrap; max-width: 100%; }
+}
