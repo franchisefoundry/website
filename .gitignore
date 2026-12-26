@@ -1,4 +1,7 @@
-.claude/
+# Keep shared skills and agents; ignore everything else in .claude
+.claude/*
+!.claude/skills/
+!.claude/agents/
 .claire/
 .DS_Store
 
