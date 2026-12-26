@@ -16,12 +16,17 @@
       <div class="hero-left">
         <div class="eyebrow" style="font-size:13px"><span class="d">◆</span> Franchise matching · free for franchisees</div>
         <h1 style="font-size:clamp(44px,6vw,76px);line-height:.98;letter-spacing:-.045em;font-weight:700;max-width:640px">Find the franchise that fits you.</h1>
-        <p class="lede mw-520">Tell us your budget, area and how you’d run it. We’ll score every brand in our network and talk you through the best fits.</p>
+        <p class="lede mw-520 m-hide">Tell us your budget, area and how you’d run it. We’ll score every brand in our network and talk you through the best fits.</p>
 
-        <a class="btn btn-primary btn-lg" style="align-self:flex-start" href="https://portal.franchisefoundry.co.uk/get-matched">Start matching <span aria-hidden="true">↗</span></a>
-        <div class="mono xs label">Free for franchisees · about 2 minutes · talked through with a founder</div>
+        <nav class="doors" aria-label="Where to start" data-doors>
+          <a class="door" href="https://portal.franchisefoundry.co.uk/get-matched"><span class="k">◆ FIND A FRANCHISE</span><b>Get matched</b><span class="d">Free · about 2 minutes</span><span class="go" aria-hidden="true">↗</span></a>
+          <a class="door gold" href="/foundry/"><span class="k">◆ THE FOUNDRY</span><b>Funding, fit-out and more</b><span class="d">Our partner marketplace, for once you’ve signed</span><span class="go" aria-hidden="true">↗</span></a>
+        </nav>
 
-        <div class="stack mw-640" style="--gap:8px">
+        <a class="btn btn-primary btn-lg m-hide" style="align-self:flex-start" href="https://portal.franchisefoundry.co.uk/get-matched">Start matching <span aria-hidden="true">↗</span></a>
+        <div class="mono xs label m-hide">Free for franchisees · about 2 minutes · talked through with a founder</div>
+
+        <div class="stack mw-640 m-hide" style="--gap:8px">
           <div class="between mono label" style="font-size:10px;letter-spacing:.08em;align-items:baseline"><span>EXAMPLE MATCHES</span><span>NAMES REVEALED ON YOUR CALL</span></div>
           <div class="ex-matches">
             <div class="top">
@@ -46,7 +51,7 @@
         </div>
       </div>
 
-      <div class="hero-right" data-slab>
+      <div class="hero-right" id="foundry" data-slab>
         <div class="hero-right-bg">
           <div class="eyebrow on-dark"><span class="d">◆</span> The Foundry · partner marketplace</div>
           <div style="margin-top:10px;font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.035em">Everything after the match.</div>
@@ -87,6 +92,7 @@
               <div class="f-tile" style="height:140px"><b style="font-size:20px">Your team</b><span class="ph-tag">[TEAM PHOTO]</span></div>
             </div>
           </div>
+          <a class="btn btn-gold f-go" href="/foundry/">Explore The Foundry <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </div>
@@ -98,7 +104,7 @@
         <div class="eyebrow">◆ How it works</div>
         <h2 class="mt-12" style="font-size:clamp(36px,4.2vw,52px);line-height:1;font-weight:700;letter-spacing:-.045em">Free for franchisees.<br><span class="gold-text">Always.</span></h2>
       </div>
-      <div class="stack" style="--gap:18px">
+      <div class="stack m-hide" style="--gap:18px">
         <p class="lede">Built by hospitality operators. You’ll talk every match through with one of our founders.</p>
         <div class="row">
           <a class="btn btn-gold" href="https://portal.franchisefoundry.co.uk/get-matched">Start matching <span aria-hidden="true">↗</span></a>
@@ -107,7 +113,7 @@
       </div>
     </div>
     <div class="wrap" style="padding-bottom:72px">
-      <ol class="how auto" style="--min:240px;--gap:12px">
+      <ol class="how auto rail" style="--min:240px;--gap:12px">
         <li><span class="mono">01</span><b>Answer a few questions</b><span>Budget, area and how you’d run it. About 2 minutes.</span></li>
         <li><span class="mono">02</span><b>We score every brand</b><span>You see your top matches straight away, with the names hidden.</span></li>
         <li><span class="mono">03</span><b>Talk it through</b><span>A free 20-minute call: the brand names, the real numbers, your questions.</span></li>
@@ -130,10 +136,10 @@
     </div>
   </section>
 
-  <section class="wrap" style="padding-bottom:88px">
+  <section class="wrap m-hide" style="padding-bottom:88px">
     <div class="eyebrow"><span class="d">◆</span> What people say</div>
     <h2 class="h2 mt-10 mb-28">From franchisees and brands we’ve worked with.</h2>
-    <div class="auto" style="--min:300px">
+    <div class="auto rail" style="--min:300px">
       <figure class="card quote"><span class="kicker gold">PLACEHOLDER · REAL QUOTE TO COME</span><blockquote>“[Quote from a franchisee we matched: what changed once they spoke to us.]”</blockquote><figcaption><span class="avatar" style="--s:32px;background:var(--surface);color:var(--label)">?</span><span><b>[Name]</b><span class="small label">[Franchisee · Brand · Area]</span></span></figcaption></figure>
       <figure class="card quote"><span class="kicker gold">PLACEHOLDER · REAL QUOTE TO COME</span><blockquote>“[Quote from a franchisee: what we added along the way.]”</blockquote><figcaption><span class="avatar" style="--s:32px;background:var(--surface);color:var(--label)">?</span><span><b>[Name]</b><span class="small label">[Franchisee · Brand · Area]</span></span></figcaption></figure>
       <figure class="card quote"><span class="kicker gold">PLACEHOLDER · REAL QUOTE TO COME</span><blockquote>“[Quote from a partner brand: the quality of candidates we introduce.]”</blockquote><figcaption><span class="avatar" style="--s:32px;background:var(--surface);color:var(--label)">?</span><span><b>[Name]</b><span class="small label">[Role · Partner brand]</span></span></figcaption></figure>
@@ -148,7 +154,7 @@
       </div>
       <a class="link" href="/v2/guides/">All guides ↗</a>
     </div>
-    <div class="auto" style="--min:340px">
+    <div class="auto rail" style="--min:340px">
       <!--guides:latest-->
     </div>
   </section>
