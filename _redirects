@@ -14,6 +14,10 @@
 /match/*           https://portal.franchisefoundry.co.uk/get-matched    302
 /login/*           https://portal.franchisefoundry.co.uk/login          302
 
+# Held back until after launch. Delete each line when its pages go live.
+/franchises/*        /guides/         302
+/brands/oakberry/*   /brands/         302
+
 # Old blog posts → guides. build-v2.mjs rewrites the lines between the markers.
 # GUIDES:START
 /articles/revenue-isn-t-profit-assessing-true-franchise-financial-perf.html  /guides/revenue-isnt-profit-assessing-true-franchise-financial/  301

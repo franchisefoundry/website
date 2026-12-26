@@ -27,11 +27,14 @@ const log = (...a) => console.log('[build-v2]', ...a)
 
 // Mock-ups and review tools that must not go live. _redirects sends /match/ and /login/
 // to the portal. Take a route off this list only when the page really works.
-const HELD = ['match', 'match/results', 'login', 'portal/brand', 'preview']
+const HELD = ['match', 'match/results', 'login', 'portal/brand', 'preview', 'brands/oakberry']
+// The Explore franchising guides wait until their cost figures are in. Set this to true to publish
+// them and bring back their menus, and delete the /franchises/ redirect in _redirects.
+const EXPLORE = false
 const live = html => html.replace(/\/v2\/(?!assets\/)/g, '/')
 const sitemap = []
 function publish(route, html, lastmod) {
-  if (HELD.includes(route)) { log('held back:', route); return false }
+  if (HELD.includes(route) || (!EXPLORE && route.startsWith('franchises'))) { log('held back:', route); return false }
   const dest = join(ROOT, route, 'index.html')
   mkdirSync(dirname(dest), { recursive: true })
   writeFileSync(dest, live(html))
@@ -84,7 +87,7 @@ function header(active) {
   <div class="bar-in">
     <a class="brand" href="/v2/">${LOGO()}<b>Franchise Foundry</b></a>
     <nav class="nav" id="site-nav" aria-label="Main">
-      <button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      ${EXPLORE ? `<button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}
       ${nav}
       <a class="m-only" href="/v2/login/">Log in</a>
       <a class="m-only" href="/v2/match/" style="font-weight:700">Start matching ↗</a>
@@ -95,12 +98,12 @@ function header(active) {
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </div>
   </div>
-  <div class="mega" id="mega" hidden>
+  ${EXPLORE ? `<div class="mega" id="mega" hidden>
     <div class="mega-in">
       <a class="mega-cta" href="/v2/match/"><span class="k">◆ FREE · ABOUT 4 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
       ${mega}
     </div>
-  </div>
+  </div>` : ''}
 </header>`
 }
 
@@ -113,7 +116,7 @@ function footer() {
         <span style="color:var(--gold-soft);font-weight:600">Discover. Connect. Franchise.</span>
         <a href="mailto:connect@franchisefoundry.co.uk" style="color:#fff;text-decoration:none">connect@franchisefoundry.co.uk</a>
       </div>
-      ${FOOT.map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
+      ${FOOT.filter(c => EXPLORE || ['GUIDES', 'COMPANY'].includes(c.h)).map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
     </div>
     <div class="legal">
       <span>© ${new Date().getFullYear()} Franchise Foundry · [Company number] · [Registered address]</span>
@@ -466,7 +469,7 @@ function formatPage(x) {
 for (const [list, make] of [[SECTOR_PAGES, sectorPage], [FORMATS, formatPage]]) for (const x of list) {
   publish(`franchises/${x.slug}`, make(x))
 }
-log(`wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs`)
+log(EXPLORE ? `wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs` : 'Explore franchising guides are off (EXPLORE)')
 
 const GUIDES = loadGuides()
 const FEATURED = GUIDES.find(g => g.featured) || GUIDES[0]
