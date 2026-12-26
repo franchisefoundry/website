@@ -22,6 +22,12 @@
 /* The bottom bar steps aside while its own button, or a form, is on screen */
 body.bar-off .m-bar { visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
 
+/* Room for the bar sits inside the dark footer, not as a white strip below it */
+body.has-m-bar { padding-bottom: 0; }
+.has-m-bar .site-f { padding-bottom: 76px; }
+html { scroll-padding-bottom: 84px; }
+main p a:not(.btn) { padding-block: 12px; }
+
 /* Forms: 16px text stops iPhones zooming in on every tap */
 .field input, .field select, .field textarea { font-size: 16px; }
 .field input, .field select { min-height: 48px; }
