@@ -9,7 +9,7 @@
       <div class="stack" style="--gap:16px">
         <p class="lede">Nothing here is live. Every page is hidden from search and the current site is unchanged. Launch pages leave out anything we haven’t got yet. [Brackets] are only left on the sector guides, brand pages and prototypes.</p>
         <div class="review-progress" aria-live="polite">
-          <div class="between" style="align-items:baseline;gap:8px"><span class="kicker green">YOUR PROGRESS</span><span class="mono small"><b id="done-n">0</b> of <span id="total-n">13</span> pages reviewed</span></div>
+          <div class="between" style="align-items:baseline;gap:8px"><span class="kicker green">YOUR PROGRESS</span><span class="mono small"><b id="done-n">0</b> of <span id="total-n">9</span> pages reviewed</span></div>
           <div class="bar mt-8" style="height:8px;border-radius:4px"><span id="done-bar" style="width:0;height:8px;border-radius:4px;transition:width .3s"></span></div>
         </div>
       </div>
@@ -33,8 +33,6 @@
       <h2 class="h3">Pages</h2>
       <div class="row" style="gap:8px" role="group" aria-label="Filter pages" data-review-filter>
         <button type="button" class="pill" data-key="all" aria-pressed="true">All</button>
-        <button type="button" class="pill" data-key="site" aria-pressed="false">Marketing site</button>
-        <button type="button" class="pill" data-key="app" aria-pressed="false">Matching and portal</button>
         <button type="button" class="pill" data-key="todo" aria-pressed="false">Not reviewed yet</button>
       </div>
     </div>
@@ -102,34 +100,6 @@
         <ul><li>Photos, two-line bios and “been there” chips for Harry and Ben</li><li>LinkedIn links</li><li>Phone numbers on show: OK?</li></ul>
         <div class="acts"><a class="btn btn-primary btn-sm" href="/v2/about/">Open page ↗</a><button type="button" class="btn btn-outline btn-sm" data-feedback>Feedback</button><label class="done"><input type="checkbox"> Reviewed</label></div>
       </article>
-
-      <article class="card review-card" data-page="Matching" data-kind="app">
-        <div class="top"><span class="kicker green">/v2/match/ · REPLACES PORTAL MATCHER</span><span class="state proto">PROTOTYPE</span></div>
-        <h3>Matching</h3>
-        <ul><li>Nine questions, one per screen, all skippable</li><li>Live scores are placeholder weights until you set them</li><li>AI assistant shows “coming soon”</li></ul>
-        <div class="acts"><a class="btn btn-primary btn-sm" href="/v2/match/">Open page ↗</a><button type="button" class="btn btn-outline btn-sm" data-feedback>Feedback</button><label class="done"><input type="checkbox"> Reviewed</label></div>
-      </article>
-
-      <article class="card review-card" data-page="Results and booking" data-kind="app">
-        <div class="top"><span class="kicker green">/v2/match/results/</span><span class="state proto">PROTOTYPE</span></div>
-        <h3>Results and booking</h3>
-        <ul><li>Example shortlist, not real scores yet</li><li>Booking isn’t connected to a calendar</li><li>Typing your own question shows “coming soon”</li></ul>
-        <div class="acts"><a class="btn btn-primary btn-sm" href="/v2/match/results/">Open page ↗</a><button type="button" class="btn btn-outline btn-sm" data-feedback>Feedback</button><label class="done"><input type="checkbox"> Reviewed</label></div>
-      </article>
-
-      <article class="card review-card" data-page="Log in" data-kind="app">
-        <div class="top"><span class="kicker green">/v2/login/</span><span class="state proto">PROTOTYPE</span></div>
-        <h3>Log in</h3>
-        <ul><li>Three roles, preview of each portal</li><li>Hands over to the current portal log in for now</li></ul>
-        <div class="acts"><a class="btn btn-primary btn-sm" href="/v2/login/">Open page ↗</a><button type="button" class="btn btn-outline btn-sm" data-feedback>Feedback</button><label class="done"><input type="checkbox"> Reviewed</label></div>
-      </article>
-
-      <article class="card review-card" data-page="Brand portal" data-kind="app">
-        <div class="top"><span class="kicker green">/v2/portal/brand/ · PHASE 3</span><span class="state proto">PROTOTYPE</span></div>
-        <h3>Brand portal</h3>
-        <ul><li>Candidate brief, checks, accept or pass</li><li>Would a brand want anything else before accepting?</li><li>Example candidates only</li></ul>
-        <div class="acts"><a class="btn btn-primary btn-sm" href="/v2/portal/brand/">Open page ↗</a><button type="button" class="btn btn-outline btn-sm" data-feedback>Feedback</button><label class="done"><input type="checkbox"> Reviewed</label></div>
-      </article>
     </div>
   </section>
 
@@ -139,9 +109,7 @@
         <div class="kicker gold">SWITCHED OFF FOR NOW</div>
         <ul class="plain">
           <li>The Foundry search box on the home page: coming soon</li>
-          <li>The AI matching assistant: coming soon</li>
-          <li>Typing your own question on results: coming soon</li>
-          <li>Call booking: needs a booking tool</li>
+          <li>New matching, results, log in and brand portal designs: parked for a later phase. Start matching and Log in open the current portal</li>
         </ul>
       </div>
       <div class="card pad">
@@ -162,7 +130,6 @@
         <ul class="plain">
           <li>Booking tool and CRM</li>
           <li>AI provider and monthly budget</li>
-          <li>Results summary: hold until approved, or show as “being checked”</li>
           <li>Scoring weights per signal</li>
           <li>Portal scope for phase 2</li>
           <li>Contract wording for spotlight-led direct enquiries</li>
@@ -183,7 +150,7 @@
         <div class="auto" style="--min:200px;--gap:12px">
           <label class="field">Your name<input type="text" name="reviewer" id="reviewer" required autocomplete="name"></label>
           <label class="field">Page<select name="page" id="fb-page">
-            <option>General</option><option>Home</option><option>Who we work with</option><option>Brand spotlight (OakBerry)</option><option>Sector pages</option><option>Guides hub</option><option>Guide article</option><option>For brands</option><option>For partners</option><option>About and contact</option><option>Matching</option><option>Results and booking</option><option>Log in</option><option>Brand portal</option><option>Header and footer</option>
+            <option>General</option><option>Home</option><option>Who we work with</option><option>Brand spotlight (OakBerry)</option><option>Sector pages</option><option>Guides hub</option><option>Guide article</option><option>For brands</option><option>For partners</option><option>About and contact</option><option>Matching</option><option>Header and footer</option>
           </select></label>
         </div>
         <fieldset class="field" style="border:0;margin:0;padding:0">
