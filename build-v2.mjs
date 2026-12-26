@@ -23,6 +23,8 @@ const SRC = join(ROOT, 'v2-src', 'pages')
 const OUT = join(ROOT, 'v2')
 const SITE = (process.env.SITE_URL || 'https://franchisefoundry.co.uk').replace(/\/$/, '')
 const PORTAL = 'https://portal.franchisefoundry.co.uk'
+const MATCH = PORTAL + '/get-matched' // the live matcher: it scores people and saves the lead
+const LOGIN = PORTAL + '/login'
 const log = (...a) => console.log('[build-v2]', ...a)
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -30,12 +32,13 @@ const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|nbsp);/g, (m, e) => ({ '#39': "'", '#x27': "'", quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]).replace(/\s+/g, ' ').trim()
 
 // Cuisine and "how you'd run it" links go to their guides (v2-src/sectors.mjs). Budget and area
-// links start matching with that answer filled in (the matching page says so), until those pages exist.
+// links open the portal matcher, until those pages exist. It doesn't read answers from the link,
+// so people pick their budget and area there.
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
 const list = (arr, href) => arr.map(t => ({ t, href }))
-const start = (t, q) => ({ t, href: '/v2/match/?' + q + '&amp;from=' + encodeURIComponent(t).replace(/%20/g, '+') })
-const BUDGETS = [['Under £50k', 'budget=0'], ['£50k to £100k', 'budget=1'], ['£100k to £150k', 'budget=2'], ['£150k to £250k', 'budget=3'], ['£250k+', 'budget=4']]
-const AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol'].map(a => [a, 'area=' + a])
+const start = t => ({ t, href: MATCH })
+const BUDGETS = ['Under £50k', '£50k to £100k', '£100k to £150k', '£150k to £250k', '£250k+']
+const AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol']
 
 const NAV = [
   { k: 'work', t: 'Who we work with', href: '/v2/brands/' },
@@ -47,16 +50,16 @@ const NAV = [
 const MEGA = [
   { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: x.menu || x.short, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })).concat([{ t: 'Explore all', href: '/v2/franchises/' }]) },
-  { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
-  { h: 'BY AREA', items: AREAS.slice(0, 4).map(x => start(...x)) },
+  { h: 'BY BUDGET', items: BUDGETS.map(start) },
+  { h: 'BY AREA', items: AREAS.slice(0, 4).map(start) },
 ]
 const FOOT = [
   { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: `${x.short} franchises`, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })) },
-  { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
-  { h: 'BY AREA', items: AREAS.map(x => start(...x)) },
+  { h: 'BY BUDGET', items: BUDGETS.map(start) },
+  { h: 'BY AREA', items: AREAS.map(start) },
   { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', href: GUIDE }, { t: 'Funding a franchise', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] },
-  { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: '/v2/login/' }] }
+  { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: LOGIN }] }
 ]
 
 const LOGO = (back = '#8FA38F', front = '#3A4A3A', size = 26) =>
@@ -76,18 +79,18 @@ function header(active) {
     <nav class="nav" id="site-nav" aria-label="Main">
       <button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       ${nav}
-      <a class="m-only" href="/v2/login/">Log in</a>
-      <a class="m-only" href="/v2/match/" style="font-weight:700">Start matching ↗</a>
+      <a class="m-only" href="${LOGIN}">Log in</a>
+      <a class="m-only" href="${MATCH}" style="font-weight:700">Start matching ↗</a>
     </nav>
     <div class="h-actions">
-      <a class="login" href="/v2/login/">Log in</a>
-      <a class="btn btn-primary btn-sm" href="/v2/match/">Start matching <span aria-hidden="true">↗</span></a>
+      <a class="login" href="${LOGIN}">Log in</a>
+      <a class="btn btn-primary btn-sm" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </div>
   </div>
   <div class="mega" id="mega" hidden>
     <div class="mega-in">
-      <a class="mega-cta" href="/v2/match/"><span class="k">◆ FREE · ABOUT 4 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
+      <a class="mega-cta" href="${MATCH}"><span class="k">◆ FREE · ABOUT 2 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
       ${mega}
     </div>
   </div>
@@ -157,7 +160,7 @@ ${scripts}
 <a class="skip" href="#main">Skip to content</a>
 ${strip_()}
 ${app ? '' : header(meta.active) + '\n'}${body.trim()}
-${app ? '' : footer() + '\n'}${!app && !meta.noBar ? '<div class="m-bar"><small>FREE<br>ABOUT 4 MIN</small><a class="btn btn-primary" href="/v2/match/">Start matching <span aria-hidden="true">↗</span></a></div>\n' : ''}</body>
+${app ? '' : footer() + '\n'}${!app && !meta.noBar ? '<div class="m-bar"><small>FREE<br>ABOUT 2 MIN</small><a class="btn btn-primary" href="' + MATCH + '">Start matching <span aria-hidden="true">↗</span></a></div>\n' : ''}</body>
 </html>
 `
 }
@@ -220,7 +223,7 @@ function guidePage(g, all) {
     toc.push({ id, text: strip(inner) })
     return `<h2 id="${id}">${inner}</h2>`
   })
-  const cta = `<a class="dark between inline-cta" href="/v2/match/"><span><span class="kicker" style="display:block">◆ FREE · ABOUT 4 MINUTES</span><span style="display:block;margin-top:4px;font-size:19px;font-weight:700">See which franchises fit your budget and area</span></span><span class="btn btn-gold btn-sm" style="min-height:46px">Start matching ↗</span></a>`
+  const cta = `<a class="dark between inline-cta" href="${MATCH}"><span><span class="kicker" style="display:block">◆ FREE · ABOUT 2 MINUTES</span><span style="display:block;margin-top:4px;font-size:19px;font-weight:700">See which franchises fit your budget and area</span></span><span class="btn btn-gold btn-sm" style="min-height:46px">Start matching ↗</span></a>`
   if (toc.length >= 3) {
     const at = html.indexOf(`<h2 id="s${Math.ceil(toc.length / 2) + 1}">`)
     html = html.slice(0, at) + cta + '\n' + html.slice(at)
@@ -278,19 +281,13 @@ function sectorPage(x) {
         <div class="mono label" style="font-size:11px">UK market ranges, not one brand’s figures · updated [Month 2026]</div>
       </div>
 
-      <form class="dark stack" action="/v2/match/" method="get" aria-label="Start matching" style="--gap:14px;padding:24px;border-radius:20px">
-        <input type="hidden" name="sector" value="${x.key}">
-        <input type="hidden" name="from" value="${esc(x.name)}">
-        <div class="kicker">◆ FREE · ABOUT 4 MINUTES</div>
+      <div class="dark stack" style="--gap:14px;padding:24px;border-radius:20px">
+        <div class="kicker">◆ FREE · ABOUT 2 MINUTES</div>
         <div style="font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em">${esc(x.short)}’s a good place to start. Let’s find what fits you.</div>
         <p style="font-size:14px;color:var(--on-dark)">We’ll score you against every brand we work with, across every sector, not just ${esc(lower)}. If nothing fits, we’ll tell you straight.</p>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-          <label class="dark-field">BUDGET<select name="budget"><option value="0">Under £50k</option><option value="1" selected>£50k–£100k</option><option value="2">£100k–£150k</option><option value="3">£150k–£250k</option><option value="4">£250k+</option></select></label>
-          <label class="dark-field">AREA<input name="area" type="text" placeholder="e.g. Leeds"></label>
-        </div>
-        <button class="btn btn-gold btn-lg" type="submit">Start matching <span aria-hidden="true">↗</span></button>
+        <a class="btn btn-gold btn-lg" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a>
         <div class="xs" style="color:var(--on-dark-2);text-align:center">Free. Ben or Harry talks it through with you on a 20-minute call.</div>
-      </form>
+      </div>
     </div>
   </section>
 
@@ -330,7 +327,7 @@ function sectorPage(x) {
       </div>
       <div class="stack" style="--gap:14px">
         <p class="muted">${esc(x.alt)} Matching looks at all of them, so you see what fits your budget, area and life, not just the sector you started with.</p>
-        <div class="row"><a class="btn btn-primary" href="/v2/match/?sector=${x.key}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare sectors ↗</a></div>
+        <div class="row"><a class="btn btn-primary" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare sectors ↗</a></div>
       </div>
     </div>
   </section>
@@ -363,7 +360,6 @@ function formatPage(x) {
   const cap = x.name, lower = x.noun
   const others = FORMATS.filter(o => o !== x)
   const bySlug = Object.fromEntries(SECTOR_PAGES.map(c => [c.slug, c]))
-  const matchHref = `/v2/match/?kind=format&amp;from=${encodeURIComponent(x.name).replace(/%20/g, '+')}${x.run !== undefined ? `&amp;run=${x.run}` : ''}`
   const faq = [[`How much does a ${lower} franchise cost?`, '[UK market range, and what drives it: kit, site, fit-out.]']].concat(x.faq)
     .concat([[`Will matching only show me ${lower} franchises?`, `No. It’s where you started, not a filter. We score you against every brand we work with, however it runs, and tell you honestly if nothing fits.`]])
   const body = `<main id="main">
@@ -382,10 +378,10 @@ function formatPage(x) {
         <div class="mono label" style="font-size:11px">UK market ranges, not one brand’s figures · updated [Month 2026]</div>
       </div>
       <div class="dark stack" style="--gap:14px;padding:24px;border-radius:20px">
-        <div class="kicker">◆ FREE · ABOUT 4 MINUTES</div>
+        <div class="kicker">◆ FREE · ABOUT 2 MINUTES</div>
         <div style="font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em">${esc(x.short)}’s one way to run it. Let’s find what fits you.</div>
         <p style="font-size:14px;color:var(--on-dark)">We’ll score you against every brand we work with, however it runs. If nothing fits, we’ll tell you straight.</p>
-        <a class="btn btn-gold btn-lg" href="${matchHref}">Start matching <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-gold btn-lg" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a>
         <div class="xs" style="color:var(--on-dark-2);text-align:center">Free. Ben or Harry talks it through with you on a 20-minute call.</div>
       </div>
     </div>
@@ -422,7 +418,7 @@ function formatPage(x) {
       </div>
       <div class="stack" style="--gap:14px">
         <p class="muted">${esc(x.alt)} Matching looks at every option, so you see what fits your budget, area and life.</p>
-        <div class="row"><a class="btn btn-primary" href="${matchHref}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare options ↗</a></div>
+        <div class="row"><a class="btn btn-primary" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare options ↗</a></div>
       </div>
     </div>
   </section>
