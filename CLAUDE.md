@@ -10,8 +10,8 @@ client or candidate details, keys or internal strategy.
 
 | Part | Folder | Notes |
 |---|---|---|
-| Current website | root `*.html`, `content/`, `articles/` | Live at franchisefoundry.co.uk. Ben edits articles in the CMS, which commits straight to `main` |
-| Website v2 | `v2-src/` (source), `v2/` (generated) | Unlisted preview at `/v2/`. Read `v2-src/README.md` first |
+| Website | `v2-src/` (source), `v2/assets/`, `build-v2.mjs` | Live at franchisefoundry.co.uk. Pages are generated at deploy. Read `v2-src/README.md` first |
+| Articles | `content/articles/` | Ben edits them in the CMS, which commits straight to `main`. They publish at `/guides/` |
 | The Foundry (public pages) | `foundry/`, `build-foundry.mjs` | Supplier marketplace, private preview |
 | Portal | `portal/` | Next.js 15, Supabase, own Netlify site. Read `portal/PORTAL_BRIEF.md` before any UI work |
 | Foundry build history | `claude/foundry-build1-plan.md` | What was built and why |
@@ -28,7 +28,7 @@ Don't start another roadmap, plan page or tracker. Update that one.
 
 - One job per session, one branch per job. When a job is merged, suggest a new session for the next.
 - Before building anything visual, agree the main point of the page and what can be cut.
-- Edit `v2-src/`, never the generated `v2/**/index.html`.
+- Edit `v2-src/`, never the generated `index.html` files.
 - Merging to `main` puts it live on both sites. Only merge when Harry or Ben says so.
 - The Supabase database is live and has real people in it. Ask before any change to data or schema,
   and save schema changes as a numbered file in `portal/supabase/migrations/`.

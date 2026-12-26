@@ -1,14 +1,16 @@
-// Build step: the v2 website preview at /v2/.
+// Build step: the main website.
 // Each page body lives in v2-src/pages/<route>.html and starts with a meta
 // comment: <!--meta {"title": "...", "description": "...", "active": "work"} -->
 // This wraps it in the shared head, header and footer and writes
-// /v2/<route>/index.html, so the header and footer are written once.
+// /<route>/index.html, so the header and footer are written once.
 // Guides come from the same CMS articles as the current blog (content/articles,
-// Published only): each gets /v2/guides/<slug>/, and the guides hub and home page
+// Published only): each gets /guides/<slug>/, and the guides hub and home page
 // list them where the page source has a <!--guides:...--> marker.
-// Every v2 page is noindex and /v2/ is disallowed in robots.txt until launch.
+// Links in the source still start with /v2/. publish() drops that, so the source
+// and the live addresses can't drift. Styles and scripts stay in /v2/assets/.
+// Also writes sitemap.xml and the old blog addresses in _redirects.
 // Plain file work, no network: safe to run on every deploy.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs'
 import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
@@ -19,10 +21,23 @@ const SECTOR_PAGES = [...SECTOR_LIST].sort((a, b) => (ORDER.indexOf(a.slug) + 1 
 
 const ROOT = process.cwd()
 const SRC = join(ROOT, 'v2-src', 'pages')
-const OUT = join(ROOT, 'v2')
 const SITE = (process.env.SITE_URL || 'https://franchisefoundry.co.uk').replace(/\/$/, '')
 const PORTAL = 'https://portal.franchisefoundry.co.uk'
 const log = (...a) => console.log('[build-v2]', ...a)
+
+// Mock-ups and review tools that must not go live. _redirects sends /match/ and /login/
+// to the portal. Take a route off this list only when the page really works.
+const HELD = ['match', 'match/results', 'login', 'portal/brand', 'preview']
+const live = html => html.replace(/\/v2\/(?!assets\/)/g, '/')
+const sitemap = []
+function publish(route, html, lastmod) {
+  if (HELD.includes(route)) { log('held back:', route); return false }
+  const dest = join(ROOT, route, 'index.html')
+  mkdirSync(dirname(dest), { recursive: true })
+  writeFileSync(dest, live(html))
+  sitemap.push({ loc: `${SITE}/${route ? route + '/' : ''}`, lastmod })
+  return true
+}
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
@@ -61,10 +76,6 @@ const FOOT = [
 const LOGO = (back = '#8FA38F', front = '#3A4A3A', size = 26) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="15" rx="1" fill="${back}"/><rect x="12.5" y="3" width="8.5" height="18" rx="1" fill="${front}"/></svg>`
 const links = items => items.map(i => `<li><a href="${i.href}">${esc(i.t)}</a></li>`).join('')
-
-function strip_(route) {
-  return `<div class="v2-strip"><div class="wrap"><span><b>V2 PREVIEW</b> · Not live and hidden from search. The current site is unchanged.</span><span><a href="/v2/preview/">All v2 pages</a> · <a href="/">Current site</a></span></div></div>`
-}
 
 function header(active) {
   const nav = NAV.map(l => `<a href="${l.href}"${l.k === active ? ' aria-current="page"' : ''}>${l.t}</a>`).join('\n      ')
@@ -138,12 +149,14 @@ function page(meta, body, url) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow">
 <title>${esc(meta.title)}</title>
 <meta name="description" content="${esc(meta.description)}">
 <meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.description)}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="${SITE + url}">
+<meta property="og:image" content="${SITE}/images/copy-of-franchise-foundry-logo-final-2.png">
+<link rel="canonical" href="${SITE + url}">
 <link rel="icon" type="image/png" href="/images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,7 +167,6 @@ ${scripts}
 </head>
 <body${meta.bodyClass ? ` class="${meta.bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
-${strip_()}
 ${app ? '' : header(meta.active) + '\n'}${body.trim()}
 ${app ? '' : footer() + '\n'}</body>
 </html>
@@ -452,9 +464,7 @@ function formatPage(x) {
 }
 
 for (const [list, make] of [[SECTOR_PAGES, sectorPage], [FORMATS, formatPage]]) for (const x of list) {
-  const dest = join(OUT, 'franchises', x.slug, 'index.html')
-  mkdirSync(dirname(dest), { recursive: true })
-  writeFileSync(dest, make(x))
+  publish(`franchises/${x.slug}`, make(x))
 }
 log(`wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs`)
 
@@ -481,12 +491,15 @@ const MARKERS = {
 const fill = src => src.replace(/<!--((?:guides|sectors|formats):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
 
 for (const g of GUIDES) {
-  const dest = join(OUT, 'guides', g.slug, 'index.html')
-  mkdirSync(dirname(dest), { recursive: true })
-  writeFileSync(dest, guidePage(g, GUIDES))
+  publish(`guides/${g.slug}`, guidePage(g, GUIDES), iso(g.date).slice(0, 10))
 }
-// Old blog address → new guide address, for the redirects at launch.
-writeFileSync(join(ROOT, 'v2-src', 'guide-redirects.txt'), '# /articles/ pages and their v2 guide, for _redirects at launch (generated by build-v2.mjs)\n' + GUIDES.map(g => `${g.oldUrl}  /guides/${g.slug}/  301`).join('\n') + '\n')
+// Old blog address → new guide address, rewritten between the markers in _redirects on every
+// build so a renamed guide keeps its old link. Both forms: Netlify also served them without .html.
+const START = '# GUIDES:START', END = '# GUIDES:END'
+const rules = readFileSync(join(ROOT, '_redirects'), 'utf8')
+if (!rules.includes(START) || !rules.includes(END)) throw new Error('_redirects has lost its GUIDES markers')
+const moved = GUIDES.flatMap(g => [g.oldUrl, g.oldUrl.replace(/\.html$/, '')].map(from => `${from}  /guides/${g.slug}/  301`))
+writeFileSync(join(ROOT, '_redirects'), rules.slice(0, rules.indexOf(START) + START.length) + '\n' + moved.join('\n') + '\n' + rules.slice(rules.indexOf(END)))
 log(`wrote ${GUIDES.length} guides from content/articles`)
 
 let n = 0
@@ -497,9 +510,18 @@ for (const file of walk(SRC)) {
   const meta = JSON.parse(m[1])
   const route = relative(SRC, file).replace(/\.html$/, '').replace(/(^|\/)index$/, '')
   const url = '/v2/' + (route ? route + '/' : '')
-  const dest = join(OUT, route, 'index.html')
-  mkdirSync(dirname(dest), { recursive: true })
-  writeFileSync(dest, page(meta, fill(src.slice(m[0].length)), url))
-  n++
+  if (publish(route, page(meta, fill(src.slice(m[0].length)), url))) n++
 }
-log(`wrote ${n} pages to /v2/`)
+log(`wrote ${n} pages`)
+
+// The old preview pages would otherwise still be served at /v2/. Keep only the assets.
+for (const f of readdirSync(join(ROOT, 'v2'))) if (f !== 'assets') rmSync(join(ROOT, 'v2', f), { recursive: true, force: true })
+
+sitemap.push({ loc: `${SITE}/terms.html` })
+sitemap.sort((a, b) => a.loc < b.loc ? -1 : 1)
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemap.map(u => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`)
+log(`sitemap.xml: ${sitemap.length} pages`)
