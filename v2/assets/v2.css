@@ -671,3 +671,36 @@ a.card:hover { border-color: var(--green); }
   .site-f .cols > div:first-child { padding-bottom: 20px; }
   .live > div:last-child { flex-wrap: wrap; max-width: 100%; }
 }
+
+/* ── Phone home: two doors up top ────────────────────────────────────────────
+   On a phone the hero is just the headline and two clear choices: get matched,
+   or The Foundry. The form, example matches and grid texture are desktop only. */
+.doors, .f-go { display: none; }
+@media (max-width: 720px) {
+  .m-hide { display: none !important; }
+  .hero .gridbg { background-image: none; }
+  .hero .match-form { display: none; }
+  .hero-in { padding-top: 28px; padding-bottom: 28px; gap: 0; }
+  .hero-left h1 { font-size: 40px !important; }
+  .doors { display: grid; gap: 10px; margin-top: 6px; }
+  .door { position: relative; display: grid; gap: 4px; padding: 18px 48px 18px 18px; border-radius: 18px; background: var(--green); color: #fff; text-decoration: none; }
+  .door .k { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--gold-soft, #E2C08F); }
+  .door b { font-size: 22px; line-height: 1.1; letter-spacing: -.02em; }
+  .door .d { font-size: 13px; color: #C8D6C8; }
+  .door .go { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 20px; }
+  .door.gold { background: var(--cream, #F5ECDD); color: var(--ink); border: 1px solid #E8D6B8; }
+  .door.gold .k { color: #8A5E22; }
+  .door.gold .d { color: var(--ink-2); }
+  .door:active { transform: scale(.99); }
+  /* The Foundry: four cards in a grid, no photos, one clear button */
+  .hero-right .f-search, .hero-right .f-tile { display: none !important; }
+  .f-cols { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; margin: 16px 0 0; padding: 0; gap: 8px; }
+  .f-cols .f-card { min-height: 0; padding: 14px; }
+  .f-cols .f-card .mt-10, .f-cols .f-card .segs { display: none !important; }
+  .hero-in { padding-bottom: 0; }
+  .hero-right-bg { padding-bottom: 32px; }
+  .f-go { display: flex; justify-content: center; margin-top: 16px; min-height: 48px; }
+  /* The bar steps aside while the doors are on screen */
+  .m-bar { transition: transform .2s ease; }
+  body.bar-off .m-bar { transform: translateY(110%); }
+}

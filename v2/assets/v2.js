@@ -26,6 +26,12 @@
       document.addEventListener('click', function (e) { if (!head.contains(e.target)) setMega(false) })
     }
 
+    // Phone home: hide the Start matching bar while the two doors are on screen
+    var doors = document.querySelector('[data-doors]')
+    if (doors && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) { document.body.classList.toggle('bar-off', e[0].isIntersecting) }).observe(doors)
+    }
+
     // Footer columns and guide contents: folded on phones, open above
     var phone = window.matchMedia('(max-width: 720px)')
     var syncFolds = function () {
