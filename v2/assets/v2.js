@@ -26,6 +26,22 @@
       document.addEventListener('click', function (e) { if (!head.contains(e.target)) setMega(false) })
     }
 
+    // Phone home: hide the Start matching bar while the two doors are on screen
+    var doors = document.querySelector('[data-doors]')
+    if (doors && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) { document.body.classList.toggle('bar-off', e[0].isIntersecting) }).observe(doors)
+    }
+
+    // Footer columns and guide contents: folded on phones, open above
+    var phone = window.matchMedia('(max-width: 720px)')
+    var syncFolds = function () {
+      $$('details[data-m-fold]').forEach(function (d) { d.open = !phone.matches })
+      // Footer columns only fold on phones, so keep them out of the tab order above that
+      $$('.site-f summary').forEach(function (s) { s.tabIndex = phone.matches ? 0 : -1 })
+    }
+    syncFolds()
+    if (phone.addEventListener) phone.addEventListener('change', syncFolds)
+
     // FAQ accordions: one open at a time, the first open to start
     $$('[data-faq]').forEach(function (faq) {
       var items = $$('[data-q]', faq)
