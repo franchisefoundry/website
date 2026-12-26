@@ -15,6 +15,7 @@ import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
 import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
+import { NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
 const ORDER = ['coffee', 'drinks', 'bakery', 'sandwiches', 'quick-service', 'pizza', 'asian-food', 'desserts', 'healthy-food']
 const SECTOR_PAGES = [...SECTOR_LIST].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99))
@@ -23,11 +24,13 @@ const ROOT = process.cwd()
 const SRC = join(ROOT, 'v2-src', 'pages')
 const SITE = (process.env.SITE_URL || 'https://franchisefoundry.co.uk').replace(/\/$/, '')
 const PORTAL = 'https://portal.franchisefoundry.co.uk'
+const MATCH = PORTAL + '/get-matched' // the live matcher: it scores people and saves the lead
+const LOGIN = PORTAL + '/login'
 const log = (...a) => console.log('[build-v2]', ...a)
 
-// Mock-ups and review tools that must not go live. _redirects sends /match/ and /login/
-// to the portal. Take a route off this list only when the page really works.
-const HELD = ['match', 'match/results', 'login', 'portal/brand', 'preview', 'brands/oakberry']
+// Pages that must not go live: the review page, and the OakBerry page until its content is real.
+// The matching and log in mock-ups are in v2-src/parked/; _redirects sends their addresses to the portal.
+const HELD = ['preview', 'brands/oakberry']
 // The Explore franchising guides wait until their cost figures are in. Set this to true to publish
 // them and bring back their menus, and delete the /franchises/ redirect in _redirects.
 const EXPLORE = false
@@ -47,12 +50,13 @@ const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|nbsp);/g, (m, e) => ({ '#39': "'", '#x27': "'", quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]).replace(/\s+/g, ' ').trim()
 
 // Cuisine and "how you'd run it" links go to their guides (v2-src/sectors.mjs). Budget and area
-// links start matching with that answer filled in (the matching page says so), until those pages exist.
+// links open the portal matcher, until those pages exist. It doesn't read answers from the link,
+// so people pick their budget and area there.
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
 const list = (arr, href) => arr.map(t => ({ t, href }))
-const start = (t, q) => ({ t, href: '/v2/match/?' + q + '&amp;from=' + encodeURIComponent(t).replace(/%20/g, '+') })
-const BUDGETS = [['Under £50k', 'budget=0'], ['£50k to £100k', 'budget=1'], ['£100k to £150k', 'budget=2'], ['£150k to £250k', 'budget=3'], ['£250k+', 'budget=4']]
-const AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol'].map(a => [a, 'area=' + a])
+const start = t => ({ t, href: MATCH })
+const BUDGETS = ['Under £50k', '£50k to £100k', '£100k to £150k', '£150k to £250k', '£250k+']
+const AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol']
 
 const NAV = [
   { k: 'work', t: 'Who we work with', href: '/v2/brands/' },
@@ -64,16 +68,16 @@ const NAV = [
 const MEGA = [
   { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: x.menu || x.short, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })).concat([{ t: 'Explore all', href: '/v2/franchises/' }]) },
-  { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
-  { h: 'BY AREA', items: AREAS.slice(0, 4).map(x => start(...x)) },
+  { h: 'BY BUDGET', items: BUDGETS.map(start) },
+  { h: 'BY AREA', items: AREAS.slice(0, 4).map(start) },
 ]
 const FOOT = [
   { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: `${x.short} franchises`, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })) },
-  { h: 'BY BUDGET', items: BUDGETS.map(x => start(...x)) },
-  { h: 'BY AREA', items: AREAS.map(x => start(...x)) },
+  { h: 'BY BUDGET', items: BUDGETS.map(start) },
+  { h: 'BY AREA', items: AREAS.map(start) },
   { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', href: GUIDE }, { t: 'Funding a franchise', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] },
-  { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: '/v2/login/' }] }
+  { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: LOGIN }] }
 ]
 
 const LOGO = (back = '#8FA38F', front = '#3A4A3A', size = 26) =>
@@ -89,18 +93,18 @@ function header(active) {
     <nav class="nav" id="site-nav" aria-label="Main">
       ${EXPLORE ? `<button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}
       ${nav}
-      <a class="m-only" href="/v2/login/">Log in</a>
-      <a class="m-only" href="/v2/match/" style="font-weight:700">Start matching ↗</a>
+      <a class="m-only" href="${LOGIN}">Log in</a>
+      <a class="m-only" href="${MATCH}" style="font-weight:700">Start matching ↗</a>
     </nav>
     <div class="h-actions">
-      <a class="login" href="/v2/login/">Log in</a>
-      <a class="btn btn-primary btn-sm" href="/v2/match/">Start matching <span aria-hidden="true">↗</span></a>
+      <a class="login" href="${LOGIN}">Log in</a>
+      <a class="btn btn-primary btn-sm" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </div>
   </div>
   ${EXPLORE ? `<div class="mega" id="mega" hidden>
     <div class="mega-in">
-      <a class="mega-cta" href="/v2/match/"><span class="k">◆ FREE · ABOUT 4 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
+      <a class="mega-cta" href="${MATCH}"><span class="k">◆ FREE · ABOUT 2 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
       ${mega}
     </div>
   </div>` : ''}
@@ -119,7 +123,7 @@ function footer() {
       ${FOOT.filter(c => EXPLORE || ['GUIDES', 'COMPANY'].includes(c.h)).map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
     </div>
     <div class="legal">
-      <span>© ${new Date().getFullYear()} Franchise Foundry · [Company number] · [Registered address]</span>
+      <span>© ${new Date().getFullYear()} ${['Franchise Foundry', COMPANY.number && `Company number ${COMPANY.number}`, COMPANY.address].filter(Boolean).map(esc).join(' · ')}</span>
       <span class="row" style="gap:20px"><a href="${PORTAL}/privacy">Privacy</a><a href="/terms.html">Terms</a><a href="${PORTAL}/privacy#cookies">Cookies</a></span>
     </div>
   </div>
@@ -171,7 +175,7 @@ ${scripts}
 <body${(() => { const c = [meta.bodyClass, !app && !meta.noBar ? 'has-m-bar' : ''].filter(Boolean).join(' '); return c ? ` class="${c}"` : '' })()}>
 <a class="skip" href="#main">Skip to content</a>
 ${app ? '' : header(meta.active) + '\n'}${body.trim()}
-${app ? '' : footer() + '\n'}${!app && !meta.noBar ? '<div class="m-bar"><small>FREE<br>ABOUT 4 MIN</small><a class="btn btn-primary" href="/v2/match/">Start matching <span aria-hidden="true">↗</span></a></div>\n' : ''}</body>
+${app ? '' : footer() + '\n'}${!app && !meta.noBar ? '<div class="m-bar"><small>FREE<br>ABOUT 2 MIN</small><a class="btn btn-primary" href="' + MATCH + '">Start matching <span aria-hidden="true">↗</span></a></div>\n' : ''}</body>
 </html>
 `
 }
@@ -234,7 +238,7 @@ function guidePage(g, all) {
     toc.push({ id, text: strip(inner) })
     return `<h2 id="${id}">${inner}</h2>`
   })
-  const cta = `<a class="dark between inline-cta" href="/v2/match/"><span><span class="kicker" style="display:block">◆ FREE · ABOUT 4 MINUTES</span><span style="display:block;margin-top:4px;font-size:19px;font-weight:700">See which franchises fit your budget and area</span></span><span class="btn btn-gold btn-sm" style="min-height:46px">Start matching ↗</span></a>`
+  const cta = `<a class="dark between inline-cta" href="${MATCH}"><span><span class="kicker" style="display:block">◆ FREE · ABOUT 2 MINUTES</span><span style="display:block;margin-top:4px;font-size:19px;font-weight:700">See which franchises fit your budget and area</span></span><span class="btn btn-gold btn-sm" style="min-height:46px">Start matching ↗</span></a>`
   if (toc.length >= 3) {
     const at = html.indexOf(`<h2 id="s${Math.ceil(toc.length / 2) + 1}">`)
     html = html.slice(0, at) + cta + '\n' + html.slice(at)
@@ -292,19 +296,13 @@ function sectorPage(x) {
         <div class="mono label" style="font-size:11px">UK market ranges, not one brand’s figures · updated [Month 2026]</div>
       </div>
 
-      <form class="dark stack" action="/v2/match/" method="get" aria-label="Start matching" style="--gap:14px;padding:24px;border-radius:20px">
-        <input type="hidden" name="sector" value="${x.key}">
-        <input type="hidden" name="from" value="${esc(x.name)}">
-        <div class="kicker">◆ FREE · ABOUT 4 MINUTES</div>
+      <div class="dark stack" style="--gap:14px;padding:24px;border-radius:20px">
+        <div class="kicker">◆ FREE · ABOUT 2 MINUTES</div>
         <div style="font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em">${esc(x.short)}’s a good place to start. Let’s find what fits you.</div>
         <p style="font-size:14px;color:var(--on-dark)">We’ll score you against every brand we work with, across every sector, not just ${esc(lower)}. If nothing fits, we’ll tell you straight.</p>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-          <label class="dark-field">BUDGET<select name="budget"><option value="0">Under £50k</option><option value="1" selected>£50k–£100k</option><option value="2">£100k–£150k</option><option value="3">£150k–£250k</option><option value="4">£250k+</option></select></label>
-          <label class="dark-field">AREA<input name="area" type="text" placeholder="e.g. Leeds"></label>
-        </div>
-        <button class="btn btn-gold btn-lg" type="submit">Start matching <span aria-hidden="true">↗</span></button>
+        <a class="btn btn-gold btn-lg" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a>
         <div class="xs" style="color:var(--on-dark-2);text-align:center">Free. Ben or Harry talks it through with you on a 20-minute call.</div>
-      </form>
+      </div>
     </div>
   </section>
 
@@ -344,7 +342,7 @@ function sectorPage(x) {
       </div>
       <div class="stack" style="--gap:14px">
         <p class="muted">${esc(x.alt)} Matching looks at all of them, so you see what fits your budget, area and life, not just the sector you started with.</p>
-        <div class="row"><a class="btn btn-primary" href="/v2/match/?sector=${x.key}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare sectors ↗</a></div>
+        <div class="row"><a class="btn btn-primary" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare sectors ↗</a></div>
       </div>
     </div>
   </section>
@@ -377,7 +375,6 @@ function formatPage(x) {
   const cap = x.name, lower = x.noun
   const others = FORMATS.filter(o => o !== x)
   const bySlug = Object.fromEntries(SECTOR_PAGES.map(c => [c.slug, c]))
-  const matchHref = `/v2/match/?kind=format&amp;from=${encodeURIComponent(x.name).replace(/%20/g, '+')}${x.run !== undefined ? `&amp;run=${x.run}` : ''}`
   const faq = [[`How much does a ${lower} franchise cost?`, '[UK market range, and what drives it: kit, site, fit-out.]']].concat(x.faq)
     .concat([[`Will matching only show me ${lower} franchises?`, `No. It’s where you started, not a filter. We score you against every brand we work with, however it runs, and tell you honestly if nothing fits.`]])
   const body = `<main id="main">
@@ -396,10 +393,10 @@ function formatPage(x) {
         <div class="mono label" style="font-size:11px">UK market ranges, not one brand’s figures · updated [Month 2026]</div>
       </div>
       <div class="dark stack" style="--gap:14px;padding:24px;border-radius:20px">
-        <div class="kicker">◆ FREE · ABOUT 4 MINUTES</div>
+        <div class="kicker">◆ FREE · ABOUT 2 MINUTES</div>
         <div style="font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em">${esc(x.short)}’s one way to run it. Let’s find what fits you.</div>
         <p style="font-size:14px;color:var(--on-dark)">We’ll score you against every brand we work with, however it runs. If nothing fits, we’ll tell you straight.</p>
-        <a class="btn btn-gold btn-lg" href="${matchHref}">Start matching <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-gold btn-lg" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a>
         <div class="xs" style="color:var(--on-dark-2);text-align:center">Free. Ben or Harry talks it through with you on a 20-minute call.</div>
       </div>
     </div>
@@ -436,7 +433,7 @@ function formatPage(x) {
       </div>
       <div class="stack" style="--gap:14px">
         <p class="muted">${esc(x.alt)} Matching looks at every option, so you see what fits your budget, area and life.</p>
-        <div class="row"><a class="btn btn-primary" href="${matchHref}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare options ↗</a></div>
+        <div class="row"><a class="btn btn-primary" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a><a class="link" href="/v2/franchises/">Compare options ↗</a></div>
       </div>
     </div>
   </section>
@@ -477,7 +474,6 @@ const TOPICS = [...new Set(GUIDES.map(g => g.category))]
 const MARKERS = {
   'guides:filters': () => ['<button type="button" class="pill" data-key="all" aria-pressed="true">All</button>'].concat(TOPICS.map(t => `<button type="button" class="pill" data-key="${topicKey(t)}" aria-pressed="false">${esc(t)}</button>`)).join('\n        '),
   'guides:feature': () => FEATURED ? `<a class="dark feature" href="/v2/guides/${FEATURED.slug}/">
-      <span class="ph" style="min-height:280px;border-radius:0;padding:18px">[PHOTO: A REAL SITE OR DISCOVERY DAY]</span>
       <span class="stack" style="--gap:14px;padding:36px;justify-content:center">
         <span class="kicker">FEATURED · ${esc(FEATURED.category.toUpperCase())}</span>
         <span style="font-size:clamp(28px,3.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.04em">${esc(FEATURED.title)}</span>
@@ -489,9 +485,37 @@ const MARKERS = {
   'guides:count': () => `${GUIDES.length - (FEATURED ? 1 : 0)} GUIDES`,
   'sectors:cards': () => SECTOR_PAGES.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker green">${esc(x.name.toUpperCase())}</span><b>${esc(x.short)} franchises</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team)} · ${x.formats.length} FORMATS</span></a>`).join('\n      '),
   'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team.toUpperCase())} · ${esc(x.hours.toUpperCase())}</span></a>`).join('\n      '),
+  // Read next on "How to buy a franchise": the published articles closest to it, topped up with the newest.
+  'guides:next': () => ['the-real-cost-of-buying-a-hospitality-franchise-in-2027.md', 'franchise-royalty-cost.md', 'franchisor-support-evaluation.md'].map(f => GUIDES.find(g => g.file === f)).concat(GUIDES).filter((g, i, a) => g && a.indexOf(g) === i).slice(0, 3).map(g => `<a class="card stack" style="--gap:8px;padding:20px;border-radius:14px" href="/v2/guides/${g.slug}/"><span class="kicker green">${esc(g.category.toUpperCase())}</span><b style="font-size:18px;line-height:1.25">${esc(g.title)}</b></a>`).join('\n        '),
   'guides:latest': () => GUIDES.slice(0, 3).map(g => guideCard(g).replace(' sm"', '"')).join('\n      '),
 }
-const fill = src => src.replace(/<!--((?:guides|sectors|formats):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
+// Brand strips and founder details come from v2-src/details.mjs. A blank there leaves nothing on the page.
+const wordmarks = (style = '', hidden = '') => NAMED_BRANDS.map(b => `<span class="wordmark"${style}${hidden}>${esc(b)}</span>`).join('')
+const marquee = (label, cls = '', style = '', mark = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
+      <span class="lab">${mark}${label.toUpperCase()}</span>
+      <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"')}</div>
+    </div>` : ''
+Object.assign(MARKERS, {
+  'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>'),
+  'brands:recruiting': () => marquee('Recruiting with us', ' surface', ' style="font-size:20px"'),
+  'brands:row': () => NAMED_BRANDS.length ? `<section aria-label="Brands we work with" class="rule-t rule-b">
+    <div class="wrap row" style="gap:16px 40px;padding-top:28px;padding-bottom:28px">
+      <span class="kicker"><span class="gold-text">◆</span> WHO WE WORK WITH</span>
+      ${wordmarks()}
+      <a class="link" style="margin-left:auto" href="/v2/brands/">See them all ↗</a>
+    </div>
+  </section>` : '',
+})
+for (const [k, p] of Object.entries(PEOPLE)) Object.assign(MARKERS, {
+  // Until there's a photo, an initial stands in for it.
+  [`${k}:photo`]: () => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}, co-founder" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<span class="initial" aria-hidden="true">${esc(p.name.charAt(0))}</span>`,
+  [`${k}:role`]: () => p.role ? ` · ${esc(p.role)}` : '',
+  [`${k}:bio`]: () => p.bio ? `<p style="color:var(--ink-2)">${esc(p.bio)}</p>` : '',
+  [`${k}:linkedin`]: () => p.linkedin ? `<a class="btn btn-outline btn-sm" href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>` : '',
+})
+const waiting = [...Object.entries(COMPANY).filter(e => !e[1]).map(e => 'company ' + e[0]), ...Object.values(PEOPLE).flatMap(p => Object.entries(p).filter(e => !e[1]).map(e => `${p.name} ${e[0]}`)), ...(NAMED_BRANDS.length ? [] : ['named brands'])]
+if (waiting.length) log('left off the pages, still blank in v2-src/details.mjs:', waiting.join(', '))
+const fill = src => src.replace(/<!--((?:guides|sectors|formats|brands|ben|harry):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
 
 for (const g of GUIDES) {
   publish(`guides/${g.slug}`, guidePage(g, GUIDES), iso(g.date).slice(0, 10))

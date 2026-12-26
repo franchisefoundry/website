@@ -261,16 +261,6 @@ a.card:hover { border-color: var(--green); }
   .hero .marquee .lab { padding-left: 56px; }
 }
 @media (prefers-reduced-motion: reduce) { .slab, .seam { transition: none; } }
-.match-form { display: flex; align-items: stretch; padding: 6px; background: #fff; border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 10px 30px rgba(22,26,22,.07); max-width: 640px; }
-.match-form label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px 14px; border-right: 1px solid #EDF0ED; font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--label); letter-spacing: .08em; }
-.match-form label:last-of-type { border-right: 0; }
-.match-form select, .match-form input { width: 100%; border: 0; padding: 0; background: transparent; font-family: var(--sans); font-size: 15px; font-weight: 600; letter-spacing: 0; }
-.match-form .btn { flex: 0 0 auto; min-height: 56px; border-radius: 11px; }
-@media (max-width: 640px) {
-  .match-form { flex-wrap: wrap; }
-  .match-form label { flex: 1 1 40%; border-right: 0; border-bottom: 1px solid #EDF0ED; min-height: 56px; }
-  .match-form .btn { flex: 1 1 100%; margin-top: 6px; }
-}
 .ex-matches { display: flex; gap: 12px; align-items: stretch; }
 .ex-matches > div { flex: 1; min-width: 0; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
 .ex-matches > div.top { border-color: var(--gold); }
@@ -409,6 +399,10 @@ a.card:hover { border-color: var(--green); }
 /* About */
 .person { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); border-radius: 22px; overflow: hidden; }
 .person .photo { position: relative; min-height: 380px; }
+.photo .initial { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 96px; letter-spacing: -.05em; color: rgba(255,255,255,.5); }
+.founder-photo .initial { font-family: var(--sans); font-weight: 800; font-size: 30px; color: rgba(255,255,255,.75); }
+.founder-photo { overflow: hidden; }
+@media (max-width: 560px) { .person .photo:has(.initial) { min-height: 150px; } }
 .person .badge { position: absolute; left: 14px; bottom: 14px; padding: 4px 10px; border-radius: 999px; background: var(--gold); color: var(--ink); font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
 .chip { padding: 4px 10px; border-radius: 999px; background: var(--tint); font-size: 12px; font-weight: 600; }
 .timeline { position: relative; }
@@ -674,12 +668,11 @@ a.card:hover { border-color: var(--green); }
 
 /* ── Phone home: two doors up top ────────────────────────────────────────────
    On a phone the hero is just the headline and two clear choices: get matched,
-   or The Foundry. The form, example matches and grid texture are desktop only. */
+   or The Foundry. The Start matching button, example matches and grid texture are desktop only. */
 .doors, .f-go { display: none; }
 @media (max-width: 720px) {
   .m-hide { display: none !important; }
   .hero .gridbg { background-image: none; }
-  .hero .match-form { display: none; }
   .hero-in { padding-top: 28px; padding-bottom: 28px; gap: 0; }
   .hero-left h1 { font-size: 40px !important; }
   .doors { display: grid; gap: 10px; margin: 6px 0 28px; }
