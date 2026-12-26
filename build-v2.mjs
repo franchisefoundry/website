@@ -482,12 +482,12 @@ const MARKERS = {
 }
 // Brand strips and founder details come from v2-src/details.mjs. A blank there leaves nothing on the page.
 const wordmarks = (style = '', hidden = '') => NAMED_BRANDS.map(b => `<span class="wordmark"${style}${hidden}>${esc(b)}</span>`).join('')
-const marquee = (label, cls = '', style = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
-      <span class="lab">${label.toUpperCase()}</span>
+const marquee = (label, cls = '', style = '', mark = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
+      <span class="lab">${mark}${label.toUpperCase()}</span>
       <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"')}</div>
     </div>` : ''
 Object.assign(MARKERS, {
-  'brands:trusted': () => marquee('Trusted by'),
+  'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>'),
   'brands:recruiting': () => marquee('Recruiting with us', ' surface', ' style="font-size:20px"'),
   'brands:row': () => NAMED_BRANDS.length ? `<section aria-label="Brands we work with" class="rule-t rule-b">
     <div class="wrap row" style="gap:16px 40px;padding-top:28px;padding-bottom:28px">
