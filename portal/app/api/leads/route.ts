@@ -14,7 +14,8 @@ function isValidEmail(value: string) {
 
 // Allowed values for enum fields — prevents garbage data in the database
 const ALLOWED_OPERATOR_MODELS = new Set(['owner-operator', 'hire-manager', 'either'])
-const ALLOWED_EXPERIENCES     = new Set(['none', 'some', 'experienced'])
+// (experience must match the quiz options and the Experience type)
+const ALLOWED_EXPERIENCES     = new Set(['none', 'management', 'food-beverage'])
 
 export async function POST(request: NextRequest) {
   try {
