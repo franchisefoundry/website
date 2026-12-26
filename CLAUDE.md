@@ -39,6 +39,8 @@ Don't start another roadmap, plan page or tracker. Update that one.
 - Portal: from `portal/`, `npm ci`, `npm run test:foundry`, `npx tsc --noEmit`, `npm run build`.
 - Anything visual: look at it at 390px and 1280px, then run the `fresh-eyes` agent.
 - Public copy: run the `tone-check` agent.
+- Articles, guides or anything with figures: run the `fact-check` agent before it's published.
+- A changed flow (matching, enquiries, The Foundry): run the `customer-journey` agent.
 - Say plainly what you didn't check, especially anything that needs a login.
 
 ## Design
