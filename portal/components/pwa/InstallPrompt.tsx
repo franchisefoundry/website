@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 
 /**
  * A dismissible "install this app" banner.
@@ -11,7 +12,8 @@ import { useEffect, useState } from 'react'
  *   "Share → Add to Home Screen" instructions (required before push works on iOS).
  *
  * Hidden entirely when the app is already running installed (standalone), and
- * stays dismissed for 30 days via localStorage.
+ * stays dismissed for 30 days via localStorage. Also hidden on phones on the public
+ * matcher, where visitors have no portal to install and it covers the questions.
  */
 
 const DISMISS_KEY = 'ff_install_dismissed_at'
@@ -34,6 +36,7 @@ function isIos() {
 }
 
 export function InstallPrompt() {
+  const onMatcher = usePathname()?.startsWith('/get-matched')
   const [deferred, setDeferred] = useState<BIPEvent | null>(null)
   const [showIos, setShowIos] = useState(false)
 
@@ -89,6 +92,7 @@ export function InstallPrompt() {
     <div
       role="dialog"
       aria-label="Install the Franchise Foundry app"
+      className={onMatcher ? 'max-md:hidden' : undefined}
       style={{
         position: 'fixed',
         left: 12,

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { UK_CITIES, FORMAT_TYPES } from '@/lib/supabase/types'
@@ -115,10 +115,19 @@ function TogglePill({ label, active, onClick }: { label: string; active: boolean
 
 export default function QuizForm() {
   const [step, setStep] = useState(1)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const shownStep = useRef(step)
   const [data, setData] = useState<FormData>(initial)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+
+  // On phones the steps are taller than the screen, so bring each new one to its first question.
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    if (window.matchMedia('(max-width: 767px)').matches) cardRef.current?.scrollIntoView({ block: 'start' })
+  }, [step])
 
   function set<K extends keyof FormData>(key: K, value: FormData[K]) {
     setData(prev => ({ ...prev, [key]: value }))
@@ -290,7 +299,7 @@ export default function QuizForm() {
         </div>
 
         {/* White form card */}
-        <div style={{ maxWidth: 680, margin: '0 auto', background: 'white', borderRadius: 32, overflow: 'hidden', boxShadow: '0 24px 64px rgba(0,0,0,0.2)' }}>
+        <div ref={cardRef} className="scroll-mt-20" style={{ maxWidth: 680, margin: '0 auto', background: 'white', borderRadius: 32, overflow: 'hidden', boxShadow: '0 24px 64px rgba(0,0,0,0.2)' }}>
           <div className="p-8">
 
             {/* Progress steps */}
@@ -307,7 +316,7 @@ export default function QuizForm() {
                       }`}>
                         {done ? '✓' : num}
                       </div>
-                      <span className={`text-xs font-semibold uppercase tracking-wide whitespace-nowrap ${active ? 'text-brand-green' : 'text-slate-400'}`}>{label}</span>
+                      <span className={`text-xs max-md:text-[10px] font-semibold uppercase tracking-wide max-md:tracking-normal whitespace-nowrap ${active ? 'text-brand-green' : 'text-slate-400'}`}>{label}</span>
                     </div>
                     {num < TOTAL_STEPS && (
                       <div className={`flex-1 h-0.5 mx-2 mb-5 ${done ? 'bg-brand-gold' : 'bg-slate-200'}`} />
@@ -397,7 +406,8 @@ export default function QuizForm() {
                     ].map(({ label, pos }, i, arr) => (
                       <span
                         key={label}
-                        className="absolute text-xs text-slate-300 whitespace-nowrap"
+                        // £500k sits too close to £1.5m+ to fit on a phone
+                        className={`absolute text-xs text-slate-300 whitespace-nowrap ${label === '£500k' ? 'max-md:hidden' : ''}`}
                         style={{
                           left: `${pos}%`,
                           transform: i === 0
