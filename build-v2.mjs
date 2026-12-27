@@ -56,6 +56,8 @@ const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
 // What Google shows. The brand name goes on the end only where the whole title still fits, and a long
 // description stops at the last full sentence that fits. The words on the page don't change.
 const BRAND = ' · Franchise Foundry'
+// The picture shown when a link is shared (1200 x 630). Harry picked the high street version.
+const SHARE_IMAGE = SITE + '/images/share.png'
 const searchTitle = t => t.length + BRAND.length <= 65 ? t + BRAND : t
 function searchDescription(d) {
   if (d.length <= 160) return d
@@ -162,7 +164,7 @@ function schema(meta, body, url) {
   }
   if (meta.article) {
     const a = meta.article, org = a.author === 'Franchise Foundry'
-    out.push({ '@context': 'https://schema.org', '@type': 'Article', headline: a.headline || meta.title.split(' · ')[0], mainEntityOfPage: SITE + url, author: org ? { '@type': 'Organization', name: a.author, url: SITE + '/' } : { '@type': 'Person', name: a.author, url: SITE + '/v2/about/' }, ...(a.published ? { datePublished: a.published } : {}), dateModified: a.modified, publisher: { '@type': 'Organization', name: 'Franchise Foundry' } })
+    out.push({ '@context': 'https://schema.org', '@type': 'Article', headline: a.headline || meta.title.split(' · ')[0], mainEntityOfPage: SITE + url, image: SHARE_IMAGE, author: org ? { '@type': 'Organization', name: a.author, url: SITE + '/' } : { '@type': 'Person', name: a.author, url: SITE + '/v2/about/' }, ...(a.published ? { datePublished: a.published } : {}), dateModified: a.modified, publisher: { '@type': 'Organization', name: 'Franchise Foundry' } })
   }
   return out.map(o => `<script type="application/ld+json">${json(o)}</script>`).join('\n')
 }
@@ -184,7 +186,11 @@ ${meta.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property=
 <meta property="og:site_name" content="Franchise Foundry">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="${SITE + url}">
-<meta property="og:image" content="${SITE}/images/copy-of-franchise-foundry-logo-final-2.png">
+<meta property="og:image" content="${SHARE_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Franchise Foundry. Find the franchise that fits you.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${SITE + url}">
 <link rel="icon" type="image/png" href="/images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
