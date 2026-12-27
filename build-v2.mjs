@@ -52,6 +52,16 @@ function publish(route, html, lastmod, file) {
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
+// What Google shows. The brand name goes on the end only where the whole title still fits, and a long
+// description stops at the last full sentence that fits. The words on the page don't change.
+const BRAND = ' · Franchise Foundry'
+const searchTitle = t => t.length + BRAND.length <= 65 ? t + BRAND : t
+function searchDescription(d) {
+  if (d.length <= 160) return d
+  let out = ''
+  for (const s of d.match(/[^.!?]+[.!?]+(?=\s|$)\s*/g) || []) { if ((out + s).trim().length > 160) break; out += s }
+  return out.trim().length >= 70 ? out.trim() : d
+}
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|nbsp);/g, (m, e) => ({ '#39': "'", '#x27': "'", quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]).replace(/\s+/g, ' ').trim()
 
 // Cuisine and "how you'd run it" links go to their guides (v2-src/sectors.mjs). Budget and area
@@ -132,7 +142,7 @@ function footer() {
     </div>
     <div class="legal">
       <span>© ${new Date().getFullYear()} ${[COMPANY.number ? 'Franchise Foundry Ltd' : 'Franchise Foundry', COMPANY.number && `Registered in England and Wales, company number ${COMPANY.number}`, COMPANY.address && `Registered office: ${COMPANY.address}`].filter(Boolean).map(esc).join(' · ')}</span>
-      <span class="row" style="gap:20px"><a href="${PORTAL}/privacy">Privacy</a><a href="/terms.html">Terms</a><a href="${PORTAL}/privacy#cookies">Cookies</a></span>
+      <span class="row" style="gap:20px"><a href="${PORTAL}/privacy">Privacy</a><a href="/terms">Terms</a><a href="${PORTAL}/privacy#cookies">Cookies</a></span>
     </div>
   </div>
 </footer>`
@@ -141,22 +151,23 @@ function footer() {
 // Structured data the brief asks for, built from the page itself.
 function schema(meta, body, url) {
   const out = []
-  if (meta.org) out.push({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Franchise Foundry', url: SITE + '/', email: 'connect@franchisefoundry.co.uk', slogan: 'Discover. Connect. Franchise.', founder: [{ '@type': 'Person', name: 'Harry' }, { '@type': 'Person', name: 'Ben' }] })
+  if (meta.org) out.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Franchise Foundry', url: SITE + '/' }, { '@context': 'https://schema.org', '@type': 'Organization', name: 'Franchise Foundry', legalName: 'Franchise Foundry Ltd', url: SITE + '/', logo: SITE + '/images/logo-full.png', sameAs: SOCIAL.map(s => s[1]), email: 'connect@franchisefoundry.co.uk', slogan: 'Discover. Connect. Franchise.', founder: [{ '@type': 'Person', name: 'Harry' }, { '@type': 'Person', name: 'Ben' }] })
   const qa = [...body.matchAll(/<button[^>]*data-q[^>]*>([\s\S]*?)<\/button>\s*<p class="a"[^>]*>([\s\S]*?)<\/p>/g)]
   if (qa.length) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(m => ({ '@type': 'Question', name: strip(m[1]), acceptedAnswer: { '@type': 'Answer', text: strip(m[2]) } })) })
   const crumb = body.match(/<nav aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/)
   if (crumb) {
     const items = [...crumb[1].matchAll(/<(?:a href="([^"]*)"|span aria-current="page")[^>]*>([^<]*)</g)]
-    out.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: strip(m[2]), item: SITE + (m[1] || url) })) })
+    out.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m[1] ? strip(m[2]) : meta.article?.headline || strip(m[2]), item: SITE + (m[1] || url) })) })
   }
   if (meta.article) {
     const a = meta.article, org = a.author === 'Franchise Foundry'
-    out.push({ '@context': 'https://schema.org', '@type': 'Article', headline: meta.title.split(' · ')[0], author: org ? { '@type': 'Organization', name: a.author, url: SITE + '/' } : { '@type': 'Person', name: a.author, url: SITE + '/v2/about/' }, ...(a.published ? { datePublished: a.published } : {}), dateModified: a.modified, publisher: { '@type': 'Organization', name: 'Franchise Foundry' } })
+    out.push({ '@context': 'https://schema.org', '@type': 'Article', headline: a.headline || meta.title.split(' · ')[0], mainEntityOfPage: SITE + url, author: org ? { '@type': 'Organization', name: a.author, url: SITE + '/' } : { '@type': 'Person', name: a.author, url: SITE + '/v2/about/' }, ...(a.published ? { datePublished: a.published } : {}), dateModified: a.modified, publisher: { '@type': 'Organization', name: 'Franchise Foundry' } })
   }
   return out.map(o => `<script type="application/ld+json">${json(o)}</script>`).join('\n')
 }
 
 function page(meta, body, url) {
+  meta = { ...meta, description: searchDescription(meta.description) }
   const app = meta.layout === 'app'
   const scripts = ['/v2/assets/v2.js', ...(meta.scripts || [])].map(s => `<script src="${s}" defer></script>`).join('\n')
   return `<!DOCTYPE html>
@@ -168,7 +179,9 @@ function page(meta, body, url) {
 <meta name="description" content="${esc(meta.description)}">
 ${meta.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.description)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${meta.article ? 'article' : 'website'}">
+<meta property="og:site_name" content="Franchise Foundry">
+<meta property="og:locale" content="en_GB">
 <meta property="og:url" content="${SITE + url}">
 <meta property="og:image" content="${SITE}/images/copy-of-franchise-foundry-logo-final-2.png">
 <link rel="canonical" href="${SITE + url}">
@@ -278,7 +291,7 @@ ${html}
   </div>
   ${next.length ? `<section class="surface" style="border-bottom:0"><div class="wrap-narrow" style="padding-top:56px;padding-bottom:72px"><h2 style="font-size:26px;letter-spacing:-.03em;font-weight:700;margin-bottom:18px">Read next</h2><div class="auto" style="--min:300px;--gap:14px">${next.map(x => `<a class="card stack" style="--gap:8px;padding:20px;border-radius:14px" href="/v2/guides/${x.slug}/"><span class="kicker green">${esc(x.category.toUpperCase())}</span><b style="font-size:18px;line-height:1.25">${esc(x.title)}</b></a>`).join('')}</div></div></section>` : ''}
 </main>`
-  return page({ title: `${g.title} · Franchise Foundry`, description: g.excerpt || g.title, active: 'guides', article: { author: g.author, published: iso(g.date), modified: iso(g.date) } }, body, `/v2/guides/${g.slug}/`)
+  return page({ title: searchTitle(g.title), description: g.excerpt || g.title, active: 'guides', article: { headline: g.title, author: g.author, published: iso(g.date), modified: iso(g.date) } }, body, `/v2/guides/${g.slug}/`)
 }
 
 // ── Sector guides ───────────────────────────────────────────────────────────
@@ -554,14 +567,14 @@ for (const file of walk(SRC)) {
   const route = relative(SRC, file).replace(/\.html$/, '').replace(/(^|\/)index$/, '')
   // meta.file: a page that keeps a fixed file name and stays out of the sitemap (the forms post to /thank-you.html)
   const url = '/v2/' + (meta.file || (route ? route + '/' : ''))
-  if (publish(route, page(meta, fill(src.slice(m[0].length)), url), undefined, meta.file)) n++
+  if (publish(route, page(meta, fill(src.slice(m[0].length)), url), meta.article?.modified, meta.file)) n++
 }
 log(`wrote ${n} pages`)
 
 // The old preview pages would otherwise still be served at /v2/. Keep only the assets.
 for (const f of readdirSync(join(ROOT, 'v2'))) if (f !== 'assets') rmSync(join(ROOT, 'v2', f), { recursive: true, force: true })
 
-sitemap.push({ loc: `${SITE}/terms.html` })
+sitemap.push({ loc: `${SITE}/terms` })
 sitemap.sort((a, b) => a.loc < b.loc ? -1 : 1)
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

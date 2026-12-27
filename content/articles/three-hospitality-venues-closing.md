@@ -70,4 +70,4 @@ That is the single most useful thing a prospective franchisee can do right now: 
 
 We run through this with every candidate before any brand introduction. The sector's closure rate is not an argument against franchising. It is an argument for doing the work properly before you commit.
 
-*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. Traditional brokers work for the brand. We work for you. If you're evaluating franchise opportunities and want unit economics built from current figures, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/contact.html) directly.*
+*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. Traditional brokers work for the brand. We work for you. If you're evaluating franchise opportunities and want unit economics built from current figures, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/about/#contact) directly.*

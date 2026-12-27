@@ -30,4 +30,4 @@ A disclosure document is a starting point, not a guarantee. In the UK there's no
 
 If you can't get clear answers to those three, that's information in itself.
 
-*Franchise Foundry works for the buyer, not the brand. If you're evaluating an opportunity, [start with Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/contact.html).*
+*Franchise Foundry works for the buyer, not the brand. If you're evaluating an opportunity, [start with Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/about/#contact).*

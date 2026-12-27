@@ -38,6 +38,7 @@ export async function middleware(request: NextRequest) {
     '/api/auth/invite',           // generates the on-demand magic link from a token
     '/api/auth/forgot-password',  // sends the Resend-backed reset email
     '/sw.js',                     // service worker must load before login (PWA + push)
+    '/robots.txt',                // search engines read this before anything else
     '/manifest.webmanifest',      // web app manifest — read by the browser pre-auth
   ]
   if (publicPaths.some(p => pathname.startsWith(p))) {

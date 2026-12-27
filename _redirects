@@ -13,6 +13,7 @@
 /portal/*                               /    302!
 /supabase/*                             /    302!
 /v2-src/*                               /    302!
+/content/*                              /    302!
 
 # Old website addresses → the new site
 /about.html        /about/            301
@@ -21,6 +22,7 @@
 /for-brands.html   /for-brands/       301
 /blog.html         /guides/           301
 /blog              /guides/           301
+/privacy           https://portal.franchisefoundry.co.uk/privacy    301
 /privacy.html      https://portal.franchisefoundry.co.uk/privacy    301
 
 # Matching and log in both live on the portal. The 302s are pages that may come back here.

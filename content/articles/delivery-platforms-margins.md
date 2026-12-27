@@ -64,4 +64,4 @@ If a brand's financial projections include delivery revenue without explicitly a
 
 At Franchise Foundry, the delivery channel economics of any brand we work with are a standard part of what we review with every candidate before any introduction takes place. Some brands have this figured out. Others are still working through it. You should know which category you are dealing with before you sign.
 
-*If you want to work through the numbers on a specific brand you are considering, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/contact.html) directly.*
+*If you want to work through the numbers on a specific brand you are considering, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/about/#contact) directly.*
