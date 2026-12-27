@@ -15,7 +15,7 @@ export const COMPANY = { number: '17008404', address: '5th Floor, 167-169 Great 
 // linkedin: the full https:// address
 export const PEOPLE = {
   ben: { name: 'Ben', photo: '/images/ben.jpg', role: '', linkedin: 'https://www.linkedin.com/in/ben-finney-400790127/',
-    bio: 'I came to franchising through hospitality tech and delivery, so I read the numbers before the menu. If a brand only works on its best week, better you hear it from me than from your bank.' },
+    bio: 'I’ve worked on the side of hospitality most people don’t see: the tech that sites run on, the delivery side, and building franchise brands. Between us, there’s not much we haven’t had a hand in.' },
   harry: { name: 'Harry', photo: '/images/harry.jpg', role: '', linkedin: 'https://www.linkedin.com/in/mitchellharry/',
-    bio: 'I started out in coffee shops, bars and restaurants, so my first question is who’s covering when your chef calls in sick on a Saturday. Have a good answer and we’ll get on.' },
+    bio: 'I’ve worked across pretty much every corner of hospitality. I’ve run bars and restaurants, sold coffee, launched franchises and delivery brands, and I currently work in hospitality tech too.' },
 }
