@@ -2,6 +2,7 @@
 //   node .claude/agents/seo-check.mjs                 the live site
 //   node .claude/agents/seo-check.mjs --local         this folder, after `npm run build`
 //   add --json for the raw findings, --table for every page's title and description
+// If some addresses can't be reached from a cloud session, put NODE_USE_ENV_PROXY=1 in front.
 // It lives in .claude because Netlify publishes the rest of the repo. No packages needed.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -213,6 +214,7 @@ async function run() {
     for (const u of ['http://franchisefoundry.co.uk/', 'https://www.franchisefoundry.co.uk/', 'https://ffwebsite.netlify.app/']) {
       const f = await follow(u)
       if (f.status === 0 || f.status === 403) add('unknown', 'address', u, `couldn't be reached from here (${f.error || f.status})`)
+      else if (parse(f.body).canonical?.startsWith(LIVE) && !f.url.startsWith(LIVE)) add('info', 'address', u, 'serves a copy of the site, but tells Google the main address is the real one')
       else if (!f.url.startsWith(LIVE)) add('look', 'address', u, 'serves a second copy of the site instead of redirecting')
       else if (f.hops.some(h => ![301, 308].includes(h))) add('look', 'address', u, `redirects with ${f.hops.join(', ')}`)
     }
