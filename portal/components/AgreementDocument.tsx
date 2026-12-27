@@ -1,13 +1,14 @@
 'use client'
 
 import Image from 'next/image'
+import { escapeHtml } from '@/lib/foundry/brief'
 
 /**
  * Renders a markdown agreement as a properly formatted legal document.
  * Used in both the admin preview and the franchisor-facing view.
  */
 export function renderAgreementHtml(markdown: string): string {
-  let html = markdown
+  let html = escapeHtml(markdown)
 
   // Horizontal rules → styled divider
   html = html.replace(/^---+$/gm, '<hr class="agreement-rule" />')

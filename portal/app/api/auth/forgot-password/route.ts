@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { rateLimited } from '@/lib/foundry/access'
 import { sendPasswordReset } from '@/lib/supabase/send-password-reset'
 
 /**
@@ -9,6 +10,9 @@ import { sendPasswordReset } from '@/lib/supabase/send-password-reset'
  * Always returns success (never reveals whether the email is registered).
  */
 export async function POST(req: NextRequest) {
+  if (rateLimited(req, 5, 10 * 60_000, 'reset:')) {
+    return NextResponse.json({ error: 'Too many requests. Please wait ten minutes and try again.' }, { status: 429 })
+  }
   const { email } = await req.json().catch(() => ({ email: null }))
 
   if (!email || typeof email !== 'string' || !email.includes('@')) {
