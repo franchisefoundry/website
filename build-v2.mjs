@@ -13,6 +13,7 @@ import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
 import { BRAND_LOGOS } from './v2-src/details.mjs'
+import { TOPICS as TOPIC_ORDER, BY_FILE, BY_CATEGORY } from './v2-src/guide-topics.mjs'
 import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
 import { SOCIAL, NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
@@ -203,7 +204,7 @@ function loadGuides() {
       slug: data.slug ? slugify(data.slug) : slugify(title),
       oldUrl: '/articles/' + (data.slug || f.replace(/\.md$/, '')).toLowerCase().replace(/[^a-z0-9-]/g, '-') + '.html',
       excerpt: data.excerpt || data.description || '',
-      category: data.category || 'Guides',
+      category: BY_FILE[f] || BY_CATEGORY[data.category] || TOPIC_ORDER[0],
       author: data.author || 'Franchise Foundry',
       date: data.date || new Date().toISOString(),
       featured: data.featured === true,
@@ -463,11 +464,12 @@ for (const [list, make] of [[SECTOR_PAGES, sectorPage], [FORMATS, formatPage]]) 
 log(`wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs`)
 
 const FEATURED = GUIDES.find(g => g.featured) || GUIDES[0]
-const TOPICS = [...new Set(GUIDES.map(g => g.category))]
+const TOPICS = TOPIC_ORDER.filter(t => GUIDES.some(g => g.category === t))
 const MARKERS = {
   'guides:filters': () => ['<button type="button" class="pill" data-key="all" aria-pressed="true">All</button>'].concat(TOPICS.map(t => `<button type="button" class="pill" data-key="${topicKey(t)}" aria-pressed="false">${esc(t)}</button>`)).join('\n        '),
   // The step-by-step guide always leads. The CMS "featured" article comes first in the list below it.
   'guides:start': () => `<a class="dark feature" href="${GUIDE}">
+      <img class="feature-img" src="/v2/assets/high-street.svg" alt="" width="600" height="340">
       <span class="stack" style="--gap:14px;padding:36px;justify-content:center">
         <span class="kicker">START HERE</span>
         <span style="font-size:clamp(28px,3.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.04em">How to buy a franchise in the UK</span>
