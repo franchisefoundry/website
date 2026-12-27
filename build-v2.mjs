@@ -12,9 +12,9 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSy
 import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
+import { BRAND_LOGOS } from './v2-src/details.mjs'
 import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
 import { NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
-import { BRAND_LOGOS } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
 const ORDER = ['coffee', 'drinks', 'bakery', 'sandwiches', 'quick-service', 'pizza', 'asian-food', 'desserts', 'healthy-food']
 const SECTOR_PAGES = [...SECTOR_LIST].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99))
