@@ -3,85 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { UK_CITIES, FORMAT_TYPES } from '@/lib/supabase/types'
-import { BUDGET_BANDS, TIMELINES, LIQUID_MAX, LIQUID_STEP, formatLiquid, initial, answersFromLink, linkSummary, resultsUrl, toggleFormatValue, type FormData, type LinkId } from './quiz'
+import { LIQUID_MAX, LIQUID_STEP, formatLiquid, linkSummary, resultsUrl, toggleFormatValue, type FormData } from './quiz'
+import { isPicked, loadAnswers, saveAnswers, toAsk, withOption, type Answers, type Option } from './questions'
 import { BackButton, Kicker, PhoneShell, primaryClass, titleClass } from './PhoneShell'
-
-type Option = { label: string; sub?: string; set: Partial<FormData> }
-type Question = {
-  id: string
-  topic: string
-  title: string
-  hint: string
-  options?: Option[]          // tap one and it moves on
-  ready?: (d: FormData) => boolean
-  optional?: boolean
-}
-
-const QUESTIONS: Question[] = [
-  {
-    id: 'budget', topic: 'Free franchise match · 2 minutes', title: 'What could you invest in total?', hint: 'A rough range is fine.',
-    options: BUDGET_BANDS.map(b => ({ label: b.label, set: { budget_min: b.min, budget_max: b.max } })),
-  },
-  { id: 'cash', topic: 'Your budget', title: 'How much of that is cash you have now?', hint: 'Slide to set it. Leave out any loan.' },
-  {
-    id: 'start', topic: 'Your timing', title: 'When do you want to start?', hint: 'Pick the closest one.',
-    options: TIMELINES.map(t => ({ label: t.label, sub: t.sub, set: { timelineLabel: t.label, timeline_months: t.value } })),
-  },
-  {
-    id: 'run', topic: 'How you’d run it', title: 'How do you want to run it?', hint: 'Pick the closest one.',
-    options: [
-      { label: 'Hands-on', sub: 'I’ll run it myself, day to day', set: { operator_model: 'owner-operator' } },
-      { label: 'Hire a manager', sub: 'A manager runs it day to day', set: { operator_model: 'hire-manager' } },
-      { label: 'Open to either', sub: 'I’ll see what fits best', set: { operator_model: 'either' } },
-    ],
-  },
-  { id: 'venue', topic: 'How you’d run it', title: 'What kind of venue?', hint: 'Pick any that interest you.', optional: true },
-  {
-    id: 'hours', topic: 'How you’d run it', title: 'Would this be full time for you?', hint: 'Some brands need a full-time owner.',
-    options: [
-      { label: 'Yes, full time', set: { full_time_available: true } },
-      { label: 'No, part time', set: { full_time_available: false } },
-    ],
-  },
-  {
-    id: 'sites', topic: 'How you’d run it', title: 'Do you want more than one site?', hint: 'Now or later on.',
-    options: [
-      { label: 'Yes, I want to grow', set: { multi_site_interest: true } },
-      { label: 'Single site for now', set: { multi_site_interest: false } },
-    ],
-  },
-  {
-    id: 'background', topic: 'About you', title: 'What’s your background?', hint: 'Pick the closest one.',
-    options: [
-      { label: 'First venture', sub: 'New to business ownership', set: { experience: 'none' } },
-      { label: 'Management experience', sub: 'I’ve led teams before', set: { experience: 'management' } },
-      { label: 'F&B / hospitality', sub: 'I know the industry', set: { experience: 'food-beverage' } },
-    ],
-  },
-  {
-    id: 'area', topic: 'About you', title: 'Where would you open?', hint: 'Pick as many as you like.',
-    ready: d => d.preferred_locations.length > 0 || d.other_location.trim() !== '',
-  },
-  { id: 'notes', topic: 'Last one', title: 'Anything else we should know?', hint: 'Optional. Skip it if not.', optional: true },
-]
-const SAVED = 'ff_match_answers'
-
-// linked: questions already answered on the website, so not asked again
-type Answers = { data: FormData; done: Record<string, boolean>; linked: LinkId[] }
-const toAsk = (linked: LinkId[]) => QUESTIONS.filter(q => !(linked as string[]).includes(q.id))
-
-// Kept for this tab only, so going back from the results or refreshing doesn't start again.
-function load(): Answers {
-  const link = answersFromLink(window.location.search)
-  if (link.ids.length) {
-    return { data: { ...initial, ...link.data }, done: Object.fromEntries(link.ids.map(id => [id, true])), linked: link.ids }
-  }
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(SAVED) || 'null')
-    if (saved?.data && saved?.done) return { data: { ...initial, ...saved.data }, done: saved.done, linked: saved.linked ?? [] }
-  } catch { /* start fresh */ }
-  return { data: initial, done: {}, linked: [] }
-}
 
 /** The question in the address (#3), but never past the first one still to answer. */
 function stepFromAddress({ done, linked }: Answers): number {
@@ -94,7 +18,7 @@ function stepFromAddress({ done, linked }: Answers): number {
 
 export default function PhoneQuiz() {
   const router = useRouter()
-  const [answers, setAnswers] = useState<Answers>(load)
+  const [answers, setAnswers] = useState<Answers>(loadAnswers)
   const { data, done, linked } = answers
   const [step, setStep] = useState(() => stepFromAddress(answers))
   const [loading, setLoading] = useState(false)
@@ -106,13 +30,13 @@ export default function PhoneQuiz() {
   const questions = toAsk(linked)
   const last = questions.length - 1
   const q = questions[step]
-  const isSet = (o: Option) => !!done[q.id] && Object.entries(o.set).every(([k, v]) => data[k as keyof FormData] === v)
+  const isSet = (o: Option) => isPicked(answers, q.id, o)
   // The slider starts somewhere, so wait until it's been touched rather than answering for people.
   const cashMax = Math.min(LIQUID_MAX, data.budget_max ?? LIQUID_MAX)
   const canMove = q.id === 'cash' ? !!done.cashTouched : q.options ? !!done[q.id] : q.ready ? q.ready(data) : true
 
   useEffect(() => {
-    try { sessionStorage.setItem(SAVED, JSON.stringify(answers)) } catch { /* private mode */ }
+    saveAnswers(answers)
   }, [answers])
 
   // Now they're read, take the website's answers out of the address so a refresh doesn't reset things.
@@ -158,12 +82,7 @@ export default function PhoneQuiz() {
   function pick(o: Option) {
     if (moving.current) return
     moving.current = true
-    setAnswers(a => {
-      const next = { ...a.data, ...o.set }
-      // Cash can't be more than the total they've just picked.
-      next.liquid_capital = Math.min(next.liquid_capital, next.budget_max ?? LIQUID_MAX)
-      return { ...a, data: next, done: { ...a.done, [q.id]: true } }
-    })
+    setAnswers(a => withOption(a, q.id, o))
     // A beat to see the tick before the next question.
     setTimeout(() => {
       if (!moving.current) return
@@ -254,7 +173,7 @@ export default function PhoneQuiz() {
       )}
 
       {step === 0 && (
-        <p className="mt-6 text-xs text-[#5B635B]">Essential cookies only, no tracking. <a href="/privacy" className="underline">Privacy policy</a></p>
+        <p className="mt-6 text-xs text-[#5B635B]">No ad or analytics cookies. <a href="/privacy" className="underline">Privacy policy</a></p>
       )}
     </PhoneShell>
   )

@@ -11,8 +11,8 @@ export interface QuizData {
   liquid_capital: number | null
   operator_model: string | null
   experience: string | null
-  full_time_available: boolean
-  multi_site_interest: boolean
+  full_time_available: boolean | null // null when skipped
+  multi_site_interest: boolean | null
   timeline_months: number | null
   format_types: string[]
   preferred_locations: string[]
@@ -33,7 +33,22 @@ export const HEARD_OPTIONS = [
 
 export type LeadField = 'full_name' | 'email' | 'phone' | 'terms'
 
-export function useLeadForm(quizData: QuizData) {
+/** The lead saves a yes or no for some questions, so say in its notes which ones the person skipped. */
+function skipped(q: QuizData): string {
+  const missing = [
+    q.bmax === null && 'budget',
+    q.liquid_capital === null && 'cash available',
+    !q.operator_model && 'how they’d run it',
+    q.full_time_available === null && 'full time',
+    q.multi_site_interest === null && 'more than one site',
+    !q.experience && 'background',
+    q.timeline_months === null && 'start date',
+    !q.preferred_locations.length && !q.other_location && 'area',
+  ].filter(Boolean)
+  return missing.length ? `Skipped: ${missing.join(', ')}` : ''
+}
+
+export function useLeadForm(quizData: QuizData, callQuestions: string[] = []) {
   const [form, setForm] = useState({ full_name: '', email: '', phone: '' })
   const [heardAbout, setHeardAbout] = useState('')
   const [heardAboutOther, setHeardAboutOther] = useState('')
@@ -87,7 +102,12 @@ export function useLeadForm(quizData: QuizData) {
           format_types: quizData.format_types,
           preferred_locations: quizData.preferred_locations,
           sectors: ['food-beverage'],
-          goals: [quizData.goals, quizData.other_location ? `Preferred area: ${quizData.other_location}` : ''].filter(Boolean).join('\n\n'),
+          goals: [
+            quizData.other_location && `Preferred area: ${quizData.other_location}`,
+            callQuestions.length && `Questions for the call:\n${callQuestions.map(t => `- ${t}`).join('\n')}`,
+            skipped(quizData),
+            quizData.goals,
+          ].filter(Boolean).join('\n\n'),
           heard_about_us: heardAbout === 'Other' ? (heardAboutOther.trim() || 'Other') : (heardAbout || null),
           status: 'meeting_requested',
         }),

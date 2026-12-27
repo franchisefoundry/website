@@ -78,12 +78,9 @@
   }
 }
 
-/* The phone matcher has its own header and bottom bar, and says its cookie line on
-   the first screen, so the site header, footer and cookie box step aside for it. */
-body:has([data-phone-app='quiz']) :is(.public-chrome, .cookie-notice) { display: none; }
-@media (max-width: 767px) {
-  body:has([data-phone-app]) :is(.public-chrome, .cookie-notice) { display: none; }
-}
+/* The matcher and results have their own header and cookie line, so the site's header,
+   footer and cookie box step aside. */
+body:has(:is([data-own-frame], [data-phone-app])) :is(.public-chrome, .cookie-notice) { display: none; }
 
 /* A slider thumb big enough for a thumb */
 .phone-range { -webkit-appearance: none; appearance: none; height: 44px; background: linear-gradient(#D5DCD5, #D5DCD5) center / 100% 6px no-repeat; }

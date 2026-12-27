@@ -1,4 +1,4 @@
-// Shared by the desktop quiz (QuizForm) and the phone quiz (PhoneQuiz), so both
+// Shared by the desktop matcher (DesktopQuiz) and the phone matcher (PhoneQuiz), so both
 // ask for the same answers and hand them to the results page in the same way.
 import { UK_CITIES } from '@/lib/supabase/types'
 
@@ -67,22 +67,28 @@ export function toggleFormatValue(current: string[], val: string): string[] {
   return without.includes(val) ? without.filter(v => v !== val) : [...without, val]
 }
 
-export function resultsUrl(data: FormData): string {
+/** The answers as an address query. With `done`, anything skipped is left out rather than guessed. */
+export function answersQuery(data: FormData, done?: Record<string, boolean>): string {
   const params = new URLSearchParams()
-  params.set('bmin', String(data.budget_min))
-  params.set('bmax', String(data.budget_max))
-  params.set('liq', String(data.liquid_capital))
-  params.set('op', data.operator_model)
-  params.set('exp', data.experience)
-  params.set('ft', String(data.full_time_available))
-  params.set('ms', String(data.multi_site_interest))
-  params.set('tl', data.timeline_months)
+  const has = (id: string) => !done || !!done[id]
+  if (has('budget')) {
+    params.set('bmin', String(data.budget_min))
+    params.set('bmax', String(data.budget_max))
+  }
+  if (has('cash')) params.set('liq', String(data.liquid_capital))
+  if (has('run')) params.set('op', data.operator_model)
+  if (has('background')) params.set('exp', data.experience)
+  if (has('hours')) params.set('ft', String(data.full_time_available))
+  if (has('sites')) params.set('ms', String(data.multi_site_interest))
+  if (has('start')) params.set('tl', data.timeline_months)
   if (data.format_types.length) params.set('fmt', data.format_types.join(','))
   if (data.preferred_locations.length) params.set('loc', data.preferred_locations.join(','))
   if (data.other_location.trim()) params.set('oloc', data.other_location.trim())
   if (data.goals.trim()) params.set('goals', data.goals.trim())
-  return `/get-matched/results?${params.toString()}`
+  return params.toString()
 }
+
+export const resultsUrl = (data: FormData, done?: Record<string, boolean>) => `/get-matched/results?${answersQuery(data, done)}`
 
 export type LinkId = 'budget' | 'start' | 'area'
 export type LinkAnswers = { data: Partial<FormData>; ids: LinkId[] }
