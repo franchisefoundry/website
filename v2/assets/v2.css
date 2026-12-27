@@ -123,6 +123,14 @@ a.card:hover { border-color: var(--green); }
 .facts .k { font-size: 10px; letter-spacing: .06em; color: var(--label); }
 .facts .v { font-size: 14px; font-weight: 600; }
 .wordmark { font-weight: 800; font-size: 19px; letter-spacing: -.02em; color: var(--faint); text-decoration: none; }
+/* Brand logos, shown as each brand supplies them. Two only come on black, so they keep it as a tile. */
+.wordmark:has(> .b-logo) { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.b-logo { display: block; max-width: none; }
+.b-logo.tile { border-radius: 8px; }
+.b-logo.round { border-radius: 50%; }
+.brand-row { display: flex; align-items: center; gap: 20px; }
+.brand-row .lg { flex: 0 0 126px; display: flex; align-items: center; justify-content: center; height: 56px; }
+.brand-row b { display: block; font-size: 22px; letter-spacing: -.02em; }
 .cream { padding: 16px 18px; border-radius: 12px; background: var(--cream); color: var(--cream-ink); }
 .rules { list-style: none; margin: 0; padding: 0; }
 .rules li { display: flex; gap: 22px; padding: 24px 0; border-top: 2px solid var(--ink); }
@@ -183,6 +191,7 @@ a.card:hover { border-color: var(--green); }
 .site-h .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; padding: 14px var(--gut); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand b { font-weight: 800; font-size: 18px; letter-spacing: -.03em; }
+.ff-logo { display: block; width: 154px; height: 40px; }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: 14px; font-weight: 500; }
 .nav a, .nav .mega-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: transparent; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 500; }
 .nav [aria-current="page"], .nav .mega-btn.on { font-weight: 700; border-bottom-color: var(--gold); }
