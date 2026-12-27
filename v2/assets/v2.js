@@ -26,10 +26,30 @@
       document.addEventListener('click', function (e) { if (!head.contains(e.target)) setMega(false) })
     }
 
-    // Phone home: hide the Start matching bar while the two doors are on screen
-    var doors = document.querySelector('[data-doors]')
-    if (doors && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { document.body.classList.toggle('bar-off', e[0].isIntersecting) }).observe(doors)
+    // Phones: the bottom bar steps aside while the same button, the home doors or a form is on screen
+    var bar = $('.m-bar a')
+    if (bar && 'IntersectionObserver' in window) {
+      var seen = [], words = function (a) { return a.textContent.replace(/[^a-z ]/gi, '').trim() }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          seen = seen.filter(function (x) { return x !== e.target })
+          if (e.isIntersecting) seen.push(e.target)
+        })
+        document.body.classList.toggle('bar-off', seen.length > 0)
+      })
+      $$('[data-doors], main form').concat($$('main a').filter(function (a) { return a !== bar && (a.href === bar.href || words(a) === words(bar)) })).forEach(function (el) { io.observe(el) })
+    }
+
+    // Phones: a tap outside the open menu, or Escape, closes it
+    if (head) {
+      var shut = function (refocus) {
+        if (!head.classList.contains('open')) return
+        head.classList.remove('open')
+        menuBtn.setAttribute('aria-expanded', 'false')
+        if (refocus) menuBtn.focus()
+      }
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(true) })
+      document.addEventListener('click', function (e) { if (!head.contains(e.target)) shut(false) })
     }
 
     // Footer columns and guide contents: folded on phones, open above

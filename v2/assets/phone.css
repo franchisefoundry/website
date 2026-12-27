@@ -1,0 +1,105 @@
+/* Phone-only polish for website v2.
+   build-v2.mjs links this with media="(max-width: 720px)", so nothing here can
+   reach the desktop design. It loads after v2.css. The !important rules are
+   there to beat inline styles on the pages. */
+
+/* ── Everywhere ─────────────────────────────────────────────────────────── */
+/* Slimmer sticky header, and headings land clear of it when you tap a contents link */
+.site-h .bar-in { padding-top: 8px; padding-bottom: 8px; }
+.prose h2 { scroll-margin-top: 76px; text-wrap: balance; }
+
+/* Anything you tap is at least 44px tall */
+.pill, .brand, .site-f ul a { min-height: 44px; }
+.site-f ul a, .site-f .legal a, .site-f a[href^="mailto"], .crumb a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-f .legal a { min-width: 44px; }
+.site-f .legal { align-items: center; }
+.crumb { align-items: center; }
+.crumb a { margin-block: -11px; }
+
+/* Small labels stay readable */
+.door .k, .f-cols .f-card .k, .m-bar small, .person .badge { font-size: 11px; letter-spacing: .04em; }
+
+/* The bottom bar steps aside while its own button, or a form, is on screen */
+body.bar-off .m-bar { visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
+
+/* Room for the bar sits inside the dark footer, not as a white strip below it */
+body.has-m-bar { padding-bottom: 0; }
+.has-m-bar .site-f { padding-bottom: 76px; }
+html { scroll-padding-bottom: 84px; }
+main p a:not(.btn) { padding-block: 12px; }
+
+/* Forms: 16px text stops iPhones zooming in on every tap */
+.field input, .field select, .field textarea { font-size: 16px; }
+.field input, .field select { min-height: 48px; }
+.choice span { min-height: 46px; }
+.form-card { padding: 20px; scroll-margin-top: 80px; }
+
+/* ── Home ───────────────────────────────────────────────────────────────── */
+.hero-left .eyebrow { font-size: 11px !important; letter-spacing: .04em; }
+.hero-left h1 { text-wrap: balance; }
+.door .soon-tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+.f-cols .f-card .d { display: none; }
+.hero-right { scroll-margin-top: 60px; }
+.hero + .dark .split { padding-bottom: 20px !important; }
+
+/* ── About ──────────────────────────────────────────────────────────────── */
+/* Each dot sits beside its text instead of above it */
+.timeline ol { gap: 20px !important; }
+.timeline li { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; }
+.timeline li > * { grid-column: 2; }
+.timeline .dot { grid-column: 1; grid-row: 1; }
+.timeline .n { margin-top: 0; font-size: 24px; }
+.timeline b { margin-top: 4px; }
+.h2:has(+ .timeline) { margin-bottom: 24px !important; }
+/* Both "guides" buttons open the same page, which is already in the menu */
+.person .btn-outline[href$="/guides/"] { display: none; }
+.person .stack { padding: 18px !important; }
+/* Until the photos arrive, a big empty block with an initial in it is wasted height */
+.person .photo:has(.initial) { min-height: 96px; }
+.person .photo .initial { font-size: 56px; }
+#contact { gap: 24px !important; }
+#contact form { padding: 18px !important; }
+
+/* ── For brands and For partners ────────────────────────────────────────── */
+#form .wrap, #apply .wrap { gap: 24px !important; }
+#form .wrap > *, #apply .wrap > * { flex-basis: 100% !important; min-width: 0; }
+.money { grid-template-columns: 1fr 1fr !important; }
+.money > div { padding: 4px 12px; }
+.money > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.money .n { font-size: 24px !important; }
+/* Ticks keep a link in the sentence instead of splitting it into its own column */
+.ticks li { display: block; position: relative; padding-left: 34px; }
+.ticks li::before { position: absolute; left: 0; top: 0; }
+.steps3 { gap: 0 !important; }
+.steps3 li { padding: 16px 0; }
+.surface .auto:has(> .card):not(:has(> a)) { grid-template-columns: 1fr 1fr; gap: 8px !important; }
+.surface .auto > .card:not(a) { padding: 14px !important; }
+main .card.split { padding: 20px !important; }
+main .card.split h2 { font-size: 26px !important; }
+/* The example candidate: one card, not a box inside a box */
+#how .split > div:first-child { padding: 0 !important; background: none !important; }
+#how [aria-label="Example candidate card"] { padding: 16px !important; }
+
+/* ── Who we work with ───────────────────────────────────────────────────── */
+main ul.auto:has(> .card.pad) { gap: 8px !important; }
+main ul.auto > .card.pad { padding: 14px 16px; }
+
+/* ── Guides ─────────────────────────────────────────────────────────────── */
+/* The list reads as rows, so more guides fit on each screen */
+#guide-list { gap: 0 !important; }
+#guide-list .guide-card { --gap: 4px; padding: 14px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+#guide-list .guide-card .gt { font-size: 17px; line-height: 1.25; }
+#guide-list .guide-card .avatar { display: none; }
+#guide-list .guide-card .by { margin-top: 2px; }
+.feature > .stack { padding: 22px 20px !important; }
+.feature .by { display: flex; align-items: center; gap: 8px; }
+main > header > .wrap-narrow { padding-bottom: 28px !important; }
+
+/* Contents: a proper tap-to-open row */
+.toc { padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; }
+.toc summary.kicker { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 0 !important; list-style: none; }
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: '+'; font-size: 18px; }
+.toc details[open] > summary::after { content: '\2212'; }
+.toc details[open] > ol { padding-bottom: 10px; }
+.toc a { min-height: 44px; }
