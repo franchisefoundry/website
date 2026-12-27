@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BackButton, Kicker, PhoneShell, primaryClass, titleClass } from '../PhoneShell'
 import LeadFields from './LeadFields'
-import { useLeadForm, type QuizData } from './useLeadForm'
+import { REPLY_TIME, useLeadForm, type QuizData } from './useLeadForm'
 import { plainReasons } from './reasons'
 import type { PublicMatch } from './score'
 
@@ -37,7 +37,7 @@ export default function PhoneResults({ quizData, matches }: { quizData: QuizData
       <PhoneShell kind="results" label="All done" className="md:hidden">
         <Kicker>Request received</Kicker>
         <h1 ref={title} tabIndex={-1} className={titleClass}>We’ve got your details.</h1>
-        <p className="mt-3 text-base text-[#4A524A]">{n ? 'We’ll look over your matches and be in touch within 1 working day to set up your free call.' : 'We’ll be in touch when a brand joins that fits your answers.'}</p>
+        <p className="mt-3 text-base text-[#4A524A]">{n ? `We’ll look over your matches and be in touch ${REPLY_TIME} to set up your free call.` : 'We’ll be in touch when a brand joins that fits your answers.'}</p>
         <a href="https://franchisefoundry.co.uk" className={`${primaryClass} mt-8`}>Back to the website</a>
       </PhoneShell>
     )
@@ -53,7 +53,7 @@ export default function PhoneResults({ quizData, matches }: { quizData: QuizData
           </>}>
           <Kicker>Free · no obligation</Kicker>
           <h1 ref={title} tabIndex={-1} className={titleClass}>{n ? 'Where should we call you?' : 'Leave your details.'}</h1>
-          <p className="mb-5 mt-2 text-[15px] text-[#4A524A]">{n ? 'Harry or Ben will be in touch within 1 working day.' : 'We’ll get in touch when a brand joins that fits.'}</p>
+          <p className="mb-5 mt-2 text-[15px] text-[#4A524A]">{n ? `Harry or Ben will be in touch ${REPLY_TIME}.` : 'We’ll get in touch when a brand joins that fits.'}</p>
 
           <LeadFields lead={lead} />
         </PhoneShell>
@@ -65,7 +65,7 @@ export default function PhoneResults({ quizData, matches }: { quizData: QuizData
     <PhoneShell kind="results" label="Your matches" className="md:hidden"
       bar={<>
         <BackButton onClick={() => window.history.back()} />
-        <button type="button" onClick={openForm} className={primaryClass}>{n ? 'Book my free call' : 'Leave my details'}</button>
+        <button type="button" onClick={openForm} className={primaryClass}>{n ? 'Request my free call' : 'Leave my details'}</button>
       </>}>
       <h1 className={titleClass}>{n > 1 ? `Your top ${n} matches.` : n === 1 ? 'Your top match.' : 'No match just yet.'}</h1>
       {n === 0 && <p className="mt-3 text-base text-[#4A524A]">None of our brands fit those answers right now. Leave your details and we’ll be in touch as new ones join, or go back and change an answer.</p>}

@@ -7,7 +7,7 @@ import { BUDGET_BANDS, formatLiquid } from '../quiz'
 import { CookieLine, DesktopHeader, Soon, buttonClass, monoLabel, outlineClass } from '../DesktopShell'
 import LeadFields from './LeadFields'
 import { plainReasons } from './reasons'
-import { useLeadForm, type QuizData } from './useLeadForm'
+import { REPLY_TIME, useLeadForm, type QuizData } from './useLeadForm'
 import type { PublicMatch } from './score'
 
 const CALL_QUESTIONS = [
@@ -210,12 +210,12 @@ export default function DesktopResults({ quizData, matches }: { quizData: QuizDa
             <div className="p-[18px]">
               {lead.done ? (
                 <div role="status">
-                  <p className="text-[15px] text-[#4A524A]">{n ? 'We’ll look over your matches and be in touch within 1 working day to set up your free call.' : 'We’ll be in touch when a brand joins that fits your answers.'}</p>
+                  <p className="text-[15px] text-[#4A524A]">{n ? `We’ll look over your matches and be in touch ${REPLY_TIME} to set up your free call.` : 'We’ll be in touch when a brand joins that fits your answers.'}</p>
                   <a href="https://franchisefoundry.co.uk" className={`${buttonClass} mt-4 min-h-[52px] w-full bg-brand-green text-base text-white`}>Back to the website</a>
                 </div>
               ) : (
                 <form noValidate onSubmit={e => { e.preventDefault(); if (!lead.loading) lead.handleSubmit() }}>
-                  <p className="mb-4 text-sm text-[#4A524A]">{n ? <>Harry or Ben will be in touch within 1 working day. They’ll have your answers{asks.length ? ` and your ${asks.length === 1 ? 'question' : `${asks.length} questions`}` : ''}, so you won’t repeat yourself.</> : 'We’ll keep your answers and get in touch when a brand joins that fits.'}</p>
+                  <p className="mb-4 text-sm text-[#4A524A]">{n ? <>Harry or Ben will be in touch {REPLY_TIME}. They’ll have your answers{asks.length ? ` and your ${asks.length === 1 ? 'question' : `${asks.length} questions`}` : ''}, so you won’t repeat yourself.</> : 'We’ll keep your answers and get in touch when a brand joins that fits.'}</p>
                   <LeadFields lead={lead} submit={
                     <button type="submit" disabled={lead.loading} className={`${buttonClass} mt-4 min-h-[54px] w-full bg-brand-green text-base text-white disabled:bg-[#C9D0CA]`}>{lead.loading ? 'Sending…' : n ? 'Request my call' : 'Send my details'}</button>
                   } />

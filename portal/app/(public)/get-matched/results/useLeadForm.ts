@@ -20,6 +20,9 @@ export interface QuizData {
   goals: string
 }
 
+/** How soon we say we'll reply, on every results and thank-you screen. */
+export const REPLY_TIME = 'within 1 working day'
+
 export const HEARD_OPTIONS = [
   'Google search',
   'Social media (Facebook / Instagram)',
