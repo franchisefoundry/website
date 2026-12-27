@@ -493,7 +493,7 @@ const marquee = (label, cls = '', style = '', mark = '', phone = '') => NAMED_BR
       <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"')}</div>
     </div>` : ''
 // "Who we work with" cards. The name sits next to the logo, so the logo's alt is empty.
-const BRAND_KIND = { 'OakBerry': 'Açaí and smoothie bowls', 'Zambrero': 'Mexican quick service', 'You Me Sushi': 'Sushi and Japanese', 'Sides': 'Fried chicken', 'Chapati Man': 'Indian street food', 'Café2U': 'Mobile coffee' }
+const BRAND_KIND = { 'OakBerry': 'Açaí and smoothie bowls', 'Zambrero': 'Mexican quick service', 'You Me Sushi': 'Sushi and Japanese', 'Sides': 'Fried chicken', 'Chapati Man': 'Indian street food', 'Café2U': 'Mobile coffee', 'PG Fast Foods': 'Quick service burgers' }
 Object.assign(MARKERS, {
   'brands:cards': () => NAMED_BRANDS.map(b => `<li class="card pad brand-row">${BRAND_LOGOS[b] ? `<span class="lg">${brandLogo(b, '')}</span>` : ''}<span><b>${esc(b)}</b>${BRAND_KIND[b] ? `<span class="label">${BRAND_KIND[b]}</span>` : ''}</span></li>`).join('\n      '),
   'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>', 'Our brands'),

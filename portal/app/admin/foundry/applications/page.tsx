@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
   const apps = await loadApplications(createAdminClient(), { includeDemo: foundryMode() === 'preview', view })
   return (
     <div>
-      <PageHeader title="Marketplace" description="Partner applications from the Become a partner page. Reply within 3 working days." />
+      <PageHeader title="Marketplace" description="Partner applications from the Become a partner page. Reply within 48 hours." />
       <MarketplaceTabs />
       <ApplicationsBoard apps={apps} view={view} initialId={id ?? null} declineDrafts={Object.fromEntries(apps.map(a => [a.id, declineDraft(a.company, a.contact.name, sender)]))} serverNow={Date.now()} />
     </div>

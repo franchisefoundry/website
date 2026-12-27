@@ -61,7 +61,7 @@ export async function createApplication(admin: SupabaseClient, body: any, { demo
   const since = new Date(Date.now() - 86_400_000).toISOString()
   const { count } = await admin.from('partner_applications').select('id', { count: 'exact', head: true })
     .eq('contact_email', email).gte('created_at', since)
-  if ((count ?? 0) >= 3) return { error: 'We’ve already got your application. We’ll be in touch within 3 working days.' }
+  if ((count ?? 0) >= 3) return { error: 'We’ve already got your application. We’ll be in touch within 48 hours.' }
 
   // Insurance certificate: optional data URL, PDF or image, max 3MB.
   let insurancePath: string | null = null
@@ -95,7 +95,7 @@ export async function createApplication(admin: SupabaseClient, body: any, { demo
 <li>A call with the founders.</li>
 <li>We build your profile with you and agree your member deal.</li>
 </ol>
-<p style="margin:0;">We’ll reply within 3 working days.</p>`), demo).catch(e => console.error('[apply] applicant email failed', e)),
+<p style="margin:0;">We’ll reply within 48 hours.</p>`), demo).catch(e => console.error('[apply] applicant email failed', e)),
     notifyFoundryTeam({
       event: 'partner_application', title: `New partner application: ${company}`,
       body: `${NEED_LABEL[category]} · ${regions.map(r => APPLY_REGIONS.find(([k]) => k === r)?.[1]).join(', ')}`,
