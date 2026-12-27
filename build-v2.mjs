@@ -15,8 +15,9 @@ import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
 import { BRAND_LOGOS } from './v2-src/details.mjs'
+import { TOPICS as TOPIC_ORDER, BY_FILE, BY_CATEGORY } from './v2-src/guide-topics.mjs'
 import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
-import { NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
+import { SOCIAL, NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
 const ORDER = ['coffee', 'drinks', 'bakery', 'sandwiches', 'quick-service', 'pizza', 'asian-food', 'desserts', 'healthy-food']
 const SECTOR_PAGES = [...SECTOR_LIST].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99))
@@ -54,6 +55,8 @@ const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|
 // links open the portal matcher, until those pages exist. It can take answers in the
 // link (see v2-src/README.md), but these open it blank for now.
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
+// An article's guide page, or How to buy if it's been unpublished in the CMS.
+const articleHref = file => { const g = GUIDES.find(x => x.file === file); return g ? `/v2/guides/${g.slug}/` : GUIDE }
 const list = (arr, href) => arr.map(t => ({ t, href }))
 const start = t => ({ t, href: MATCH })
 const BUDGETS = ['Under £50k', '£50k to £100k', '£100k to £150k', '£150k to £250k', '£250k+']
@@ -77,7 +80,7 @@ const FOOT = [
   { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'BY BUDGET', items: BUDGETS.map(start) },
   { h: 'BY AREA', items: AREAS.map(start) },
-  { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', href: GUIDE }, { t: 'Funding a franchise', href: GUIDE }, { t: 'All guides', href: '/v2/guides/' }] },
+  { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', get href() { return articleHref('franchise-royalty-cost.md') } }, { t: 'Funding a franchise', href: GUIDE + '#s6' }, { t: 'All guides', href: '/v2/guides/' }] },
   { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: LOGIN }] }
 ]
 
@@ -120,6 +123,7 @@ function footer() {
         ${LOGO(true)}
         <span style="color:var(--gold-soft);font-weight:600">Discover. Connect. Franchise.</span>
         <a href="mailto:connect@franchisefoundry.co.uk" style="color:#fff;text-decoration:none">connect@franchisefoundry.co.uk</a>
+        <span class="row social">${SOCIAL.map(([t, href]) => `<a href="${href}" target="_blank" rel="noopener">${t} <span aria-hidden="true">↗</span></a>`).join('')}</span>
       </div>
       ${FOOT.filter(c => EXPLORE || ['GUIDES', 'COMPANY'].includes(c.h)).map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
     </div>
@@ -215,7 +219,7 @@ function loadGuides() {
       slug: data.slug ? slugify(data.slug) : slugify(title),
       oldUrl: '/articles/' + (data.slug || f.replace(/\.md$/, '')).toLowerCase().replace(/[^a-z0-9-]/g, '-') + '.html',
       excerpt: data.excerpt || data.description || '',
-      category: data.category || 'Guides',
+      category: BY_FILE[f] || BY_CATEGORY[data.category] || TOPIC_ORDER[0],
       author: data.author || 'Franchise Foundry',
       date: data.date || new Date().toISOString(),
       featured: data.featured === true,
@@ -465,26 +469,29 @@ function formatPage(x) {
   return page({ title: `${cap} franchises: what to know first · Franchise Foundry`, description: x.lede, active: 'find' }, body, `/v2/franchises/${x.slug}/`)
 }
 
+const GUIDES = loadGuides() // before any page is written: the footer links to one of them
+
 for (const [list, make] of [[SECTOR_PAGES, sectorPage], [FORMATS, formatPage]]) for (const x of list) {
   publish(`franchises/${x.slug}`, make(x))
 }
 log(EXPLORE ? `wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs` : 'Explore franchising guides are off (EXPLORE)')
 
-const GUIDES = loadGuides()
 const FEATURED = GUIDES.find(g => g.featured) || GUIDES[0]
-const TOPICS = [...new Set(GUIDES.map(g => g.category))]
+const TOPICS = TOPIC_ORDER.filter(t => GUIDES.some(g => g.category === t))
 const MARKERS = {
   'guides:filters': () => ['<button type="button" class="pill" data-key="all" aria-pressed="true">All</button>'].concat(TOPICS.map(t => `<button type="button" class="pill" data-key="${topicKey(t)}" aria-pressed="false">${esc(t)}</button>`)).join('\n        '),
-  'guides:feature': () => FEATURED ? `<a class="dark feature" href="/v2/guides/${FEATURED.slug}/">
+  // The step-by-step guide always leads. The CMS "featured" article comes first in the list below it.
+  'guides:start': () => `<a class="dark feature" href="${GUIDE}">
+      <img class="feature-img" src="/v2/assets/high-street.svg" alt="" width="600" height="340">
       <span class="stack" style="--gap:14px;padding:36px;justify-content:center">
-        <span class="kicker">FEATURED · ${esc(FEATURED.category.toUpperCase())}</span>
-        <span style="font-size:clamp(28px,3.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.04em">${esc(FEATURED.title)}</span>
-        ${FEATURED.excerpt ? `<span style="color:var(--on-dark);font-size:16px">${esc(FEATURED.excerpt)}</span>` : ''}
-        <span style="font-size:13px;color:var(--on-dark-2)">${byline(FEATURED, true)}</span>
+        <span class="kicker">START HERE</span>
+        <span style="font-size:clamp(28px,3.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.04em">How to buy a franchise in the UK</span>
+        <span style="color:var(--on-dark);font-size:16px">From working out what you can really afford to signing the agreement. Seven steps, in the order they actually happen.</span>
+        <span style="color:var(--gold-soft);font-weight:700">Read the guide <span aria-hidden="true">→</span></span>
       </span>
-    </a>` : '',
-  'guides:list': () => GUIDES.filter(g => g !== FEATURED).map(guideCard).join('\n      '),
-  'guides:count': () => `${GUIDES.length - (FEATURED ? 1 : 0)} GUIDES`,
+    </a>`,
+  'guides:list': () => [FEATURED, ...GUIDES.filter(g => g !== FEATURED)].filter(Boolean).map(guideCard).join('\n      '),
+  'guides:count': () => `${GUIDES.length} GUIDES`,
   'sectors:cards': () => SECTOR_PAGES.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker green">${esc(x.name.toUpperCase())}</span><b>${esc(x.short)} franchises</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team)} · ${x.formats.length} FORMATS</span></a>`).join('\n      '),
   'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team.toUpperCase())} · ${esc(x.hours.toUpperCase())}</span></a>`).join('\n      '),
   // Read next on "How to buy a franchise": the published articles closest to it, topped up with the newest.

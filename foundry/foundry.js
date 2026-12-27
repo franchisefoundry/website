@@ -66,7 +66,7 @@
   function comingSoon() {
     var main = document.querySelector('main')
     if (main) main.innerHTML = '<div class="soon"><h1>The Foundry<span class="accent">.</span></h1>' +
-      '<p>Vetted partners for franchisees, with member deals. Coming soon.</p>' +
+      '<p>Vetted partners for franchisees. Coming soon.</p>' +
       '<p style="margin-top:20px"><a class="btn btn-green" href="/">Back to Franchise Foundry</a></p></div>'
     var strip = document.querySelector('.preview-strip'); if (strip) strip.hidden = true
   }
