@@ -17,6 +17,7 @@
         var open = !head.classList.contains('open')
         head.classList.toggle('open', open)
         menuBtn.setAttribute('aria-expanded', String(open))
+        menuBtn.textContent = open ? 'Close' : 'Menu'
         if (!open) setMega(false)
       })
       document.addEventListener('keydown', function (e) {
@@ -26,7 +27,7 @@
       document.addEventListener('click', function (e) { if (!head.contains(e.target)) setMega(false) })
     }
 
-    // Phones: the bottom bar steps aside while the same button, the home doors or a form is on screen
+    // Phones: the bottom bar steps aside while the same button or a form is on screen
     var bar = $('.m-bar a')
     if (bar && 'IntersectionObserver' in window) {
       var seen = [], words = function (a) { return a.textContent.replace(/[^a-z ]/gi, '').trim() }
@@ -37,7 +38,7 @@
         })
         document.body.classList.toggle('bar-off', seen.length > 0)
       })
-      $$('[data-doors], main form').concat($$('main a').filter(function (a) { return a !== bar && (a.href === bar.href || words(a) === words(bar)) })).forEach(function (el) { io.observe(el) })
+      $$('main form').concat($$('main a').filter(function (a) { return a !== bar && (a.href === bar.href || words(a) === words(bar)) })).forEach(function (el) { io.observe(el) })
     }
 
     // Phones: a tap outside the open menu, or Escape, closes it
@@ -46,6 +47,7 @@
         if (!head.classList.contains('open')) return
         head.classList.remove('open')
         menuBtn.setAttribute('aria-expanded', 'false')
+        menuBtn.textContent = 'Menu'
         if (refocus) menuBtn.focus()
       }
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(true) })
@@ -62,17 +64,18 @@
     syncFolds()
     if (phone.addEventListener) phone.addEventListener('change', syncFolds)
 
-    // FAQ accordions: one open at a time, the first open to start
+    // FAQ accordions: one open at a time, the first open to start. On phones they all start
+    // closed and open on their own, so the row you tapped doesn't jump
     $$('[data-faq]').forEach(function (faq) {
       var items = $$('[data-q]', faq)
       var set = function (btn, open) { btn.setAttribute('aria-expanded', String(open)); btn.nextElementSibling.hidden = !open }
       items.forEach(function (btn, i) {
         btn.id = btn.id || 'q-' + Math.random().toString(36).slice(2, 8)
         btn.nextElementSibling.setAttribute('aria-labelledby', btn.id)
-        set(btn, i === 0)
+        set(btn, i === 0 && !phone.matches)
         btn.addEventListener('click', function () {
           var open = btn.getAttribute('aria-expanded') !== 'true'
-          items.forEach(function (b) { set(b, false) })
+          if (!phone.matches) items.forEach(function (b) { set(b, false) })
           set(btn, open)
         })
       })
@@ -132,17 +135,5 @@
       var start = radios.findIndex(function (r) { return param ? r.getAttribute('data-value') === param : r.getAttribute('aria-checked') === 'true' })
       pick(Math.max(0, start))
     })
-
-    // For brands: what you'd pay us. 20% of the franchise fee, £5k minimum.
-    var fee = $('#fee')
-    if (fee) {
-      var upd = function () {
-        var f = Number(fee.value), pct = f * 0.2, ours = Math.max(5, pct), r1 = function (x) { return Math.round(x * 10) / 10 }
-        $('#fee-label').textContent = '£' + f + 'k'
-        $('#our-fee').textContent = '£' + r1(ours) + 'k'
-        $('#fee-note').textContent = pct < 5 ? 'Minimum fee applies (20% would be £' + r1(pct) + 'k)' : '20% of your £' + f + 'k franchise fee'
-      }
-      fee.addEventListener('input', upd); upd()
-    }
   })
 })()
