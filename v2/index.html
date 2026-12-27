@@ -61,18 +61,23 @@
       <div class="hero-left">
         <div class="eyebrow" style="font-size:13px"><span class="d">◆</span> Franchise matching · free for franchisees</div>
         <h1 style="font-size:clamp(44px,6vw,76px);line-height:.98;letter-spacing:-.045em;font-weight:700;max-width:640px">Find the franchise that fits you.</h1>
-        <p class="lede mw-520 m-hide">Tell us your budget, area and how you’d run it. We’ll score every brand in our network and talk you through the best fits.</p>
+        <p class="lede mw-520 m-hide">Start with three answers. We’ll ask a few more, score every brand in our network and talk you through the best fits.</p>
 
         <nav class="doors" aria-label="Where to start" data-doors>
           <a class="door" href="https://portal.franchisefoundry.co.uk/get-matched"><span class="k">◆ FIND A FRANCHISE</span><b>Get matched</b><span class="d">Free · about 2 minutes</span><span class="go" aria-hidden="true">↗</span></a>
           <a class="door gold" href="/foundry/"><span class="k">◆ THE FOUNDRY</span><b>Funding, fit-out and more</b><span class="d">Our partner marketplace, for once you’ve signed</span><span class="go" aria-hidden="true">↗</span></a>
         </nav>
 
-        <a class="btn btn-primary btn-lg m-hide" style="align-self:flex-start" href="https://portal.franchisefoundry.co.uk/get-matched">Start matching <span aria-hidden="true">↗</span></a>
+        <form class="match-form" action="https://portal.franchisefoundry.co.uk/get-matched" method="get" aria-label="Start matching">
+          <label>BUDGET<select name="budget"><option value="0">Under £50k</option><option value="1">£50k–£100k</option><option value="2" selected>£100k–£150k</option><option value="3">£150k–£250k</option><option value="4">£250k+</option></select></label>
+          <label>AREA<input name="area" type="text" value="Manchester" autocomplete="address-level2"></label>
+          <label>START<select name="start"><option value="0">Now</option><option value="1" selected>In 6 months</option><option value="2">12 months+</option></select></label>
+          <button class="btn btn-primary" type="submit">Start matching <span aria-hidden="true">↗</span></button>
+        </form>
         <div class="mono xs label m-hide">Free for franchisees · about 2 minutes · talked through with a founder</div>
 
         <div class="stack mw-640 m-hide" style="--gap:8px">
-          <div class="between mono label" style="font-size:10px;letter-spacing:.08em;align-items:baseline"><span>EXAMPLE MATCHES</span><span>NAMES REVEALED ON YOUR CALL</span></div>
+          <div class="between mono label" style="font-size:10px;letter-spacing:.08em;align-items:baseline"><span>EXAMPLE MATCHES FOR THESE ANSWERS</span><span>NAMES REVEALED ON YOUR CALL</span></div>
           <div class="ex-matches">
             <div class="top">
               <div class="between" style="align-items:baseline;gap:8px"><span class="kicker" style="font-size:10px">TOP MATCH</span><span class="p">94</span></div>
