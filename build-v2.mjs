@@ -16,7 +16,8 @@ import matter from 'gray-matter'
 import { marked } from 'marked'
 import { BRAND_LOGOS } from './v2-src/details.mjs'
 import { TOPICS as TOPIC_ORDER, BY_FILE, BY_CATEGORY } from './v2-src/guide-topics.mjs'
-import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
+import { SECTORS as SECTOR_LIST, FORMATS, TEAMS_CONFIRMED } from './v2-src/sectors.mjs'
+import { SOURCES, RANGE_NOTES } from './v2-src/sector-data.mjs'
 import { SOCIAL, NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
 const ORDER = ['coffee', 'drinks', 'bakery', 'sandwiches', 'quick-service', 'pizza', 'asian-food', 'desserts', 'healthy-food']
@@ -33,9 +34,9 @@ const log = (...a) => console.log('[build-v2]', ...a)
 // Pages that must not go live: the review page, and the OakBerry page until its content is real.
 // The matching and log in mock-ups are in v2-src/parked/; _redirects sends their addresses to the portal.
 const HELD = ['preview', 'brands/oakberry']
-// The Explore franchising guides wait until their cost figures are in. Set this to true to publish
-// them and bring back their menus, and delete the /franchises/ redirect in _redirects.
-const EXPLORE = false
+// The Explore franchising guides and their menus. To take them down, set this to false and send
+// /franchises/* to /guides/ in _redirects.
+const EXPLORE = true
 // The marketplace at /foundry/ only says "Coming soon", so links to it go to For partners, where
 // people can apply. Set this to true when The Foundry opens.
 const FOUNDRY_OPEN = false
@@ -55,15 +56,15 @@ const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|nbsp);/g, (m, e) => ({ '#39': "'", '#x27': "'", quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]).replace(/\s+/g, ' ').trim()
 
 // Cuisine and "how you'd run it" links go to their guides (v2-src/sectors.mjs). Budget and area
-// links open the portal matcher, until those pages exist. It can take answers in the
-// link (see v2-src/README.md), but these open it blank for now.
+// links open the portal matcher with that answer filled in (see v2-src/README.md).
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
 // An article's guide page, or How to buy if it's been unpublished in the CMS.
 const articleHref = file => { const g = GUIDES.find(x => x.file === file); return g ? `/v2/guides/${g.slug}/` : GUIDE }
 const list = (arr, href) => arr.map(t => ({ t, href }))
-const start = t => ({ t, href: MATCH })
 const BUDGETS = ['Under £50k', '£50k to £100k', '£100k to £150k', '£150k to £250k', '£250k+']
 const AREAS = ['London', 'Manchester', 'Birmingham', 'Leeds', 'Bristol']
+const byBudget = BUDGETS.map((t, i) => ({ t, href: `${MATCH}?budget=${i}` }))
+const byArea = AREAS.map(t => ({ t, href: `${MATCH}?area=${t}` }))
 
 const NAV = [
   { k: 'work', t: 'Who we work with', href: '/v2/brands/' },
@@ -74,15 +75,15 @@ const NAV = [
 ]
 const MEGA = [
   { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: x.menu || x.short, href: `/v2/franchises/${x.slug}/` })) },
-  { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })).concat([{ t: 'Explore all', href: '/v2/franchises/' }]) },
-  { h: 'BY BUDGET', items: BUDGETS.map(start) },
-  { h: 'BY AREA', items: AREAS.slice(0, 4).map(start) },
+  { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })).concat([{ t: 'See all the guides', href: '/v2/franchises/' }]) },
+  { h: 'BY BUDGET', items: byBudget },
+  { h: 'BY AREA', items: byArea.slice(0, 4) },
 ]
 const FOOT = [
   { h: 'BY CUISINE', items: SECTOR_PAGES.map(x => ({ t: `${x.short} franchises`, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })) },
-  { h: 'BY BUDGET', items: BUDGETS.map(start) },
-  { h: 'BY AREA', items: AREAS.map(start) },
+  { h: 'BY BUDGET', items: byBudget },
+  { h: 'BY AREA', items: byArea },
   { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', get href() { return articleHref('franchise-royalty-cost.md') } }, { t: 'Funding a franchise', href: GUIDE + '#s6' }, { t: 'All guides', href: '/v2/guides/' }] },
   { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: LOGIN }] }
 ]
@@ -282,12 +283,46 @@ ${html}
 }
 
 // ── Sector guides ───────────────────────────────────────────────────────────
-const MONEY = '[£Xk–£Xk]'
+// Cost ranges come from v2-src/sector-data.mjs: the lowest and highest that UK brands publish. A range
+// needs at least two brands, so no page ever shows one brand's numbers. Without that, nothing shows.
+const round = n => n >= 95 ? Math.round(n / 5) * 5 : Math.round(n)
+const pounds = n => n >= 1000 ? `£${n / 1000}m` : `£${n}k`
+function range(list, get, show) {
+  const found = list.map(s => ({ s, v: get(s) })).filter(x => x.v)
+  if (found.length < 2) return null
+  const lo = show.round(Math.min(...found.map(x => x.v[0]))), hi = show.round(Math.max(...found.map(x => x.v[1])))
+  const open = show.open && found.some(x => x.s.from && show.round(x.v[1]) === hi) // the dearest says "from"
+  if (lo === hi) return (open ? 'From ' : '') + show.text(lo)
+  return `${show.text(lo)}–${show.text(hi)}${open ? '+' : ''}`
+}
+const money = { round, text: pounds, open: true }, fees = { round: Math.round, text: pounds }
+const percent = { round: n => n, text: n => `${n}%` }
+function costs(x) {
+  const way = FORMATS.includes(x)
+  const list = SOURCES.filter(s => way ? s.ways?.[x.slug] : s.sectors.includes(x.slug))
+  const checked = list.map(s => s.checked).sort()[0]
+  return {
+    total: range(list, s => way ? s.ways[x.slug] : s.total, money),
+    fee: way ? null : range(list, s => s.fee, fees),
+    royalty: way ? null : range(list, s => s.royalty, percent),
+    marketing: way ? null : range(list, s => s.marketing && [s.marketing, s.marketing], percent),
+    format: name => range(list, s => s.formats?.[name], money),
+    // {Mobile van} in a note becomes that format's range
+    note: (RANGE_NOTES[x.slug]?.text || '').replace(/\{(.+?)\}/g, (_, name) => range(list, s => s.formats?.[name], money)?.replace('–', ' to ').replace(/\+$/, ' and up')),
+    checked: checked && new Date(checked).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+  }
+}
+const factTile = (k, v) => v ? `<div><div class="k">${k}</div><div class="v" style="font-size:15px">${esc(v)}</div></div>` : ''
+const costSource = c => c.total ? `<div class="stack" style="--gap:6px"><p class="small muted mw-560">${c.note ? esc(c.note) + ' ' : ''}Ask what’s included, especially VAT and working capital.</p><div class="mono label" style="font-size:11px">From UK brands’ published figures · checked ${c.checked}</div></div>` : ''
+const costAnswer = c => `The UK brands we checked publish figures of about ${c.total.replace('–', ' to ').replace(/^(.*)\+$/, '$1 and up')}. ${c.note ? c.note + ' ' : ''}${c.fee ? `The one-off franchise fee is about ${c.fee.replace('–', ' to ')}. Check if it’s included in the total. ` : ''}${c.marketing ? `On top of the royalty, some charge a marketing levy, about ${c.marketing.replace('–', ' to ')} of sales. ` : ''}Brands add it up differently, so ask what’s included, especially VAT, working capital and the fit-out.`
+// Every Start matching link on a guide says where the person came from, so the matcher can too.
+const fromGuide = (html, slug) => html.replaceAll(`href="${MATCH}"`, `href="${MATCH}?from=${slug}"`)
 function sectorPage(x) {
   const lower = x.noun, cap = lower.charAt(0).toUpperCase() + lower.slice(1)
   const others = SECTOR_PAGES.filter(o => o !== x)
-  const faq = [[`How much does a ${lower} franchise cost in the UK?`, '[UK market range, and what drives it: format, fit-out, location.]']].concat(x.faq)
-    .concat([[`Will matching only show me ${lower} franchises?`, `No. ${cap} is where you started, not a filter. We score you against every brand we work with, across every sector, and tell you honestly if nothing fits your budget or area.`]])
+  const c = costs(x), byFormat = x.formats.map(f => c.format(f[0])), priced = byFormat.some(Boolean)
+  const faq = [[`What do ${lower} franchises cost in the UK?`, costAnswer(c)]].concat(x.faq)
+    .concat([[`Will matching only show me ${lower} franchises?`, `No. We score you against every brand we work with, across every sector, and tell you honestly if nothing fits your budget or area.`]])
   const body = `<main id="main">
   <section class="gridbg rule-b">
     <nav aria-label="Breadcrumb" class="wrap crumb" style="padding-top:20px"><a href="/v2/">Home</a><span aria-hidden="true">/</span><a href="/v2/franchises/">Explore franchising</a><span aria-hidden="true">/</span><span aria-current="page">${esc(x.name)}</span></nav>
@@ -295,19 +330,16 @@ function sectorPage(x) {
       <div class="stack" style="--gap:20px">
         <div class="eyebrow"><span class="d">◆</span> Explore franchising · ${esc(x.name)}</div>
         <h1 style="font-size:clamp(40px,5.4vw,68px);line-height:.98;letter-spacing:-.05em;font-weight:700">${esc(x.short)} franchises in the UK: what to know first</h1>
-        <p class="lede mw-560">${esc(x.lede)} What ${esc(lower)} franchises cost across the UK, the formats, what a week looks like, and how to tell if one suits you.</p>
+        <p class="lede mw-560">${esc(x.lede)} Here’s what they cost, the formats, and how to tell if one suits you.</p>
         <div class="facts" style="--min:118px">
-          <div><div class="k">TYPICAL INVESTMENT</div><div class="v" style="font-size:15px">${MONEY}</div></div>
-          <div><div class="k">FRANCHISE FEE</div><div class="v" style="font-size:15px">${MONEY}</div></div>
-          <div><div class="k">ROYALTY</div><div class="v" style="font-size:15px">[X–X%]</div></div>
-          <div><div class="k">TYPICAL TEAM</div><div class="v" style="font-size:15px">${esc(x.team)}</div></div>
+          ${factTile('TOTAL INVESTMENT', c.total)}${factTile('FRANCHISE FEE', c.fee)}${factTile('ROYALTY', c.royalty && c.royalty + ' of sales')}${factTile('TYPICAL TEAM', TEAMS_CONFIRMED && x.team)}
         </div>
-        <div class="mono label" style="font-size:11px">UK market ranges, not one brand’s figures · updated [Month 2026]</div>
+        ${costSource(c)}
       </div>
 
       <div class="dark stack" style="--gap:14px;padding:24px;border-radius:20px">
         <div class="kicker">◆ FREE · ABOUT 2 MINUTES</div>
-        <div style="font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em">${esc(x.short)}’s a good place to start. Let’s find what fits you.</div>
+        <div style="font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.03em">Good place to start. Let’s find what fits you.</div>
         <p style="font-size:14px;color:var(--on-dark)">We’ll score you against every brand we work with, across every sector, not just ${esc(lower)}. If nothing fits, we’ll tell you straight.</p>
         <a class="btn btn-gold btn-lg" href="${MATCH}">Start matching <span aria-hidden="true">↗</span></a>
         <div class="xs" style="color:var(--on-dark-2);text-align:center">Free. Ben or Harry talks it through with you on a 20-minute call.</div>
@@ -317,12 +349,12 @@ function sectorPage(x) {
 
   <section class="wrap" style="padding-top:80px;padding-bottom:56px">
     <h2 class="h3" style="margin-bottom:8px">${esc(x.short)} formats, side by side</h2>
-    <p class="muted mb-24">The format changes the money, the hours and the team more than the brand does.</p>
+    <p class="muted mb-24">Cost and hours change a lot with the format.${priced ? '' : ' Brands here rarely publish a cost for each one, so ask.'}</p>
     <div class="table-box">
       <table class="table cards">
-        <thead><tr><th scope="col">FORMAT</th><th scope="col">INVESTMENT</th><th scope="col">TEAM</th><th scope="col">HOURS</th><th scope="col">SUITS</th></tr></thead>
+        <thead><tr><th scope="col">FORMAT</th>${priced ? '<th scope="col">INVESTMENT</th>' : ''}${TEAMS_CONFIRMED ? '<th scope="col">TEAM</th>' : ''}<th scope="col">HOURS</th><th scope="col">SUITS</th></tr></thead>
         <tbody>
-          ${x.formats.map(f => `<tr><td style="font-weight:700">${esc(f[0])}</td><td class="mono" data-label="INVESTMENT">${MONEY}</td><td data-label="TEAM">${esc(f[1])}</td><td data-label="HOURS">${esc(f[2])}</td><td class="muted" data-label="SUITS">${esc(f[3])}</td></tr>`).join('\n          ')}
+          ${x.formats.map((f, i) => `<tr><td style="font-weight:700">${esc(f[0])}</td>${priced ? `<td class="${byFormat[i] ? 'mono' : 'muted'}" data-label="INVESTMENT">${byFormat[i] || 'Not enough published'}</td>` : ''}${TEAMS_CONFIRMED ? `<td data-label="TEAM">${esc(f[1])}</td>` : ''}<td data-label="HOURS">${esc(f[2])}</td><td class="muted" data-label="SUITS">${esc(f[3])}</td></tr>`).join('\n          ')}
         </tbody>
       </table>
     </div>
@@ -347,7 +379,7 @@ function sectorPage(x) {
     <div class="card split" style="--min:380px;--gap:24px 48px;--align:center;padding:32px;border-radius:20px">
       <div>
         <div class="kicker gold">NOT SURE ${esc(lower.toUpperCase())} IS RIGHT?</div>
-        <h2 class="h3 mt-10">${esc(cap)} is one route. It might not be yours.</h2>
+        <h2 class="h3 mt-10">Have a look at these too.</h2>
       </div>
       <div class="stack" style="--gap:14px">
         <p class="muted">${esc(x.alt)} Matching looks at all of them, so you see what fits your budget, area and life, not just the sector you started with.</p>
@@ -378,28 +410,27 @@ function sectorPage(x) {
     </div>
   </section>
 </main>`
-  return page({ title: `${x.short} franchises in the UK: what to know first · Franchise Foundry`, description: `What ${lower} franchises cost across the UK, the formats, what day-to-day looks like, and how to tell if one suits you.`, active: 'find' }, body, `/v2/franchises/${x.slug}/`)
+  return fromGuide(page({ title: `${x.short} franchise costs in the UK · Franchise Foundry`, description: `What ${lower} franchises cost in the UK, the formats, the hours, and how to tell if one suits you.`, active: 'find' }, body, `/v2/franchises/${x.slug}/`), x.slug)
 }
 function formatPage(x) {
   const cap = x.name, lower = x.noun
   const others = FORMATS.filter(o => o !== x)
+  const c = costs(x)
   const bySlug = Object.fromEntries(SECTOR_PAGES.map(c => [c.slug, c]))
-  const faq = [[`How much does a ${lower} franchise cost?`, '[UK market range, and what drives it: kit, site, fit-out.]']].concat(x.faq)
-    .concat([[`Will matching only show me ${lower} franchises?`, `No. It’s where you started, not a filter. We score you against every brand we work with, however it runs, and tell you honestly if nothing fits.`]])
+  const faq = [[`What do ${lower} franchises cost in the UK?`, c.total ? costAnswer(c) : x.cost]].concat(x.faq)
+    .concat([[`Will matching only show me ${lower} franchises?`, `No. We score you against every brand we work with, however it runs, and tell you honestly if nothing fits.`]])
   const body = `<main id="main">
   <section class="gridbg rule-b">
     <nav aria-label="Breadcrumb" class="wrap crumb" style="padding-top:20px"><a href="/v2/">Home</a><span aria-hidden="true">/</span><a href="/v2/franchises/">Explore franchising</a><span aria-hidden="true">/</span><span aria-current="page">${esc(cap)}</span></nav>
     <div class="wrap split" style="--min:480px;--gap:40px 56px;padding-top:28px;padding-bottom:64px">
       <div class="stack" style="--gap:20px">
         <div class="eyebrow"><span class="d">◆</span> How you’d run it · ${esc(cap)}</div>
-        <h1 style="font-size:clamp(40px,5.4vw,68px);line-height:.98;letter-spacing:-.05em;font-weight:700">${esc(cap)} franchises: what to know first</h1>
+        <h1 style="font-size:clamp(40px,5.4vw,68px);line-height:.98;letter-spacing:-.05em;font-weight:700">${esc(x.short)} franchises: what to know first</h1>
         <p class="lede mw-560">${esc(x.lede)}</p>
         <div class="facts" style="--min:140px">
-          <div><div class="k">TYPICAL INVESTMENT</div><div class="v" style="font-size:15px">${MONEY}</div></div>
-          <div><div class="k">TYPICAL TEAM</div><div class="v" style="font-size:15px">${esc(x.team)}</div></div>
-          <div><div class="k">HOURS</div><div class="v" style="font-size:15px">${esc(x.hours)}</div></div>
+          ${factTile('INVESTMENT', c.total)}${factTile('TYPICAL TEAM', TEAMS_CONFIRMED && x.team)}${factTile('HOURS', x.hours)}
         </div>
-        <div class="mono label" style="font-size:11px">UK market ranges, not one brand’s figures · updated [Month 2026]</div>
+        ${costSource(c)}
       </div>
       <div class="dark stack" style="--gap:14px;padding:24px;border-radius:20px">
         <div class="kicker">◆ FREE · ABOUT 2 MINUTES</div>
@@ -438,7 +469,7 @@ function formatPage(x) {
     <div class="card split" style="--min:380px;--gap:24px 48px;--align:center;padding:32px;border-radius:20px">
       <div>
         <div class="kicker gold">NOT SURE IT’S FOR YOU?</div>
-        <h2 class="h3 mt-10">It’s one way to run a franchise. There are others.</h2>
+        <h2 class="h3 mt-10">There are other ways to run one.</h2>
       </div>
       <div class="stack" style="--gap:14px">
         <p class="muted">${esc(x.alt)} Matching looks at every option, so you see what fits your budget, area and life.</p>
@@ -449,7 +480,7 @@ function formatPage(x) {
 
   <section class="wrap split" style="--gap:40px 56px;padding-top:80px;padding-bottom:64px">
     <div>
-      <h2 class="h3">${esc(cap)} franchise questions</h2>
+      <h2 class="h3">${esc(x.short)} franchise questions</h2>
       <div class="stack mt-24" style="--gap:10px">
         <a class="card between" style="align-items:center;gap:12px;padding:14px 16px;border-radius:12px" href="${GUIDE}"><span><span class="mono" style="display:block;font-size:10px;color:var(--green)">GUIDE</span><b style="font-weight:600">How to buy a franchise in the UK</b></span><span aria-hidden="true">↗</span></a>
         <a class="card between" style="align-items:center;gap:12px;padding:14px 16px;border-radius:12px" href="/v2/guides/"><span><span class="mono" style="display:block;font-size:10px;color:var(--green)">GUIDES</span><b style="font-weight:600">Everything we’ve written for franchisees</b></span><span aria-hidden="true">↗</span></a>
@@ -469,7 +500,7 @@ function formatPage(x) {
     </div>
   </section>
 </main>`
-  return page({ title: `${cap} franchises: what to know first · Franchise Foundry`, description: x.lede, active: 'find' }, body, `/v2/franchises/${x.slug}/`)
+  return fromGuide(page({ title: `${x.short} ${c.total ? 'franchise costs' : 'franchises'} in the UK · Franchise Foundry`, description: x.lede, active: 'find' }, body, `/v2/franchises/${x.slug}/`), x.slug)
 }
 
 const GUIDES = loadGuides() // before any page is written: the footer links to one of them
@@ -495,8 +526,8 @@ const MARKERS = {
     </a>`,
   'guides:list': () => [FEATURED, ...GUIDES.filter(g => g !== FEATURED)].filter(Boolean).map(guideCard).join('\n      '),
   'guides:count': () => `${GUIDES.length} GUIDES`,
-  'sectors:cards': () => SECTOR_PAGES.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker green">${esc(x.name.toUpperCase())}</span><b>${esc(x.short)} franchises</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team)} · ${x.formats.length} FORMATS</span></a>`).join('\n      '),
-  'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">TEAM ${esc(x.team.toUpperCase())} · ${esc(x.hours.toUpperCase())}</span></a>`).join('\n      '),
+  'sectors:cards': () => SECTOR_PAGES.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker green">${esc(x.name.toUpperCase())}</span><b>${esc(x.short)} franchises</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">${esc(costs(x).total)}<span class="m-hide"> · ${x.formats.length} FORMATS</span></span></a>`).join('\n      '),
+  'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">${costs(x).total ? `${esc(costs(x).total)}<span class="m-hide"> · ${esc(x.hours.toUpperCase())}</span>` : `<span class="m-hide">${esc(x.hours.toUpperCase())}</span>`}</span></a>`).join('\n      '),
   // Read next on "How to buy a franchise": the published articles closest to it, topped up with the newest.
   'guides:next': () => ['the-real-cost-of-buying-a-hospitality-franchise-in-2027.md', 'franchise-royalty-cost.md', 'franchisor-support-evaluation.md'].map(f => GUIDES.find(g => g.file === f)).concat(GUIDES).filter((g, i, a) => g && a.indexOf(g) === i).slice(0, 3).map(g => `<a class="card stack" style="--gap:8px;padding:20px;border-radius:14px" href="/v2/guides/${g.slug}/"><span class="kicker green">${esc(g.category.toUpperCase())}</span><b style="font-size:18px;line-height:1.25">${esc(g.title)}</b></a>`).join('\n        '),
   'guides:latest': () => GUIDES.slice(0, 3).map(g => guideCard(g).replace(' sm"', '"')).join('\n      '),

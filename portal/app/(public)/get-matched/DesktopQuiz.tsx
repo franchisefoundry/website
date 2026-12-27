@@ -170,6 +170,10 @@ export default function DesktopQuiz() {
             </span>
           </div>
 
+          {step === 0 && answers.from && (
+            <p className="rounded-xl bg-[#FBF4EA] px-4 py-3 text-sm text-[#4A3A22]"><b>You started from {answers.from}.</b> That’s one option, not a filter. We’ll score you against every brand we work with.</p>
+          )}
+
           {q ? (
             <>
               <div>

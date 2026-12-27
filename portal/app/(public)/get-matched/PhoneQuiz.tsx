@@ -110,6 +110,9 @@ export default function PhoneQuiz() {
         {step > 0 && <BackButton onClick={() => window.history.back()} />}
         <button type="button" onClick={() => { if (!moving.current) goOn() }} disabled={!canMove || loading} className={primaryClass}>{nextLabel}</button>
       </>}>
+      {step === 0 && answers.from && (
+        <p className="mb-6 rounded-[14px] bg-[#FBF4EA] px-4 py-3 text-[13px] text-[#4A3A22]"><b>You started from {answers.from}.</b> That’s one option, not a filter. We’ll score you against every brand we work with.</p>
+      )}
       {step === 0 && linked.length > 0 && (
         <div className="mb-6 flex items-center justify-between gap-3 rounded-[14px] bg-[#FBF4EA] py-1.5 pl-4 pr-1.5 text-[13px] text-[#4A3A22]">
           <span><span aria-hidden="true">✓</span> {linkSummary(data, linked)}</span>
