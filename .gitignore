@@ -9,3 +9,13 @@ node_modules
 
 # Generated at deploy by build-foundry.mjs
 foundry/partners/
+
+# Generated at deploy by build-v2.mjs (edit v2-src/ instead)
+/index.html
+/about/
+/brands/
+/for-brands/
+/for-partners/
+/franchises/
+/guides/
+/thank-you.html

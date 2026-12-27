@@ -82,18 +82,18 @@
           <li>One point of contact, Ben or Harry</li>
         </ul>
       </div>
-      <form id="brand-form" class="form-card" style="flex:1 1 460px" name="brand-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you.html">
+      <form id="brand-form" class="form-card brief" style="flex:1 1 460px" name="brand-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you.html">
         <input type="hidden" name="form-name" value="brand-enquiry">
         <p class="hp"><label>Don’t fill this out: <input name="bot-field"></label></p>
-        <div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Tell us about your brand</div>
-        <div class="small label">One minute. We reply within 48 hours.</div>
-        <label class="field">Brand<input type="text" name="brand_name" required autocomplete="organization"></label>
-        <div class="auto" style="--min:200px;--gap:12px">
-          <label class="field">Your name<input type="text" name="contact_name" required autocomplete="name"></label>
-          <label class="field">Email<input type="email" name="email" required autocomplete="email"></label>
+        <div class="brief-top"><span><span class="gold-text" aria-hidden="true">◆</span> FOR BRANDS</span><span>ABOUT 1 MINUTE</span></div>
+        <h3 class="brief-h">Tell us about your brand</h3>
+        <div class="brief-box">
+          <label>Brand<input type="text" name="brand_name" required autocomplete="organization"></label>
+          <label>Your name<input type="text" name="contact_name" required autocomplete="name"></label>
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
         </div>
-        <fieldset style="border:0;margin:0;padding:0" class="field">
-          <legend style="margin-bottom:6px">Franchisees wanted in the next 12 months</legend>
+        <fieldset class="brief-pick">
+          <legend>Franchisees wanted in the next 12 months</legend>
           <div class="choice">
             <label><input type="radio" name="target" value="1-2"><span>1–2</span></label>
             <label><input type="radio" name="target" value="3-5" checked><span>3–5</span></label>
@@ -101,7 +101,8 @@
             <label><input type="radio" name="target" value="10-plus"><span>10+</span></label>
           </div>
         </fieldset>
-        <button class="btn btn-primary btn-lg" type="submit" style="margin-top:6px;font-size:16px">Send →</button>
+        <button class="btn btn-primary btn-lg" type="submit">Send <span aria-hidden="true">→</span></button>
+        <div class="small label" style="text-align:center">Ben or Harry will reply within 48 hours.</div>
       </form>
     </div>
   </section>

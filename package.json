@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node build-articles.mjs && node build-foundry.mjs && node build-v2.mjs",
+    "build": "node build-v2.mjs && node build-foundry.mjs",
     "build:v2": "node build-v2.mjs"
   },
   "dependencies": {

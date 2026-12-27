@@ -229,3 +229,9 @@ main ul.brand-wall > .brand-row { flex-direction: column; justify-content: cente
 .brand-wall .yours a { display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100%; min-height: 120px; padding: 18px; border-radius: 16px; background: var(--green); color: #fff; text-decoration: none; }
 .brand-wall .yours b { font-size: 18px; line-height: 1.25; }
 .brand-wall .yours span { color: var(--gold-soft); font-weight: 700; }
+
+/* ── For brands form and thank-you page ─────────────────────────────────── */
+.brief-box input { min-height: 38px; }
+.thanks .wrap { padding-top: 40px; padding-bottom: 48px; }
+.thanks-img { aspect-ratio: 16 / 10; border-radius: 18px; }
+.brief-pick legend { font-size: 14px; }

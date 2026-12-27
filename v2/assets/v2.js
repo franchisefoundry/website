@@ -11,8 +11,8 @@
     var head = $('[data-header]')
     if (head) {
       var megaBtn = $('.mega-btn', head), mega = $('#mega', head), menuBtn = $('.menu-btn', head)
-      var setMega = function (open) { megaBtn.setAttribute('aria-expanded', String(open)); mega.hidden = !open }
-      megaBtn.addEventListener('click', function () { setMega(mega.hidden) })
+      var setMega = function (open) { if (!megaBtn) return; megaBtn.setAttribute('aria-expanded', String(open)); mega.hidden = !open }
+      if (megaBtn) megaBtn.addEventListener('click', function () { setMega(mega.hidden) })
       menuBtn.addEventListener('click', function () {
         var open = !head.classList.contains('open')
         head.classList.toggle('open', open)
@@ -21,7 +21,7 @@
         if (!open) setMega(false)
       })
       document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || mega.hidden) return
+        if (e.key !== 'Escape' || !mega || mega.hidden) return
         setMega(false); megaBtn.focus()
       })
       document.addEventListener('click', function (e) { if (!head.contains(e.target)) setMega(false) })

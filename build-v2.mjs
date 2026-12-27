@@ -1,14 +1,16 @@
-// Build step: the v2 website preview at /v2/.
+// Build step: the main website.
 // Each page body lives in v2-src/pages/<route>.html and starts with a meta
 // comment: <!--meta {"title": "...", "description": "...", "active": "work"} -->
 // This wraps it in the shared head, header and footer and writes
-// /v2/<route>/index.html, so the header and footer are written once.
+// /<route>/index.html, so the header and footer are written once.
 // Guides come from the same CMS articles as the current blog (content/articles,
-// Published only): each gets /v2/guides/<slug>/, and the guides hub and home page
+// Published only): each gets /guides/<slug>/, and the guides hub and home page
 // list them where the page source has a <!--guides:...--> marker.
-// Every v2 page is noindex and /v2/ is disallowed in robots.txt until launch.
+// Links in the source still start with /v2/. publish() drops that, so the source
+// and the live addresses can't drift. Styles and scripts stay in /v2/assets/.
+// Also writes sitemap.xml and the old blog addresses in _redirects.
 // Plain file work, no network: safe to run on every deploy.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs'
 import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
@@ -22,12 +24,31 @@ const SECTOR_PAGES = [...SECTOR_LIST].sort((a, b) => (ORDER.indexOf(a.slug) + 1 
 
 const ROOT = process.cwd()
 const SRC = join(ROOT, 'v2-src', 'pages')
-const OUT = join(ROOT, 'v2')
 const SITE = (process.env.SITE_URL || 'https://franchisefoundry.co.uk').replace(/\/$/, '')
 const PORTAL = 'https://portal.franchisefoundry.co.uk'
 const MATCH = PORTAL + '/get-matched' // the live matcher: it scores people and saves the lead
 const LOGIN = PORTAL + '/login'
 const log = (...a) => console.log('[build-v2]', ...a)
+
+// Pages that must not go live: the review page, and the OakBerry page until its content is real.
+// The matching and log in mock-ups are in v2-src/parked/; _redirects sends their addresses to the portal.
+const HELD = ['preview', 'brands/oakberry']
+// The Explore franchising guides wait until their cost figures are in. Set this to true to publish
+// them and bring back their menus, and delete the /franchises/ redirect in _redirects.
+const EXPLORE = false
+// The marketplace at /foundry/ only says "Coming soon", so links to it go to For partners, where
+// people can apply. Set this to true when The Foundry opens.
+const FOUNDRY_OPEN = false
+const live = html => (FOUNDRY_OPEN ? html : html.replaceAll('href="/foundry/"', 'href="/v2/for-partners/"')).replace(/\/v2\/(?!assets\/)/g, '/')
+const sitemap = []
+function publish(route, html, lastmod, file) {
+  if (HELD.includes(route) || (!EXPLORE && route.startsWith('franchises'))) { log('held back:', route); return false }
+  const dest = file ? join(ROOT, file) : join(ROOT, route, 'index.html')
+  mkdirSync(dirname(dest), { recursive: true })
+  writeFileSync(dest, live(html))
+  if (!file) sitemap.push({ loc: `${SITE}/${route ? route + '/' : ''}`, lastmod })
+  return true
+}
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
@@ -70,10 +91,6 @@ const FOOT = [
 const LOGO = (dark = false) => `<img class="ff-logo" src="/images/${dark ? 'copy-of-franchise-foundry-logo-final-2' : 'logo-full'}.png" alt="Franchise Foundry" width="154" height="40">`
 const links = items => items.map(i => `<li><a href="${i.href}">${esc(i.t)}</a></li>`).join('')
 
-function strip_(route) {
-  return `<div class="v2-strip"><div class="wrap"><span><b>V2 PREVIEW</b> · Not live and hidden from search. The current site is unchanged.</span><span><a href="/v2/preview/">All v2 pages</a> · <a href="/">Current site</a></span></div></div>`
-}
-
 function header(active) {
   const nav = NAV.map(l => `<a href="${l.href}"${l.k === active ? ' aria-current="page"' : ''}>${l.t}</a>`).join('\n      ').replace(/(<a href="\/v2\/for-brands\/"[^>]*>For brands<\/a>)/, '$1\n      <a class="m-only" href="/v2/for-partners/">For partners</a>')
   const mega = MEGA.map(c => `<div class="mega-col"><h3>${c.h}</h3>${c.items.map(i => `<a href="${i.href}">${esc(i.t)}</a>`).join('')}</div>`).join('')
@@ -82,7 +99,7 @@ function header(active) {
     <a class="brand" href="/v2/">${LOGO()}</a>
     <nav class="nav" id="site-nav" aria-label="Main">
       <a class="m-only nav-go" href="${MATCH}">Start matching <span aria-hidden="true">→</span></a>
-      <button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      ${EXPLORE ? `<button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}
       ${nav}
       <a class="m-only" href="${LOGIN}">Log in</a>
     </nav>
@@ -92,12 +109,12 @@ function header(active) {
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </div>
   </div>
-  <div class="mega" id="mega" hidden>
+  ${EXPLORE ? `<div class="mega" id="mega" hidden>
     <div class="mega-in">
       <a class="mega-cta" href="${MATCH}"><span class="k">◆ FREE · ABOUT 2 MINUTES</span><span class="t">Get matched: we score every brand against you</span><span class="go">Start matching ↗</span></a>
       ${mega}
     </div>
-  </div>
+  </div>` : ''}
 </header>`
 }
 
@@ -111,7 +128,7 @@ function footer() {
         <a href="mailto:connect@franchisefoundry.co.uk" style="color:#fff;text-decoration:none">connect@franchisefoundry.co.uk</a>
         <span class="row social">${SOCIAL.map(([t, href]) => `<a href="${href}" target="_blank" rel="noopener">${t} <span aria-hidden="true">↗</span></a>`).join('')}</span>
       </div>
-      ${FOOT.map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
+      ${FOOT.filter(c => EXPLORE || ['GUIDES', 'COMPANY'].includes(c.h)).map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
     </div>
     <div class="legal">
       <span>© ${new Date().getFullYear()} ${[COMPANY.number ? 'Franchise Foundry Ltd' : 'Franchise Foundry', COMPANY.number && `Registered in England and Wales, company number ${COMPANY.number}`, COMPANY.address && `Registered office: ${COMPANY.address}`].filter(Boolean).map(esc).join(' · ')}</span>
@@ -147,12 +164,14 @@ function page(meta, body, url) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow">
 <title>${esc(meta.title)}</title>
 <meta name="description" content="${esc(meta.description)}">
-<meta property="og:title" content="${esc(meta.title)}">
+${meta.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.description)}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="${SITE + url}">
+<meta property="og:image" content="${SITE}/images/copy-of-franchise-foundry-logo-final-2.png">
+<link rel="canonical" href="${SITE + url}">
 <link rel="icon" type="image/png" href="/images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -164,7 +183,6 @@ ${scripts}
 </head>
 <body${(() => { const c = [meta.bodyClass, !app && !meta.noBar ? 'has-m-bar' : ''].filter(Boolean).join(' '); return c ? ` class="${c}"` : '' })()}>
 <a class="skip" href="#main">Skip to content</a>
-${strip_()}
 ${app ? '' : header(meta.active) + '\n'}${body.trim()}
 ${app ? '' : footer() + '\n'}${!app && !meta.noBar ? '<div class="m-bar"><small>FREE<br>ABOUT 2 MIN</small><a class="btn btn-primary" href="' + MATCH + '">Start matching <span aria-hidden="true">↗</span></a></div>\n' : ''}</body>
 </html>
@@ -457,11 +475,9 @@ function formatPage(x) {
 const GUIDES = loadGuides() // before any page is written: the footer links to one of them
 
 for (const [list, make] of [[SECTOR_PAGES, sectorPage], [FORMATS, formatPage]]) for (const x of list) {
-  const dest = join(OUT, 'franchises', x.slug, 'index.html')
-  mkdirSync(dirname(dest), { recursive: true })
-  writeFileSync(dest, make(x))
+  publish(`franchises/${x.slug}`, make(x))
 }
-log(`wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs`)
+log(EXPLORE ? `wrote ${SECTOR_PAGES.length} cuisine and ${FORMATS.length} "how you'd run it" guides from v2-src/sectors.mjs` : 'Explore franchising guides are off (EXPLORE)')
 
 const FEATURED = GUIDES.find(g => g.featured) || GUIDES[0]
 const TOPICS = TOPIC_ORDER.filter(t => GUIDES.some(g => g.category === t))
@@ -518,12 +534,15 @@ if (waiting.length) log('left off the pages, still blank in v2-src/details.mjs:'
 const fill = src => src.replace(/<!--((?:guides|sectors|formats|brands|ben|harry):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
 
 for (const g of GUIDES) {
-  const dest = join(OUT, 'guides', g.slug, 'index.html')
-  mkdirSync(dirname(dest), { recursive: true })
-  writeFileSync(dest, guidePage(g, GUIDES))
+  publish(`guides/${g.slug}`, guidePage(g, GUIDES), iso(g.date).slice(0, 10))
 }
-// Old blog address → new guide address, for the redirects at launch.
-writeFileSync(join(ROOT, 'v2-src', 'guide-redirects.txt'), '# /articles/ pages and their v2 guide, for _redirects at launch (generated by build-v2.mjs)\n' + GUIDES.map(g => `${g.oldUrl}  /guides/${g.slug}/  301`).join('\n') + '\n')
+// Old blog address → new guide address, rewritten between the markers in _redirects on every
+// build so a renamed guide keeps its old link. Both forms: Netlify also served them without .html.
+const START = '# GUIDES:START', END = '# GUIDES:END'
+const rules = readFileSync(join(ROOT, '_redirects'), 'utf8')
+if (!rules.includes(START) || !rules.includes(END)) throw new Error('_redirects has lost its GUIDES markers')
+const moved = GUIDES.flatMap(g => [g.oldUrl, g.oldUrl.replace(/\.html$/, '')].map(from => `${from}  /guides/${g.slug}/  301`))
+writeFileSync(join(ROOT, '_redirects'), rules.slice(0, rules.indexOf(START) + START.length) + '\n' + moved.join('\n') + '\n' + rules.slice(rules.indexOf(END)))
 log(`wrote ${GUIDES.length} guides from content/articles`)
 
 let n = 0
@@ -533,10 +552,20 @@ for (const file of walk(SRC)) {
   if (!m) { log('skipped (no meta comment):', relative(ROOT, file)); continue }
   const meta = JSON.parse(m[1])
   const route = relative(SRC, file).replace(/\.html$/, '').replace(/(^|\/)index$/, '')
-  const url = '/v2/' + (route ? route + '/' : '')
-  const dest = join(OUT, route, 'index.html')
-  mkdirSync(dirname(dest), { recursive: true })
-  writeFileSync(dest, page(meta, fill(src.slice(m[0].length)), url))
-  n++
+  // meta.file: a page that keeps a fixed file name and stays out of the sitemap (the forms post to /thank-you.html)
+  const url = '/v2/' + (meta.file || (route ? route + '/' : ''))
+  if (publish(route, page(meta, fill(src.slice(m[0].length)), url), undefined, meta.file)) n++
 }
-log(`wrote ${n} pages to /v2/`)
+log(`wrote ${n} pages`)
+
+// The old preview pages would otherwise still be served at /v2/. Keep only the assets.
+for (const f of readdirSync(join(ROOT, 'v2'))) if (f !== 'assets') rmSync(join(ROOT, 'v2', f), { recursive: true, force: true })
+
+sitemap.push({ loc: `${SITE}/terms.html` })
+sitemap.sort((a, b) => a.loc < b.loc ? -1 : 1)
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemap.map(u => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`)
+log(`sitemap.xml: ${sitemap.length} pages`)
