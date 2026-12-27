@@ -17,11 +17,13 @@ export interface QuizData {
   format_types: string[]
   preferred_locations: string[]
   other_location: string
+  food: string[]     // for the call, not scored
+  rule_out: string[] // for the call, not scored
   goals: string
 }
 
 /** How soon we say we'll reply, on every results and thank-you screen. */
-export const REPLY_TIME = 'within 1 working day'
+export const REPLY_TIME = 'within 48 hours'
 
 export const HEARD_OPTIONS = [
   'Google search',
@@ -107,6 +109,8 @@ export function useLeadForm(quizData: QuizData, callQuestions: string[] = []) {
           sectors: ['food-beverage'],
           goals: [
             quizData.other_location && `Preferred area: ${quizData.other_location}`,
+            quizData.food.length && `Would love to run: ${quizData.food.join(', ')}`,
+            quizData.rule_out.length && `Would rule out: ${quizData.rule_out.join(', ')}`,
             callQuestions.length && `Questions for the call:\n${callQuestions.map(t => `- ${t}`).join('\n')}`,
             skipped(quizData),
             quizData.goals,

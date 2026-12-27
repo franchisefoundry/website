@@ -28,6 +28,11 @@ export function formatLiquid(v: number): string {
   return `£${v / 1_000}k`
 }
 
+// Saved in the lead's notes for the call. Brands hold no data on either yet, so neither is scored.
+export const FOOD_ANY = 'Open to anything'
+export const FOODS = ['Coffee', 'Drinks & bubble tea', 'Bakery', 'Sandwiches & delis', 'Quick service', 'Pizza', 'Asian', 'Healthy & bowls', 'Desserts', FOOD_ANY]
+export const RULE_OUTS = ['Trading past 10pm', 'Regular weekend shifts', 'Teams of 15 or more']
+
 export type FormData = {
   budget_min: number
   budget_max: number
@@ -41,6 +46,8 @@ export type FormData = {
   experience: string
   preferred_locations: string[]
   other_location: string
+  food: string[]
+  rule_out: string[]
   goals: string
 }
 
@@ -57,13 +64,15 @@ export const initial: FormData = {
   experience: '',
   preferred_locations: [],
   other_location: '',
+  food: [],
+  rule_out: [],
   goals: '',
 }
 
-/** Adds or removes a venue type. "No preference" can't be combined with the others. */
-export function toggleFormatValue(current: string[], val: string): string[] {
-  if (val === 'flexible') return current.includes('flexible') ? [] : ['flexible']
-  const without = current.filter(v => v !== 'flexible')
+/** Adds or removes a choice. The "any" one ("No preference") can't be combined with the others. */
+export function toggleValue(current: string[], val: string, any = 'flexible'): string[] {
+  if (val === any) return current.includes(any) ? [] : [any]
+  const without = current.filter(v => v !== any)
   return without.includes(val) ? without.filter(v => v !== val) : [...without, val]
 }
 
@@ -84,6 +93,8 @@ export function answersQuery(data: FormData, done?: Record<string, boolean>): st
   if (data.format_types.length) params.set('fmt', data.format_types.join(','))
   if (data.preferred_locations.length) params.set('loc', data.preferred_locations.join(','))
   if (data.other_location.trim()) params.set('oloc', data.other_location.trim())
+  if (data.food.length) params.set('food', data.food.join(','))
+  if (data.rule_out.length) params.set('out', data.rule_out.join(','))
   if (data.goals.trim()) params.set('goals', data.goals.trim())
   return params.toString()
 }

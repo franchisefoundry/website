@@ -36,7 +36,7 @@ export default function RequestAccessButton({
       <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '20px 24px', marginBottom: 8 }}>
         <p style={{ color: '#f0d4a8', fontWeight: 700, fontSize: '1rem', marginBottom: 6 }}>✓ Request received</p>
         <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem', margin: 0, lineHeight: 1.6 }}>
-          We&apos;ll be in touch within 1 working day to arrange your free consultation call.
+          We&apos;ll be in touch within 48 hours to arrange your free consultation call.
         </p>
       </div>
     )

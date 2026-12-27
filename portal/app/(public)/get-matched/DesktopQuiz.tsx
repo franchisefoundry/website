@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FORMAT_TYPES, UK_CITIES } from '@/lib/supabase/types'
-import { BUDGET_BANDS, LIQUID_MAX, LIQUID_STEP, answersQuery, formatLiquid, resultsUrl, toggleFormatValue, type FormData } from './quiz'
-import { QUESTIONS, isPicked, loadAnswers, saveAnswers, withOption, type Option } from './questions'
+import { BUDGET_BANDS, LIQUID_MAX, LIQUID_STEP, answersQuery, formatLiquid, resultsUrl, toggleValue, type FormData } from './quiz'
+import { QUESTIONS, isPicked, loadAnswers, saveAnswers, titleFor, withOption, type Option } from './questions'
 import { CookieLine, DesktopHeader, Soon, buttonClass, monoLabel, outlineClass } from './DesktopShell'
 import { previewMatches } from './preview'
 
 // Six for the brief, then the rest. Same questions as the phone, in the website design's order.
 const BRIEF = ['budget', 'area', 'run', 'sites', 'background', 'start']
-const EXTRAS = ['cash', 'hours', 'venue', 'notes']
+const EXTRAS = ['cash', 'hours', 'venue', 'food', 'rules', 'notes']
 const ORDER = [...BRIEF, ...EXTRAS].map(id => QUESTIONS.find(q => q.id === id)!)
 const KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
@@ -48,9 +48,13 @@ export default function DesktopQuiz() {
 
   const q = ORDER[step]
   const answered = ORDER.filter(x => done[x.id]).length
+  const started = answered > 0
   const briefDone = BRIEF.every(id => done[id])
   const canGo = BRIEF.filter(id => done[id]).length >= 2
-  const query = answersQuery(data, done)
+  // Only what's scored, so the live strip stays still for the questions that are just for the call.
+  const query = answersQuery({ ...data, food: [], rule_out: [], goals: '' }, done)
+  const multi = q?.multi
+  const heading = q ? titleFor(q, answers) : ''
   const cashMax = Math.min(LIQUID_MAX, data.budget_max)
 
   useEffect(() => { saveAnswers(answers) }, [answers])
@@ -63,7 +67,7 @@ export default function DesktopQuiz() {
   // Re-score as answers change. A short wait so typing or dragging sends one request, not dozens.
   const shown = useRef<Top | null>(null)
   useEffect(() => {
-    if (!answered) { setTop(null); shown.current = null; return }
+    if (!started) { setTop(null); shown.current = null; return }
     let old = false
     const timer = setTimeout(async () => {
       const now = await previewMatches(query).catch(() => null)
@@ -78,7 +82,7 @@ export default function DesktopQuiz() {
       setTop(now)
     }, 250)
     return () => { old = true; clearTimeout(timer) }
-  }, [query, answered])
+  }, [query, started])
 
   useEffect(() => {
     if (moved.current) title.current?.focus({ preventScroll: true })
@@ -152,7 +156,7 @@ export default function DesktopQuiz() {
             <button type="button" disabled={!canGo || loading} onClick={() => finish()} className={`${buttonClass} min-h-[50px] px-[22px] text-base ${canGo ? 'bg-brand-green text-white' : 'bg-[#E3E8E3] text-[#5B635B]'}`}>
               {loading ? 'Getting your matches…' : <>See my matches <span aria-hidden="true">↗</span></>}
             </button>
-            <p className="mt-1 text-[11px] text-[#5B635B]">{canGo ? (q ? 'Or keep going for a sharper list' : 'All done') : 'Answer 2 to unlock'}</p>
+            <p className="mt-1 text-[11px] text-[#5B635B]">{canGo ? (!q ? 'All done' : multi || q.id === 'notes' ? 'Or add a bit more for your call' : 'Or keep going for a sharper list') : 'Answer 2 to unlock'}</p>
           </div>
         </div>
       </section>
@@ -170,19 +174,19 @@ export default function DesktopQuiz() {
             <>
               <div>
                 <p className="font-mono text-xs uppercase text-[#8A5F26]">{step < BRIEF.length ? count : `Last bits · ${count}`}</p>
-                <h1 ref={title} tabIndex={-1} className="mt-1.5 text-[clamp(26px,3vw,34px)] font-bold leading-[1.1] tracking-[-0.035em] outline-none">{q.title}</h1>
+                <h1 ref={title} tabIndex={-1} className="mt-1.5 text-[clamp(26px,3vw,34px)] font-bold leading-[1.1] tracking-[-0.035em] outline-none">{heading}</h1>
                 <p className="mt-1.5 text-[#4A524A]">{q.hint}</p>
               </div>
 
               {q.options && (
-                <div role="group" aria-label={q.title} className={`grid gap-2 ${q.id === 'budget' || q.id === 'start' ? 'grid-cols-[repeat(auto-fit,minmax(160px,1fr))]' : ''}`}>
+                <div role="group" aria-label={heading} className={`grid gap-2 ${q.id === 'budget' || q.id === 'start' ? 'grid-cols-[repeat(auto-fit,minmax(160px,1fr))]' : ''}`}>
                   {q.options.map((o, i) => option(o.label, i, o.label, isPicked(answers, q.id, o), () => pick(o), o.sub))}
                 </div>
               )}
 
               {q.id === 'area' && (
                 <>
-                  <div role="group" aria-label={q.title} className="grid grid-cols-[repeat(auto-fit,minmax(158px,1fr))] gap-2">
+                  <div role="group" aria-label={heading} className="grid grid-cols-[repeat(auto-fit,minmax(158px,1fr))] gap-2">
                     {UK_CITIES.map((c, i) => {
                       const on = data.preferred_locations.includes(c.value)
                       return option(c.value, i, c.label, on, () => {
@@ -202,23 +206,32 @@ export default function DesktopQuiz() {
               {q.id === 'cash' && (
                 <div>
                   <p aria-hidden="true" className="mb-3 text-5xl font-bold tracking-tight text-brand-green">{formatLiquid(data.liquid_capital)}{data.liquid_capital >= LIQUID_MAX ? '+' : ''}</p>
-                  <input type="range" min={0} max={cashMax} step={LIQUID_STEP} value={data.liquid_capital} aria-label={q.title} aria-valuetext={formatLiquid(data.liquid_capital)}
+                  <input type="range" min={0} max={cashMax} step={LIQUID_STEP} value={data.liquid_capital} aria-label={heading} aria-valuetext={formatLiquid(data.liquid_capital)}
                     onPointerUp={() => update({ }, 'cash')} onChange={e => update({ liquid_capital: Number(e.target.value) }, 'cash')} className="phone-range w-full" />
                   <div className="mt-1 flex justify-between text-[13px] text-[#5B635B]"><span>£0</span><span>{formatLiquid(cashMax)}{cashMax >= LIQUID_MAX ? '+' : ''}</span></div>
                 </div>
               )}
 
               {q.id === 'venue' && (
-                <div role="group" aria-label={q.title} className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2">
+                <div role="group" aria-label={heading} className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2">
                   {FORMAT_TYPES.map((f, i) => option(f.value, i, f.label, data.format_types.includes(f.value), () => {
-                    const next = toggleFormatValue(data.format_types, f.value)
+                    const next = toggleValue(data.format_types, f.value)
                     update({ format_types: next }, 'venue', next.length > 0)
                   }))}
                 </div>
               )}
 
+              {multi && (
+                <div role="group" aria-label={heading} className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2">
+                  {multi.values.map((v, i) => option(v, i, v, data[multi.field].includes(v), () => {
+                    const next = toggleValue(data[multi.field], v, multi.any)
+                    update({ [multi.field]: next }, q.id, next.length > 0)
+                  }))}
+                </div>
+              )}
+
               {q.id === 'notes' && (
-                <textarea value={data.goals} rows={4} maxLength={1200} aria-label={q.title} placeholder="e.g. I’ve run a pub kitchen for eight years"
+                <textarea value={data.goals} rows={4} maxLength={1200} aria-label={heading} placeholder="e.g. I’ve run a pub kitchen for eight years"
                   onChange={e => update({ goals: e.target.value }, 'notes', !!e.target.value.trim())}
                   className="w-full resize-none rounded-xl border border-[#D5DCD5] px-3.5 py-3 text-base outline-none focus:border-brand-green focus:ring-1 focus:ring-brand-green" />
               )}
