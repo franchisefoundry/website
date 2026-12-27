@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { UK_CITIES, FORMAT_TYPES } from '@/lib/supabase/types'
-import { LIQUID_MAX, LIQUID_STEP, formatLiquid, linkSummary, resultsUrl, toggleFormatValue, type FormData } from './quiz'
-import { isPicked, loadAnswers, saveAnswers, toAsk, withOption, type Answers, type Option } from './questions'
+import { LIQUID_MAX, LIQUID_STEP, formatLiquid, linkSummary, resultsUrl, toggleValue, type FormData } from './quiz'
+import { isPicked, loadAnswers, saveAnswers, titleFor, toAsk, withOption, type Answers, type Option } from './questions'
 import { BackButton, Kicker, PhoneShell, primaryClass, titleClass } from './PhoneShell'
 
 /** The question in the address (#3), but never past the first one still to answer. */
@@ -30,6 +30,8 @@ export default function PhoneQuiz() {
   const questions = toAsk(linked)
   const last = questions.length - 1
   const q = questions[step]
+  const multi = q.multi
+  const heading = titleFor(q, answers)
   const isSet = (o: Option) => isPicked(answers, q.id, o)
   // The slider starts somewhere, so wait until it's been touched rather than answering for people.
   const cashMax = Math.min(LIQUID_MAX, data.budget_max ?? LIQUID_MAX)
@@ -99,7 +101,7 @@ export default function PhoneQuiz() {
   )
   const fieldClass = 'w-full rounded-xl border border-[#D5DCD5] px-3.5 py-3 text-base outline-none focus:border-brand-green focus:ring-1 focus:ring-brand-green'
 
-  const nothingAdded = (q.id === 'venue' && !data.format_types.length) || (q.id === 'notes' && !data.goals.trim())
+  const nothingAdded = (q.id === 'venue' && !data.format_types.length) || (multi && !data[multi.field].length) || (q.id === 'notes' && !data.goals.trim())
   const nextLabel = loading ? 'Getting your matches…' : step === last ? 'See my matches' : q.optional && nothingAdded ? 'Skip' : 'Next'
 
   return (
@@ -114,12 +116,12 @@ export default function PhoneQuiz() {
           <button type="button" onClick={changeLinked} className="min-h-11 flex-none px-3 font-semibold underline">Change</button>
         </div>
       )}
-      <Kicker>{q.topic}</Kicker>
-      <h1 ref={title} tabIndex={-1} className={titleClass}>{q.title}</h1>
+      {heading === q.title && <Kicker>{q.topic}</Kicker>}
+      <h1 ref={title} tabIndex={-1} className={`${titleClass} max-[340px]:text-2xl`}>{heading}</h1>
       <p className="mb-5 mt-2 text-[15px] text-[#4A524A]">{q.hint}</p>
 
       {q.options && (
-        <div className="grid gap-2.5" role="group" aria-label={q.title}>
+        <div className="grid gap-2.5" role="group" aria-label={heading}>
           {q.options.map(o => {
             const on = isSet(o)
             return (
@@ -137,9 +139,9 @@ export default function PhoneQuiz() {
       )}
 
       {q.id === 'cash' && (
-        <div className="pt-4">
-          <p className="mb-6 text-5xl font-bold tracking-tight text-brand-green" aria-hidden="true">{formatLiquid(data.liquid_capital)}{data.liquid_capital >= LIQUID_MAX ? '+' : ''}</p>
-          <input type="range" min={0} max={cashMax} step={LIQUID_STEP} value={data.liquid_capital} aria-label={q.title}
+        <div className="pt-4 max-[340px]:pt-0">
+          <p className="mb-6 text-5xl max-[340px]:mb-3 max-[340px]:text-4xl font-bold tracking-tight text-brand-green" aria-hidden="true">{formatLiquid(data.liquid_capital)}{data.liquid_capital >= LIQUID_MAX ? '+' : ''}</p>
+          <input type="range" min={0} max={cashMax} step={LIQUID_STEP} value={data.liquid_capital} aria-label={heading}
             aria-valuetext={formatLiquid(data.liquid_capital)}
             onPointerUp={cashTouched} onKeyUp={e => { if (e.key !== 'Tab') cashTouched() }}
             onChange={e => { update({ liquid_capital: Number(e.target.value) }); cashTouched() }} className="phone-range w-full" />
@@ -148,14 +150,20 @@ export default function PhoneQuiz() {
       )}
 
       {q.id === 'venue' && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={q.title}>
-          {FORMAT_TYPES.map(f => pill(f.label, data.format_types.includes(f.value), () => update({ format_types: toggleFormatValue(data.format_types, f.value) })))}
+        <div className="flex flex-wrap gap-2" role="group" aria-label={heading}>
+          {FORMAT_TYPES.map(f => pill(f.label, data.format_types.includes(f.value), () => update({ format_types: toggleValue(data.format_types, f.value) })))}
+        </div>
+      )}
+
+      {multi && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={heading}>
+          {multi.values.map(v => pill(v, data[multi.field].includes(v), () => update({ [multi.field]: toggleValue(data[multi.field], v, multi.any) })))}
         </div>
       )}
 
       {q.id === 'area' && (
         <>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={q.title}>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={heading}>
             {UK_CITIES.map(c => {
               const on = data.preferred_locations.includes(c.value)
               return pill(c.label, on, () => update({ preferred_locations: on ? data.preferred_locations.filter(v => v !== c.value) : [...data.preferred_locations, c.value] }))
@@ -168,7 +176,7 @@ export default function PhoneQuiz() {
       )}
 
       {q.id === 'notes' && (
-        <textarea value={data.goals} onChange={e => update({ goals: e.target.value })} rows={5} maxLength={2000} aria-label={q.title}
+        <textarea value={data.goals} onChange={e => update({ goals: e.target.value })} rows={5} maxLength={2000} aria-label={heading}
           placeholder="e.g. I’ve run a pub kitchen for eight years" className={`${fieldClass} resize-none`} />
       )}
 
