@@ -6,6 +6,7 @@ import type { Lead } from '@/lib/supabase/types'
 import DeleteLeadButton from './DeleteLeadButton'
 import ViewToggle from '@/components/admin/ViewToggle'
 import { currentView } from '@/components/admin/view-helpers'
+import { budgetInK } from '@/lib/utils'
 import { KanbanBoard } from '@/components/admin/KanbanBoard'
 import { ListTable, type ListColumn } from '@/components/admin/ListTable'
 
@@ -64,9 +65,7 @@ function LeadsGrid({ leads, agentNames }: { leads: Lead[]; agentNames: Record<st
           </div>
 
           <p className="text-xs text-ink-2">
-            {lead.investment_min && lead.investment_max
-              ? `£${lead.investment_min.toLocaleString()} – £${lead.investment_max.toLocaleString()}`
-              : 'Budget not specified'}
+            {budgetInK(lead.investment_min, lead.investment_max) ?? 'Budget not specified'}
           </p>
 
           <div className="flex items-center justify-between mt-3 pt-3 border-t border-line-2">
@@ -108,7 +107,7 @@ export default async function AdminLeadsPage({ searchParams }: { searchParams: P
   // Kanban show every lead, with Approved/Rejected in their own place.
   const activeLeads = typedLeads.filter(l => l.status === 'new' || l.status === 'meeting_requested')
 
-  const budget = (l: Lead) => l.investment_min && l.investment_max ? `£${l.investment_min.toLocaleString()} – £${l.investment_max.toLocaleString()}` : '—'
+  const budget = (l: Lead) => budgetInK(l.investment_min, l.investment_max) ?? '—'
   const listColumns: ListColumn<Lead>[] = [
     { header: 'Lead', cell: l => (
       <div className="flex items-center gap-2.5"><Avatar name={l.full_name} size="sm" /><div className="min-w-0"><p className="font-medium text-ink truncate">{l.full_name}</p><p className="text-xs text-ink-3 truncate">{l.email}</p></div></div>

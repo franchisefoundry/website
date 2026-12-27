@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { PageHeader } from '@/components/page-header'
 import { resolveBrand } from '@/lib/resolve-brand'
 import { scoreColour } from '@/lib/matching'
+import { budgetInK } from '@/lib/utils'
 import { PipelineBoard, type PipelineCard } from '@/components/franchisor/PipelineBoard'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,7 +34,7 @@ export default async function FranchisorPipelinePage() {
     const fc = m.franchisee_profiles as any
     const revealed = stage !== 'matched' && stage !== 'interested'
     const name = revealed ? (fc?.profiles?.full_name?.split(' ')[0] ?? 'Candidate') : 'Confidential'
-    const budget = fc?.investment_min && fc?.investment_max ? `£${Math.round(fc.investment_min / 1000)}–${Math.round(fc.investment_max / 1000)}k` : '—'
+    const budget = budgetInK(fc?.investment_min, fc?.investment_max) ?? '—'
     byStage[stage].push({ id: m.id, name, score: m.score ?? 0, scoreCls: scoreColour(m.score), budget })
   }
 

@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { budgetInK } from '@/lib/utils'
 
 // Lazy singleton — constructed on first use so build-time evaluation
 // (when RESEND_API_KEY is undefined) doesn't throw "Missing API key".
@@ -42,9 +43,7 @@ export async function sendLeadNotificationToTeam({
   matchCount: number
 }) {
   const budget =
-    investmentMin && investmentMax
-      ? `£${(investmentMin / 1000).toFixed(0)}k – £${(investmentMax / 1000).toFixed(0)}k`
-      : 'Not specified'
+    budgetInK(investmentMin, investmentMax) ?? 'Not specified'
 
   try {
     await getResend().emails.send({

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendFranchisorMatchNotification } from '@/lib/email'
+import { budgetInK } from '@/lib/utils'
 import type { FranchisorProfile, Lead } from '@/lib/supabase/types'
 
 const OPERATOR_LABELS: Record<string, string> = {
@@ -82,9 +83,7 @@ export async function POST(request: NextRequest) {
 
   // Build match details for email (anonymised — just score + budget + timeline + model)
   const budget =
-    typedLead.investment_min && typedLead.investment_max
-      ? `£${(typedLead.investment_min / 1000).toFixed(0)}k – £${(typedLead.investment_max / 1000).toFixed(0)}k`
-      : 'Not specified'
+    budgetInK(typedLead.investment_min, typedLead.investment_max) ?? 'Not specified'
 
   const matchDetails = [
     {

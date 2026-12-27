@@ -25,6 +25,14 @@ export const DEFAULT_WEIGHTS: MatchWeights = {
 
 const R = Math.round
 
+// Brands can type their own areas, so "All locations" or "Nationwide" has to count as every city.
+const EVERYWHERE = /^(all locations|all areas|all of the uk|nationwide|uk[- ]?wide|anywhere( (in|across) the uk.*)?)$/i
+
+/** True when the brand is open in at least one of the places the person picked. */
+export function coversArea(wanted: string[], available: string[]): boolean {
+  return available.some(a => EVERYWHERE.test(a.trim()) || wanted.includes(a))
+}
+
 /**
  * Score a franchisee against a franchisor. Max = 100.
  *
@@ -62,7 +70,7 @@ export function scoreMatchDetailed(
   if (franchisee.investment_max && franchisor.investment_min && franchisee.investment_max < franchisor.investment_min) return { score: 0, reasons: [], parts }
   if (franchisee.liquid_capital != null && franchisor.liquid_capital_min && franchisee.liquid_capital < franchisor.liquid_capital_min) return { score: 0, reasons: [], parts }
   if (franchisee.preferred_locations?.length && franchisor.locations_available?.length) {
-    if (!franchisee.preferred_locations.some(loc => franchisor.locations_available.includes(loc))) return { score: 0, reasons: [], parts }
+    if (!coversArea(franchisee.preferred_locations, franchisor.locations_available)) return { score: 0, reasons: [], parts }
   }
   if (franchisor.min_sites_required && franchisor.min_sites_required >= 2 && !franchisee.multi_site_interest) return { score: 0, reasons: [], parts }
 
