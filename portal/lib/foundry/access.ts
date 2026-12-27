@@ -107,10 +107,10 @@ export function corsHeaders(req: NextRequest): Record<string, string> {
 
 const hits = new Map<string, { n: number; reset: number }>()
 
-export function rateLimited(req: NextRequest, limit = 30, windowMs = 60_000): boolean {
-  const ip = req.headers.get('x-nf-client-connection-ip')
+export function rateLimited(req: NextRequest, limit = 30, windowMs = 60_000, bucket = ''): boolean {
+  const ip = bucket + (req.headers.get('x-nf-client-connection-ip')
     ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    ?? 'unknown'
+    ?? 'unknown')
   const now = Date.now()
   const h = hits.get(ip)
   if (!h || h.reset < now) {

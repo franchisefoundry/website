@@ -5,6 +5,7 @@ import { sendLeadNotificationToTeam, sendLeadConfirmationToFranchisee } from '@/
 import { notifyAdmins, notify } from '@/lib/notifications'
 import { resolveReferral } from '@/lib/referral'
 import { isValidPhone } from '@/lib/phone'
+import { rateLimited } from '@/lib/foundry/access'
 import type { FranchiseeProfile, FranchisorProfile } from '@/lib/supabase/types'
 
 // Simple email format check (server-side, belt-and-braces)
@@ -17,17 +18,28 @@ const ALLOWED_OPERATOR_MODELS = new Set(['owner-operator', 'hire-manager', 'eith
 // (experience must match the quiz options and the Experience type)
 const ALLOWED_EXPERIENCES     = new Set(['none', 'management', 'food-beverage'])
 
+/** Short lists of short text only, so nobody can post pages of junk. */
+function shortList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string').map(v => v.slice(0, 100)).slice(0, 40) : []
+}
+
 export async function POST(request: NextRequest) {
+  if (rateLimited(request, 5, 10 * 60_000, 'lead:')) {
+    return NextResponse.json({ error: 'That’s a few tries in a row. Please wait ten minutes, or email connect@franchisefoundry.co.uk.' }, { status: 429 })
+  }
   try {
     const body = await request.json()
 
     const {
       full_name, email, phone,
       investment_min, investment_max, liquid_capital,
-      preferred_locations, operator_model, experience,
+      operator_model, experience,
       full_time_available, multi_site_interest, timeline_months,
-      sectors, format_types, goals, heard_about_us,
+      goals, heard_about_us,
     } = body
+    const preferred_locations = shortList(body.preferred_locations)
+    const sectors = shortList(body.sectors)
+    const format_types = shortList(body.format_types)
 
     // Free-text, capped — where the lead heard about us (self-reported)
     const safeHeardAbout = typeof heard_about_us === 'string' && heard_about_us.trim()

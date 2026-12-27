@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
 import { createAdminClient } from './admin'
+import { escapeHtml } from '../foundry/brief'
 
 /**
  * Sends a password reset / set-password email via Resend.
@@ -67,7 +68,7 @@ function buildEmail(name: string | null, link: string, toEmail: string): string 
           <p style="margin:0;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Franchise Foundry</p>
         </td></tr>
         <tr><td style="padding:40px;">
-          <p style="margin:0 0 16px;font-size:16px;color:#374151;">${greeting}</p>
+          <p style="margin:0 0 16px;font-size:16px;color:#374151;">${escapeHtml(greeting)}</p>
           <p style="margin:0 0 28px;font-size:16px;color:#374151;line-height:1.6;">
             We received a request to set or reset the password for your Franchise Foundry account. Click the button below to choose a new password — this link is valid for 24 hours.
           </p>

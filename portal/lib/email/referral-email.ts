@@ -1,4 +1,5 @@
 import { sendEmail } from './resend'
+import { escapeHtml } from '../foundry/brief'
 
 /**
  * Emails an agent their unique referral link so they can start sharing it.
@@ -19,18 +20,18 @@ export async function sendReferralLinkEmail(to: string, name: string | null, lin
           <p style="margin:0;font-size:18px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Franchise Foundry</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
-          <p style="margin:0 0 16px;font-size:15px;color:#6b7280;">${greeting}</p>
+          <p style="margin:0 0 16px;font-size:15px;color:#6b7280;">${escapeHtml(greeting)}</p>
           <h1 style="margin:0 0 12px;font-size:19px;font-weight:700;color:#111827;line-height:1.4;">Your referral link is ready</h1>
           <p style="margin:0 0 24px;font-size:15px;color:#374151;line-height:1.6;">
             Share this link with anyone considering a franchise. When they complete our matching quiz through it,
             the lead is automatically attributed to you and appears in your agent portal.
           </p>
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin:0 0 24px;font-size:13px;color:#334155;word-break:break-all;">
-            ${link}
+            ${escapeHtml(link)}
           </div>
           <table cellpadding="0" cellspacing="0" style="margin:0 0 8px;">
             <tr><td style="background:#3a4a3a;border-radius:8px;text-align:center;">
-              <a href="${link}" style="display:inline-block;padding:13px 30px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">
+              <a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 30px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">
                 Open my link →
               </a>
             </td></tr>
