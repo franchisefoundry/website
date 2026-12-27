@@ -41,4 +41,4 @@ More opportunities is good news for prospective franchisees. But more brands ent
 
 This is precisely the gap a proper assessment process exists to close. Before any introduction to a brand, we look at how long they've been franchising, what their existing franchisee network actually says about support and performance, and whether the unit economics stack up under today's cost conditions — not the projections in the pack.
 
-*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. We work for the buyer, not the brand. If you're exploring franchise opportunities — established or newly launched — start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/contact.html) directly.*
+*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. We work for the buyer, not the brand. If you're exploring franchise opportunities — established or newly launched — start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/about/#contact) directly.*

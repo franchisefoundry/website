@@ -56,4 +56,4 @@ The format is a tailwind, not a guarantee. The question that matters is always: 
 
 That is the question we start with for every candidate we work with, regardless of format.
 
-*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. We work for the buyer, not the brand. If you are evaluating franchise opportunities in QSR or elsewhere in hospitality, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/contact.html) directly.*
+*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. We work for the buyer, not the brand. If you are evaluating franchise opportunities in QSR or elsewhere in hospitality, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/about/#contact) directly.*
