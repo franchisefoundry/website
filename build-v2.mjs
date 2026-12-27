@@ -86,16 +86,16 @@ const LOGO = (dark = false) => `<img class="ff-logo" src="/images/${dark ? 'copy
 const links = items => items.map(i => `<li><a href="${i.href}">${esc(i.t)}</a></li>`).join('')
 
 function header(active) {
-  const nav = NAV.map(l => `<a href="${l.href}"${l.k === active ? ' aria-current="page"' : ''}>${l.t}</a>`).join('\n      ')
+  const nav = NAV.map(l => `<a href="${l.href}"${l.k === active ? ' aria-current="page"' : ''}>${l.t}</a>`).join('\n      ').replace(/(<a href="\/v2\/for-brands\/"[^>]*>For brands<\/a>)/, '$1\n      <a class="m-only" href="/v2/for-partners/">For partners</a>')
   const mega = MEGA.map(c => `<div class="mega-col"><h3>${c.h}</h3>${c.items.map(i => `<a href="${i.href}">${esc(i.t)}</a>`).join('')}</div>`).join('')
   return `<header class="site-h" data-header>
   <div class="bar-in">
     <a class="brand" href="/v2/">${LOGO()}</a>
     <nav class="nav" id="site-nav" aria-label="Main">
+      <a class="m-only nav-go" href="${MATCH}">Start matching <span aria-hidden="true">→</span></a>
       ${EXPLORE ? `<button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}
       ${nav}
       <a class="m-only" href="${LOGIN}">Log in</a>
-      <a class="m-only" href="${MATCH}" style="font-weight:700">Start matching ↗</a>
     </nav>
     <div class="h-actions">
       <a class="login" href="${LOGIN}">Log in</a>
@@ -494,15 +494,15 @@ const MARKERS = {
 // Brand strips and founder details come from v2-src/details.mjs. A blank there leaves nothing on the page.
 const brandLogo = (b, alt = b) => { const l = BRAND_LOGOS[b]; return l ? `<img class="b-logo${l.shape ? ' ' + l.shape : ''}" src="${l.src}" alt="${esc(alt)}" width="${l.w}" height="${l.h}">` : esc(b) }
 const wordmarks = (style = '', hidden = '') => NAMED_BRANDS.map(b => `<span class="wordmark"${style}${hidden}>${brandLogo(b, hidden ? '' : b)}</span>`).join('')
-const marquee = (label, cls = '', style = '', mark = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
-      <span class="lab">${mark}${label.toUpperCase()}</span>
+const marquee = (label, cls = '', style = '', mark = '', phone = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
+      <span class="lab">${mark}${phone ? `<span class="d-txt">${label.toUpperCase()}</span><span class="m-txt">${phone.toUpperCase()}</span>` : label.toUpperCase()}</span>
       <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"')}</div>
     </div>` : ''
 // "Who we work with" cards. The name sits next to the logo, so the logo's alt is empty.
 const BRAND_KIND = { 'OakBerry': 'Açaí and smoothie bowls', 'Zambrero': 'Mexican quick service', 'You Me Sushi': 'Sushi and Japanese', 'Sides': 'Fried chicken', 'Chapati Man': 'Indian street food', 'Café2U': 'Mobile coffee' }
 Object.assign(MARKERS, {
   'brands:cards': () => NAMED_BRANDS.map(b => `<li class="card pad brand-row">${BRAND_LOGOS[b] ? `<span class="lg">${brandLogo(b, '')}</span>` : ''}<span><b>${esc(b)}</b>${BRAND_KIND[b] ? `<span class="label">${BRAND_KIND[b]}</span>` : ''}</span></li>`).join('\n      '),
-  'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>'),
+  'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>', 'Our brands'),
   'brands:recruiting': () => marquee('Recruiting with us', ' surface', ' style="font-size:20px"'),
   'brands:row': () => NAMED_BRANDS.length ? `<section aria-label="Brands we work with" class="rule-t rule-b">
     <div class="wrap row" style="gap:16px 40px;padding-top:28px;padding-bottom:28px">
