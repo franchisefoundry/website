@@ -1,7 +1,8 @@
 import { createAdminClient } from '@/lib/supabase/admin'
-import { scoreMatch } from '@/lib/matching'
+import { scoreMatchDetailed } from '@/lib/matching'
 import type { FranchiseeProfile, FranchisorProfile } from '@/lib/supabase/types'
 import UnlockForm from './UnlockForm'
+import PhoneResults from './PhoneResults'
 
 function ScoreRing({ score }: { score: number }) {
   const radius = 26
@@ -19,6 +20,13 @@ function ScoreRing({ score }: { score: number }) {
       </div>
     </div>
   )
+}
+
+function investmentText(f: FranchisorProfile): string | null {
+  return f.investment_display
+    ?? (f.investment_min && f.investment_max
+      ? `£${(f.investment_min / 1000).toFixed(0)}k – £${(f.investment_max / 1000).toFixed(0)}k`
+      : null)
 }
 
 interface Props {
@@ -73,15 +81,24 @@ export default async function ResultsPage({ searchParams }: Props) {
   }
 
   const scored = (franchisors ?? [])
-    .map(f => ({ franchisor: f as FranchisorProfile, score: scoreMatch(pseudo, f as FranchisorProfile) }))
+    .map(f => ({ franchisor: f as FranchisorProfile, ...scoreMatchDetailed(pseudo, f as FranchisorProfile) }))
     .filter(m => m.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
 
   const quizData = { bmin, bmax, liquid_capital, operator_model, experience, full_time_available, multi_site_interest, timeline_months, format_types, preferred_locations, other_location, goals }
 
+  // Only what the phone cards show. This reaches the browser, so never pass brand names.
+  const phoneMatches = scored.map(({ franchisor: f, score, reasons }) => ({
+    category: f.category || 'Hospitality',
+    score,
+    reasons,
+    investment: investmentText(f),
+  }))
+
   return (
     <>
+      <PhoneResults quizData={quizData} matches={phoneMatches} />
       <style>{`
         @keyframes cardIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
         .mc { opacity: 0; animation: cardIn 0.5s ease forwards; }
@@ -91,7 +108,7 @@ export default async function ResultsPage({ searchParams }: Props) {
         .mc:hover { border-color: rgba(200,146,74,0.35) !important; }
       `}</style>
 
-      <div style={{ padding: '80px 40px 100px', background: '#2a352a', position: 'relative', overflow: 'hidden' }}>
+      <div className="max-md:hidden" style={{ padding: '80px 40px 100px', background: '#2a352a', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -300, right: -300, width: 800, height: 800, background: 'radial-gradient(circle, rgba(200,146,74,0.05) 0%, transparent 65%)', pointerEvents: 'none' }} />
 
         <div style={{ maxWidth: 1100, margin: '0 auto', position: 'relative', zIndex: 1 }}>
@@ -111,10 +128,7 @@ export default async function ResultsPage({ searchParams }: Props) {
           {scored.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 20, marginBottom: 48 }}>
               {scored.map(({ franchisor: f, score }) => {
-                const investDisplay = f.investment_display
-                  ?? (f.investment_min && f.investment_max
-                    ? `£${(f.investment_min / 1000).toFixed(0)}k – £${(f.investment_max / 1000).toFixed(0)}k`
-                    : null)
+                const investDisplay = investmentText(f)
                 return (
                   <div key={f.id} className="mc" style={{ background: '#2a342a', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 24, padding: 28, transition: 'border-color 0.2s', overflow: 'hidden' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>

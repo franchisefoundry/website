@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { UK_CITIES, FORMAT_TYPES } from '@/lib/supabase/types'
+import { answersFromLink, linkSummary, TIMELINES, LIQUID_MAX, LIQUID_STEP, formatLiquid, initial, resultsUrl, toggleFormatValue, type FormData, type LinkId } from './quiz'
 
 const TOTAL_STEPS = 3
 const STEP_LABELS = ['Investment', 'Your Vision', 'About You']
@@ -11,8 +12,6 @@ const STEP_LABELS = ['Investment', 'Your Vision', 'About You']
 // Non-linear budget slider: positions 0-50 = £10k steps (£0-£500k),
 // positions 51-54 = £250k steps (£750k, £1m, £1.25m, £1.5m)
 const BUDGET_SLIDER_MAX = 54
-const LIQUID_MAX = 500_000
-const LIQUID_STEP = 5_000
 
 function posToValue(pos: number): number {
   if (pos <= 50) return pos * 10_000
@@ -28,52 +27,6 @@ function formatBudget(v: number, isMax = false): string {
   if (v >= 1_000_000) return `£${(v / 1_000_000).toFixed(2).replace(/\.?0+$/, '')}m`
   if (v === 0) return '£0'
   return `£${v / 1_000}k`
-}
-
-function formatLiquid(v: number): string {
-  if (v >= 1_000_000) return `£${(v / 1_000_000).toFixed(1).replace('.0', '')}m`
-  if (v === 0) return '£0'
-  return `£${v / 1_000}k`
-}
-
-const TIMELINES = [
-  { value: '3',  label: 'Now',          sub: 'Ready to go' },
-  { value: '3',  label: '1–3 months',   sub: 'Very soon' },
-  { value: '6',  label: '3–6 months',   sub: 'Exploring' },
-  { value: '12', label: '6–12 months',  sub: 'Planning ahead' },
-  { value: '24', label: '12+ months',   sub: 'Future goal' },
-]
-
-type FormData = {
-  budget_min: number
-  budget_max: number
-  liquid_capital: number
-  timelineLabel: string
-  timeline_months: string
-  operator_model: string
-  format_types: string[]
-  full_time_available: boolean
-  multi_site_interest: boolean
-  experience: string
-  preferred_locations: string[]
-  other_location: string
-  goals: string
-}
-
-const initial: FormData = {
-  budget_min: 100_000,
-  budget_max: 250_000,
-  liquid_capital: 25_000,
-  timelineLabel: '',
-  timeline_months: '',
-  operator_model: '',
-  format_types: [],
-  full_time_available: true,
-  multi_site_interest: false,
-  experience: '',
-  preferred_locations: [],
-  other_location: '',
-  goals: '',
 }
 
 function Tile({ label, sub, selected, onClick }: { label: string; sub: string; selected: boolean; onClick: () => void }) {
@@ -117,7 +70,10 @@ export default function QuizForm() {
   const [step, setStep] = useState(1)
   const cardRef = useRef<HTMLDivElement>(null)
   const shownStep = useRef(step)
-  const [data, setData] = useState<FormData>(initial)
+  // Answers already given on the website: filled in, listed at the top of the card and not asked again.
+  const [link] = useState(() => answersFromLink(window.location.search))
+  const [linked, setLinked] = useState<LinkId[]>(link.ids)
+  const [data, setData] = useState<FormData>({ ...initial, ...link.data })
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
@@ -128,6 +84,11 @@ export default function QuizForm() {
     shownStep.current = step
     if (window.matchMedia('(max-width: 767px)').matches) cardRef.current?.scrollIntoView({ block: 'start' })
   }, [step])
+
+  // Arriving part-way through, so start at the questions rather than the introduction.
+  useEffect(() => {
+    if (link.ids.length) cardRef.current?.scrollIntoView({ block: 'start' })
+  }, [link])
 
   function set<K extends keyof FormData>(key: K, value: FormData[K]) {
     setData(prev => ({ ...prev, [key]: value }))
@@ -145,17 +106,7 @@ export default function QuizForm() {
   }
 
   function toggleFormat(val: string) {
-    setData(prev => {
-      // 'flexible' is exclusive — selecting it clears others; selecting another clears flexible
-      if (val === 'flexible') {
-        return { ...prev, format_types: prev.format_types.includes('flexible') ? [] : ['flexible'] }
-      }
-      const without = prev.format_types.filter(v => v !== 'flexible')
-      return {
-        ...prev,
-        format_types: without.includes(val) ? without.filter(v => v !== val) : [...without, val],
-      }
-    })
+    setData(prev => ({ ...prev, format_types: toggleFormatValue(prev.format_types, val) }))
     setError(null)
   }
 
@@ -193,21 +144,7 @@ export default function QuizForm() {
 
     setLoading(true)
 
-    const params = new URLSearchParams()
-    params.set('bmin', String(data.budget_min))
-    params.set('bmax', String(data.budget_max))
-    params.set('liq', String(data.liquid_capital))
-    params.set('op', data.operator_model)
-    params.set('exp', data.experience)
-    params.set('ft', String(data.full_time_available))
-    params.set('ms', String(data.multi_site_interest))
-    params.set('tl', data.timeline_months)
-    if (data.format_types.length) params.set('fmt', data.format_types.join(','))
-    if (data.preferred_locations.length) params.set('loc', data.preferred_locations.join(','))
-    if (data.other_location.trim()) params.set('oloc', data.other_location.trim())
-    if (data.goals.trim()) params.set('goals', data.goals.trim())
-
-    const url = `/get-matched/results?${params.toString()}`
+    const url = resultsUrl(data)
     // Prefetch in background so the page is ready when we navigate
     router.prefetch(url)
     // Show loading screen for the full 6 seconds, then navigate
@@ -329,16 +266,23 @@ export default function QuizForm() {
               <div className="h-full bg-brand-green rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
             </div>
 
+            {linked.length > 0 && (
+              <div className="mb-6 flex items-center justify-between gap-3 rounded-xl bg-[#FBF4EA] px-4 py-3 text-sm text-[#4A3A22]">
+                <span><span aria-hidden="true">✓</span> {linkSummary(data, linked)}</span>
+                <button type="button" onClick={() => { setLinked([]); setStep(1) }} className="flex-none font-semibold underline">Change</button>
+              </div>
+            )}
+
             {/* Step 1 — Investment */}
             {step === 1 && (
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-bold text-slate-800 mb-1">Let&apos;s find your match</h3>
-                  <p className="text-sm text-slate-500">Tell us about your investment budget and timeline.</p>
+                  <p className="text-sm text-slate-500">{linked.length ? 'Got those. A few more and we’ll show your matches.' : 'Tell us about your investment budget and timeline.'}</p>
                 </div>
 
                 {/* Budget sliders — £10k increments */}
-                <div>
+                {!linked.includes('budget') && <div>
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Investment Budget</p>
                   <div className="text-center mb-5">
                     <span className="text-2xl font-bold text-brand-green">
@@ -421,7 +365,7 @@ export default function QuizForm() {
                       </span>
                     ))}
                   </div>
-                </div>
+                </div>}
 
                 {/* Liquid capital */}
                 <div>
@@ -446,7 +390,7 @@ export default function QuizForm() {
                 </div>
 
                 {/* Timeline */}
-                <div>
+                {!linked.includes('start') && <div>
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">When do you want to start?</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {TIMELINES.map(t => (
@@ -458,7 +402,7 @@ export default function QuizForm() {
                         }} />
                     ))}
                   </div>
-                </div>
+                </div>}
               </div>
             )}
 
@@ -542,7 +486,7 @@ export default function QuizForm() {
                   </div>
                 </div>
 
-                <div>
+                {!linked.includes('area') && <div>
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Where are you looking to open?</p>
                   <div className="flex flex-wrap gap-2 mb-3">
                     {UK_CITIES.map(city => (
@@ -558,7 +502,7 @@ export default function QuizForm() {
                     placeholder="Other area not listed above…"
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent"
                   />
-                </div>
+                </div>}
 
                 <div>
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">

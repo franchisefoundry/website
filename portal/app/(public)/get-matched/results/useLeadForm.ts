@@ -1,0 +1,109 @@
+'use client'
+
+import { useState } from 'react'
+import { isValidPhone } from '@/lib/phone'
+
+// The lead form's state, checks and send, shared by the desktop and phone layouts.
+
+export interface QuizData {
+  bmin: number | null
+  bmax: number | null
+  liquid_capital: number | null
+  operator_model: string | null
+  experience: string | null
+  full_time_available: boolean
+  multi_site_interest: boolean
+  timeline_months: number | null
+  format_types: string[]
+  preferred_locations: string[]
+  other_location: string
+  goals: string
+}
+
+export const HEARD_OPTIONS = [
+  'Google search',
+  'Social media (Facebook / Instagram)',
+  'LinkedIn',
+  'Referred by a friend or colleague',
+  'Franchise exhibition or event',
+  'Franchise directory or website',
+  'An agent / introducer',
+  'Other',
+]
+
+export type LeadField = 'full_name' | 'email' | 'phone' | 'terms'
+
+export function useLeadForm(quizData: QuizData) {
+  const [form, setForm] = useState({ full_name: '', email: '', phone: '' })
+  const [heardAbout, setHeardAbout] = useState('')
+  const [heardAboutOther, setHeardAboutOther] = useState('')
+  const [terms, setTerms] = useState(false)
+  const [error, setErrorText] = useState<string | null>(null)
+  const [errorField, setErrorField] = useState<LeadField | null>(null) // which box the error is about, if any
+  const [loading, setLoading] = useState(false)
+  const [done, setDone] = useState(false)
+
+  function setError(text: string | null) {
+    setErrorText(text)
+    setErrorField(null)
+  }
+
+  function fail(field: LeadField, text: string) {
+    setErrorText(text)
+    setErrorField(field)
+  }
+
+  function set(key: keyof typeof form, value: string) {
+    setForm(prev => ({ ...prev, [key]: value }))
+    setError(null)
+  }
+
+  async function handleSubmit() {
+    if (!form.full_name.trim()) { fail('full_name', 'Please enter your full name.'); return }
+    if (!form.email.trim() || !form.email.includes('@')) { fail('email', 'Please enter a valid email address.'); return }
+    if (!form.phone.trim()) { fail('phone', 'Please enter your phone number.'); return }
+    if (!isValidPhone(form.phone)) { fail('phone', 'Please enter a valid phone number (e.g. 07700 900123).'); return }
+    if (!terms) { fail('terms', 'Please agree to the Terms of Engagement to continue.'); return }
+
+    setLoading(true)
+    setError(null)
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: form.full_name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          investment_min: quizData.bmin,
+          investment_max: quizData.bmax,
+          liquid_capital: quizData.liquid_capital,
+          operator_model: quizData.operator_model,
+          experience: quizData.experience,
+          full_time_available: quizData.full_time_available,
+          multi_site_interest: quizData.multi_site_interest,
+          timeline_months: quizData.timeline_months,
+          format_types: quizData.format_types,
+          preferred_locations: quizData.preferred_locations,
+          sectors: ['food-beverage'],
+          goals: [quizData.goals, quizData.other_location ? `Preferred area: ${quizData.other_location}` : ''].filter(Boolean).join('\n\n'),
+          heard_about_us: heardAbout === 'Other' ? (heardAboutOther.trim() || 'Other') : (heardAbout || null),
+          status: 'meeting_requested',
+        }),
+      })
+
+      const text = await res.text()
+      let json: { error?: string; id?: string } = {}
+      try { json = JSON.parse(text) } catch { /* not json */ }
+
+      if (!res.ok) { setError(json.error ?? `Something went wrong (${res.status}).`); setLoading(false); return }
+      setDone(true)
+    } catch (err) {
+      setError(`Request failed: ${err instanceof Error ? err.message : 'Please try again.'}`)
+      setLoading(false)
+    }
+  }
+
+  return { form, set, heardAbout, setHeardAbout, heardAboutOther, setHeardAboutOther, terms, setTerms, error, errorField, setError, loading, done, handleSubmit }
+}
