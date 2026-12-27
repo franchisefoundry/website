@@ -7,13 +7,15 @@
 export const NAMED_BRANDS = ['OakBerry', 'Zambrero', 'You Me Sushi', 'Sides', 'Chapati Man', 'Café2U', 'PG Fast Foods']
 
 // Shown in the footer of every page.
-export const COMPANY = { number: '', address: '' }
+export const COMPANY = { number: '17008404', address: '5th Floor, 167-169 Great Portland Street, London, W1W 5PF' }
 
 // photo: a path such as /images/ben.jpg (portrait, 4:5, natural light)
 // role: current role or focus, a few words
 // bio: two lines on brands built, roles held and what you look for in a franchisee
 // linkedin: the full https:// address
 export const PEOPLE = {
-  ben: { name: 'Ben', photo: '', role: '', bio: '', linkedin: '' },
-  harry: { name: 'Harry', photo: '', role: '', bio: '', linkedin: '' },
+  ben: { name: 'Ben', photo: '/images/ben.jpg', role: '', linkedin: 'https://www.linkedin.com/in/ben-finney-400790127/',
+    bio: 'I’ve worked on the side of hospitality most people don’t see: the tech that sites run on, the delivery side, and building franchise brands. Between us, there’s not much we haven’t had a hand in.' },
+  harry: { name: 'Harry', photo: '/images/harry.jpg', role: '', linkedin: 'https://www.linkedin.com/in/mitchellharry/',
+    bio: 'I’ve worked across pretty much every corner of hospitality. I’ve run bars and restaurants, sold coffee, launched franchises and delivery brands, and I currently work in hospitality tech too.' },
 }
