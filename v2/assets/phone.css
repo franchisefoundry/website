@@ -138,11 +138,17 @@ main h2 + p, main h2 + .muted { margin-top: 12px !important; }
 /* Nothing under 11px */
 .door .soon-tag, .guide-card .avatar, .person .kicker, .glass .mono, #how .kicker, main .mono[style*="font-size:10px"], main .kicker[style*="font-size:10px"] { font-size: 11px !important; letter-spacing: .03em !important; }
 
-/* Hero buttons share one width instead of stepping down the page */
-main > section:first-child .row > .btn-lg { flex: 1 1 100%; }
+/* Stacked buttons share one width instead of stepping down the page */
+main .row > .btn-lg, main .row:has(> .btn-gold) > .btn { flex: 1 1 100%; }
 
 /* About: brand names line up under their label */
 .wrap.row:has(> .wordmark), .row:has(> .wordmark) { gap: 10px 22px !important; }
+/* The label takes its own line */
+.row:has(> .wordmark) > .kicker { flex: 0 0 100%; }
+/* Dates stay on one line in the Home guide cards */
+.rail .guide-card .avatar { display: none; }
+.rail .guide-card .by { font-size: 12px; }
+main [style*="font-size:44px"] { font-size: clamp(36px, 11vw, 44px) !important; }
 /* Harry's photo: crop past the wall sign above the head */
 .founder-photo img[alt^="Harry"] { transform: scale(1.4); transform-origin: 50% 80%; }
 .person .photo img[alt^="Harry"] { object-position: 50% 30% !important; }
@@ -163,6 +169,6 @@ main [style*="font-size:44px"], .money .n { letter-spacing: -.025em !important; 
   .site-h .bar-in { padding-top: 4px; padding-bottom: 4px; }
   .m-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
   .m-bar .btn { min-height: 44px; }
-  main > section:first-child > .wrap { padding-top: 28px !important; }
+  main > section:first-child > .wrap, main > section.wrap:first-child { padding-top: 28px !important; }
   .hero-in { padding-top: 20px; }
 }
