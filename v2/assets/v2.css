@@ -200,6 +200,7 @@ a.card:hover { border-color: var(--green); }
 .h-actions { display: flex; align-items: center; gap: 14px; }
 .h-actions .login { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: none; }
 .nav .m-only { display: none; }
+.nav .nav-go { font-weight: 700; }
 .menu-btn { display: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; }
 .mega { border-top: 1px solid var(--line); background: #fff; }
 .mega-in { padding: 24px var(--gut) 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 24px; max-width: 1328px; margin: 0 auto; }
@@ -609,10 +610,6 @@ a.card:hover { border-color: var(--green); }
   .hero-left { gap: 16px; }
   .ex-matches { flex-direction: row !important; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut) 6px; scrollbar-width: none; }
   .ex-matches > div { flex: 0 0 72%; scroll-snap-align: start; }
-  .hero-right-bg { padding-top: 32px; padding-bottom: 28px; }
-  .f-cols { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 18px calc(var(--gut) * -1) 0; padding: 0 var(--gut) 6px; scrollbar-width: none; }
-  .f-cols > div { display: contents; }
-  .f-cols .f-tile, .f-cols .f-card { flex: 0 0 64%; scroll-snap-align: start; min-height: 150px; height: auto !important; }
   .founder-photo { width: 56px; height: 68px; }
   .quote blockquote { font-size: 16px; }
 
@@ -668,11 +665,11 @@ a.card:hover { border-color: var(--green); }
 @media (max-width: 720px) {
   /* Keep the hero to the screen width (its swipe rows must not widen it) */
   .hero-in { grid-template-columns: minmax(0, 1fr); }
-  .hero-in > *, .hero-left, .hero-right { min-width: 0; max-width: 100%; }
+  .hero-in > *, .hero-left { min-width: 0; max-width: 100%; }
 }
 @media (max-width: 720px) {
   /* Swipe rows snap to the page margin, not the screen edge */
-  .rail, .scroll-m, .ex-matches, .f-cols { scroll-padding-inline: var(--gut); }
+  .rail, .scroll-m, .ex-matches { scroll-padding-inline: var(--gut); }
 }
 @media (max-width: 720px) {
   /* The header is sticky, so an open menu scrolls inside itself and the matching bar steps aside */
@@ -685,35 +682,18 @@ a.card:hover { border-color: var(--green); }
   .live > div:last-child { flex-wrap: wrap; max-width: 100%; }
 }
 
-/* ── Phone home: two doors up top ────────────────────────────────────────────
-   On a phone the hero is just the headline and two clear choices: get matched,
-   or The Foundry. The question boxes, example matches and grid texture are desktop only. */
-.doors, .f-go { display: none; }
+/* ── Phone-only and desktop-only parts ───────────────────────────────────────
+   .p-only shows on phones (styled in phone.css), .m-hide hides there. On a phone,
+   Home swaps the question boxes and The Foundry panel for one button, an example
+   result and a Foundry card. */
+.p-only { display: none; }
+#brand-form { scroll-margin-top: 120px; }
 @media (max-width: 720px) {
   .m-hide { display: none !important; }
   .hero .gridbg { background-image: none; }
-  .hero .match-form { display: none; }
+  .hero .match-form, .hero-right { display: none !important; }
   .hero-in { padding-top: 28px; padding-bottom: 28px; gap: 0; }
   .hero-left h1 { font-size: 40px !important; }
-  .doors { display: grid; gap: 10px; margin: 6px 0 28px; }
-  .door { position: relative; display: grid; gap: 4px; padding: 18px 48px 18px 18px; border-radius: 18px; background: var(--green); color: #fff; text-decoration: none; }
-  .door .k { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--gold-soft, #E2C08F); }
-  .door b { font-size: 22px; line-height: 1.1; letter-spacing: -.02em; }
-  .door .d { font-size: 13px; color: #C8D6C8; }
-  .door .go { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 20px; }
-  .door.gold { background: var(--cream, #F5ECDD); color: var(--ink); border: 1px solid #E8D6B8; }
-  .door.gold .k { color: #8A5E22; }
-  .door.gold .d { color: var(--ink-2); }
-  .door:active { transform: scale(.99); }
-  /* The Foundry: four cards in a grid, no photos, one clear button */
-  .hero-right .f-search, .hero-right .f-tile { display: none !important; }
-  .f-cols { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; margin: 16px 0 0; padding: 0; gap: 8px; }
-  .f-cols .f-card { min-height: 0; padding: 14px; }
-  .f-cols .f-card .mt-10, .f-cols .f-card .segs { display: none !important; }
-  .hero-in { padding-bottom: 0; }
-  .hero-right-bg { padding-bottom: 32px; }
-  .f-go { display: flex; justify-content: center; margin-top: 16px; min-height: 48px; }
-  /* The bar steps aside while the doors are on screen */
   .m-bar { transition: transform .2s ease; }
   body.bar-off .m-bar { transform: translateY(110%); }
 }
