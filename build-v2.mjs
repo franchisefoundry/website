@@ -512,7 +512,7 @@ const marquee = (label, cls = '', style = '', mark = '', phone = '') => NAMED_BR
 const BRAND_KIND = { 'OakBerry': 'Açaí and smoothie bowls', 'Zambrero': 'Mexican quick service', 'You Me Sushi': 'Sushi and Japanese', 'Sides': 'Fried chicken', 'Chapati Man': 'Indian street food', 'Café2U': 'Mobile coffee', 'PG Fast Foods': 'Quick service burgers' }
 Object.assign(MARKERS, {
   'brands:cards': () => NAMED_BRANDS.map(b => `<li class="card pad brand-row">${BRAND_LOGOS[b] ? `<span class="lg">${brandLogo(b, '')}</span>` : ''}<span><b>${esc(b)}</b>${BRAND_KIND[b] ? `<span class="label">${BRAND_KIND[b]}</span>` : ''}</span></li>`).join('\n      '),
-  'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>', 'Our brands'),
+  'brands:trusted': () => marquee('Who we work with', '', '', '<span class="gold-text">◆</span>'),
   'brands:recruiting': () => marquee('Recruiting with us', ' surface', ' style="font-size:20px"'),
   'brands:row': () => NAMED_BRANDS.length ? `<section aria-label="Brands we work with" class="rule-t rule-b">
     <div class="wrap row" style="gap:16px 40px;padding-top:28px;padding-bottom:28px">
