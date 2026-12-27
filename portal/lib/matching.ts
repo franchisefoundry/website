@@ -53,18 +53,22 @@ export function scoreMatchDetailed(
   franchisee: FranchiseeProfile,
   franchisor: FranchisorProfile,
   w: MatchWeights = DEFAULT_WEIGHTS,
-): { score: number; reasons: string[] } {
+): { score: number; reasons: string[]; parts: Record<keyof MatchWeights, number> } {
   const reasons: string[] = []
+  // What each dimension added to the score, for showing how a match scored.
+  const parts: Record<keyof MatchWeights, number> = { experience: 0, budget: 0, operator: 0, timeline: 0, format: 0, location: 0, full_time: 0, multi_site: 0 }
 
   // ── Hard filters (return 0 immediately) ──────────────────────────────────
-  if (franchisee.investment_max && franchisor.investment_min && franchisee.investment_max < franchisor.investment_min) return { score: 0, reasons: [] }
-  if (franchisee.liquid_capital != null && franchisor.liquid_capital_min && franchisee.liquid_capital < franchisor.liquid_capital_min) return { score: 0, reasons: [] }
+  if (franchisee.investment_max && franchisor.investment_min && franchisee.investment_max < franchisor.investment_min) return { score: 0, reasons: [], parts }
+  if (franchisee.liquid_capital != null && franchisor.liquid_capital_min && franchisee.liquid_capital < franchisor.liquid_capital_min) return { score: 0, reasons: [], parts }
   if (franchisee.preferred_locations?.length && franchisor.locations_available?.length) {
-    if (!franchisee.preferred_locations.some(loc => franchisor.locations_available.includes(loc))) return { score: 0, reasons: [] }
+    if (!franchisee.preferred_locations.some(loc => franchisor.locations_available.includes(loc))) return { score: 0, reasons: [], parts }
   }
-  if (franchisor.min_sites_required && franchisor.min_sites_required >= 2 && !franchisee.multi_site_interest) return { score: 0, reasons: [] }
+  if (franchisor.min_sites_required && franchisor.min_sites_required >= 2 && !franchisee.multi_site_interest) return { score: 0, reasons: [], parts }
 
   let score = 0
+  let counted = 0
+  const part = (key: keyof MatchWeights) => { parts[key] = score - counted; counted = score }
 
   // 1. Experience — full weight when the requirement is met.
   if (franchisee.experience && franchisor.experience_required) {
@@ -75,6 +79,7 @@ export function scoreMatchDetailed(
   } else if (!franchisor.experience_required) {
     score += w.experience; reasons.push('Open to all backgrounds')
   }
+  part('experience')
 
   // 2. Budget fit
   if (franchisee.investment_max && franchisor.investment_min) {
@@ -88,6 +93,7 @@ export function scoreMatchDetailed(
       else { score += R(w.budget * 0.35) }
     }
   } else if (!franchisor.investment_min) { score += R(w.budget * 0.6) }
+  part('budget')
 
   // 3. Operator model
   if (franchisee.operator_model && franchisor.operator_model) {
@@ -95,6 +101,7 @@ export function scoreMatchDetailed(
       score += w.operator; reasons.push('Operator model matches')
     }
   }
+  part('operator')
 
   // 4. Timeline
   if (franchisee.timeline_months && franchisor.timeline_months) {
@@ -103,6 +110,7 @@ export function scoreMatchDetailed(
     else if (ratio >= 0.6) { score += R(w.timeline * 0.53) }
     else { score += R(w.timeline * 0.2) }
   } else if (!franchisor.timeline_months) { score += R(w.timeline * 0.67) }
+  part('timeline')
 
   // 5. Format
   if (franchisee.format_types?.length && franchisor.format?.length) {
@@ -111,22 +119,26 @@ export function scoreMatchDetailed(
       score += w.format; reasons.push('Format matches')
     }
   } else if (!franchisor.format?.length || !franchisee.format_types?.length) { score += R(w.format * 0.6) }
+  part('format')
 
   // 6. Location
   if (franchisee.preferred_locations?.length) {
     if (franchisor.locations_available?.length) { score += w.location; reasons.push(`Territory available${franchisee.preferred_locations[0] ? ` — ${franchisee.preferred_locations[0]}` : ''}`) }
     else { score += R(w.location * 0.6) }
   } else { score += R(w.location * 0.6) }
+  part('location')
 
   // 7. Full-time
   if (franchisee.full_time_available != null) {
     if (!franchisor.full_time_required || franchisee.full_time_available) score += w.full_time
   }
+  part('full_time')
 
   // 8. Multi-site
   if (franchisee.multi_site_interest && franchisor.multi_site_ready) { score += w.multi_site; reasons.push('Both open to multi-site') }
+  part('multi_site')
 
-  return { score, reasons }
+  return { score, reasons, parts }
 }
 
 export function scoreMatch(franchisee: FranchiseeProfile, franchisor: FranchisorProfile, w?: MatchWeights): number {
