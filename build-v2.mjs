@@ -33,8 +33,8 @@ const json = o => JSON.stringify(o).replace(/</g, '\\u003c')
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/&(#39|#x27|quot|amp|lt|gt|nbsp);/g, (m, e) => ({ '#39': "'", '#x27': "'", quot: '"', amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]).replace(/\s+/g, ' ').trim()
 
 // Cuisine and "how you'd run it" links go to their guides (v2-src/sectors.mjs). Budget and area
-// links open the portal matcher, until those pages exist. It doesn't read answers from the link,
-// so people pick their budget and area there.
+// links open the portal matcher, until those pages exist. It can take answers in the
+// link (see v2-src/README.md), but these open it blank for now.
 const GUIDE = '/v2/guides/how-to-buy-a-franchise/'
 const list = (arr, href) => arr.map(t => ({ t, href }))
 const start = t => ({ t, href: MATCH })
