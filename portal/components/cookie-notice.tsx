@@ -25,7 +25,7 @@ export default function CookieNotice() {
     <div
       role="dialog"
       aria-label="Cookie notice"
-      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm z-[9998]"
+      className="cookie-notice fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm z-[9998]"
     >
       <div className="bg-surface border border-line rounded-2xl shadow-xl p-4">
         <p className="text-xs text-ink-2 mb-3 leading-relaxed">
