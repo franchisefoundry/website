@@ -9,6 +9,9 @@ export const NAMED_BRANDS = ['OakBerry', 'Zambrero', 'You Me Sushi', 'Sides', 'C
 // Shown in the footer of every page.
 export const COMPANY = { number: '17008404', address: '5th Floor, 167-169 Great Portland Street, London, W1W 5PF' }
 
+// Company pages, linked in the footer of every page.
+export const SOCIAL = [['LinkedIn', 'https://www.linkedin.com/company/franchisefoundryuk'], ['Instagram', 'https://www.instagram.com/franchisefoundry']]
+
 // photo: a path such as /images/ben.jpg (portrait, 4:5, natural light)
 // role: current role or focus, a few words
 // bio: two lines on brands built, roles held and what you look for in a franchisee

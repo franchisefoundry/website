@@ -224,6 +224,8 @@ a.card:hover { border-color: var(--green); }
 .site-f ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .site-f ul a { display: inline-flex; align-items: center; min-height: 32px; color: var(--on-dark-2); text-decoration: none; }
 .site-f a:hover { color: #fff; }
+.site-f .social { gap: 0 20px; }
+.site-f .social a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--on-dark-2); text-decoration: none; }
 .site-f .legal { margin-top: 40px; padding-top: 18px; border-top: 1px solid #46564A; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: #A9B5AA; }
 .site-f .legal a { color: #A9B5AA; text-decoration: none; }
 

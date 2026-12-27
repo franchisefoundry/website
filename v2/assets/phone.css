@@ -10,7 +10,7 @@
 
 /* Anything you tap is at least 44px tall */
 .pill, .brand, .site-f ul a { min-height: 44px; }
-.site-f ul a, .site-f .legal a, .site-f a[href^="mailto"], .crumb a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-f ul a, .site-f .legal a, .site-f .social a, .site-f a[href^="mailto"], .crumb a { display: inline-flex; align-items: center; min-height: 44px; }
 .site-f .legal a { min-width: 44px; }
 .site-f .legal { align-items: center; }
 .crumb { align-items: center; }
