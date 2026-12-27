@@ -6,6 +6,18 @@
 // e.g. ['First brand', 'Second brand']. While it's empty, the brand strips don't show.
 export const NAMED_BRANDS = ['OakBerry', 'Zambrero', 'You Me Sushi', 'Sides', 'Chapati Man', 'Café2U', 'PG Fast Foods']
 
+// Each brand's own logo, cut from the files the current site uses. w and h set the size in the strips.
+// A brand with no logo here shows as its name in text.
+export const BRAND_LOGOS = {
+  'OakBerry': { src: '/images/brands/oakberry.png', w: 39, h: 56 },
+  'Zambrero': { src: '/images/brands/zambrero.png', w: 125, h: 20 },
+  'You Me Sushi': { src: '/images/brands/you-me-sushi.png', w: 76, h: 36, shape: 'tile' },
+  'Sides': { src: '/images/brands/sides.png', w: 71, h: 36, shape: 'tile' },
+  'Chapati Man': { src: '/images/brands/chapati-man.png', w: 52, h: 52, shape: 'round' },
+  'Café2U': { src: '/images/brands/cafe2u.png', w: 119, h: 22 },
+  'PG Fast Foods': { src: '/images/brands/pg-fast-foods.svg', w: 61, h: 40 },
+}
+
 // Shown in the footer of every page.
 export const COMPANY = { number: '17008404', address: '5th Floor, 167-169 Great Portland Street, London, W1W 5PF' }
 
