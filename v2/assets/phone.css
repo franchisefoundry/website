@@ -1,0 +1,174 @@
+/* Phone-only polish for website v2.
+   build-v2.mjs links this with media="(max-width: 720px)", so nothing here can
+   reach the desktop design. It loads after v2.css. The !important rules are
+   there to beat inline styles on the pages. */
+
+/* ── Everywhere ─────────────────────────────────────────────────────────── */
+/* Slimmer sticky header, and headings land clear of it when you tap a contents link */
+.site-h .bar-in { padding-top: 8px; padding-bottom: 8px; }
+.prose h2 { scroll-margin-top: 76px; text-wrap: balance; }
+
+/* Anything you tap is at least 44px tall */
+.pill, .brand, .site-f ul a { min-height: 44px; }
+.site-f ul a, .site-f .legal a, .site-f a[href^="mailto"], .crumb a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-f .legal a { min-width: 44px; }
+.site-f .legal { align-items: center; }
+.crumb { align-items: center; }
+.crumb a { margin-block: -11px; }
+
+/* Small labels stay readable */
+.door .k, .f-cols .f-card .k, .m-bar small, .person .badge { font-size: 11px; letter-spacing: .04em; }
+
+/* The bottom bar steps aside while its own button, or a form, is on screen */
+body.bar-off .m-bar { visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
+
+/* Room for the bar sits inside the dark footer, not as a white strip below it */
+body.has-m-bar { padding-bottom: 0; }
+.has-m-bar .site-f { padding-bottom: 76px; }
+html { scroll-padding-bottom: 84px; }
+main p a:not(.btn) { padding-block: 12px; }
+
+/* Forms: 16px text stops iPhones zooming in on every tap */
+.field input, .field select, .field textarea { font-size: 16px; }
+.field input, .field select { min-height: 48px; }
+.choice span { min-height: 46px; }
+.form-card { padding: 20px; scroll-margin-top: 80px; }
+
+/* ── Home ───────────────────────────────────────────────────────────────── */
+.hero-left .eyebrow { font-size: 11px !important; letter-spacing: .04em; }
+.hero-left h1 { text-wrap: balance; }
+.door .soon-tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+.f-cols .f-card .d { display: none; }
+.hero-right { scroll-margin-top: 60px; }
+.hero + .dark .split { padding-bottom: 20px !important; }
+
+/* ── About ──────────────────────────────────────────────────────────────── */
+/* Each dot sits beside its text instead of above it */
+.timeline ol { gap: 20px !important; }
+.timeline li { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; }
+.timeline li > * { grid-column: 2; }
+.timeline .dot { grid-column: 1; grid-row: 1; }
+.timeline .n { margin-top: 0; font-size: 24px; }
+.timeline b { margin-top: 4px; }
+.h2:has(+ .timeline) { margin-bottom: 24px !important; }
+/* Both "guides" buttons open the same page, which is already in the menu */
+.person .btn-outline[href$="/guides/"] { display: none; }
+.person .stack { padding: 18px !important; }
+/* Until the photos arrive, a big empty block with an initial in it is wasted height */
+.person .photo:has(.initial) { min-height: 96px; }
+.person .photo .initial { font-size: 56px; }
+#contact { gap: 24px !important; }
+#contact form { padding: 18px !important; }
+
+/* ── For brands and For partners ────────────────────────────────────────── */
+#form .wrap, #apply .wrap { gap: 24px !important; }
+#form .wrap > *, #apply .wrap > * { flex-basis: 100% !important; min-width: 0; }
+.money { grid-template-columns: 1fr 1fr !important; }
+.money > div { padding: 4px 12px; }
+.money > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.money .n { font-size: 24px !important; }
+/* Ticks keep a link in the sentence instead of splitting it into its own column */
+.ticks li { display: block; position: relative; padding-left: 34px; }
+.ticks li::before { position: absolute; left: 0; top: 0; }
+.steps3 { gap: 0 !important; }
+.steps3 li { padding: 16px 0; }
+.surface .auto:has(> .card):not(:has(> a)) { grid-template-columns: 1fr 1fr; gap: 8px !important; }
+.surface .auto > .card:not(a) { padding: 14px !important; }
+main .card.split { padding: 20px !important; }
+main .card.split h2 { font-size: 26px !important; }
+/* The example candidate: one card, not a box inside a box */
+#how .split > div:first-child { padding: 0 !important; background: none !important; }
+#how [aria-label="Example candidate card"] { padding: 16px !important; }
+
+/* ── Who we work with ───────────────────────────────────────────────────── */
+main ul.auto:has(> .card.pad) { gap: 8px !important; }
+main ul.auto > .card.pad { padding: 14px 16px; }
+
+/* ── Guides ─────────────────────────────────────────────────────────────── */
+/* The list reads as rows, so more guides fit on each screen */
+#guide-list { gap: 0 !important; }
+#guide-list .guide-card { --gap: 4px; padding: 14px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+#guide-list .guide-card .gt { font-size: 17px; line-height: 1.25; }
+#guide-list .guide-card .avatar { display: none; }
+#guide-list .guide-card .by { margin-top: 2px; }
+.feature > .stack { padding: 22px 20px !important; }
+.feature .by { display: flex; align-items: center; gap: 8px; }
+main > header > .wrap-narrow { padding-bottom: 28px !important; }
+
+/* Contents: a proper tap-to-open row */
+.toc { padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; }
+.toc summary.kicker { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 0 !important; list-style: none; }
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: '+'; font-size: 18px; }
+.toc details[open] > summary::after { content: '\2212'; }
+.toc details[open] > ol { padding-bottom: 10px; }
+.toc a { min-height: 44px; }
+
+/* ── Breathing room ─────────────────────────────────────────────────────── */
+/* Wording: .d-txt is the longer desktop version, .m-txt replaces it on phones */
+.d-txt { display: none; }
+.m-txt { display: inline; }
+
+/* Headlines were set for desktop: lines nearly touching, letters pulled in. Loosened for phones */
+main h1, .display, .h1 { font-size: 35px !important; line-height: 1.12 !important; letter-spacing: -.032em !important; text-wrap: balance; }
+.hero-left h1 { font-size: 39px !important; line-height: 1.08 !important; }
+main h2, .h2, .h3 { line-height: 1.16 !important; letter-spacing: -.026em !important; text-wrap: balance; }
+.hero-right-bg > .eyebrow + div { font-size: 31px !important; line-height: 1.14 !important; letter-spacing: -.026em !important; text-wrap: balance; }
+.guide-card .gt, #guide-list .guide-card .gt { letter-spacing: -.012em; line-height: 1.32; }
+.rules .t, .steps3 .t, .faq button, .card b { letter-spacing: -.01em; line-height: 1.3; text-wrap: balance; }
+main p, .lede, .muted, .faq .a, .d, .prose li { text-wrap: pretty; }
+.lede { line-height: 1.6; }
+.eyebrow { letter-spacing: .06em; line-height: 1.5; }
+
+/* A clear gap between a heading and what follows it */
+main h2 + p, main h2 + .muted { margin-top: 12px !important; }
+.stack > h2 + p { margin-top: 0 !important; }
+.rules .t + .muted, .steps3 .t + .muted { margin-top: 4px; }
+.faq button { padding: 14px 0; }
+.faq .a { line-height: 1.6; }
+.doors { margin-top: 10px; gap: 12px; }
+.door { gap: 6px; }
+.door b { line-height: 1.2; }
+.door .d { line-height: 1.45; }
+.f-cols { gap: 10px; }
+.f-cols .f-card .t { line-height: 1.35; }
+.founder .label, .split-links .label, .card .label { display: block; margin-top: 3px; line-height: 1.45; }
+.surface .auto > .card:not(a) { line-height: 1.45; }
+
+/* Nothing under 11px */
+.door .soon-tag, .guide-card .avatar, .person .kicker, .glass .mono, #how .kicker, main .mono[style*="font-size:10px"], main .kicker[style*="font-size:10px"] { font-size: 11px !important; letter-spacing: .03em !important; }
+
+/* Stacked buttons share one width instead of stepping down the page */
+main .row > .btn-lg, main .row:has(> .btn-gold) > .btn { flex: 1 1 100%; }
+
+/* About: brand names line up under their label */
+.wrap.row:has(> .wordmark), .row:has(> .wordmark) { gap: 10px 22px !important; }
+/* The label takes its own line */
+.row:has(> .wordmark) > .kicker { flex: 0 0 100%; }
+/* Dates stay on one line in the Home guide cards */
+.rail .guide-card .avatar { display: none; }
+.rail .guide-card .by { font-size: 12px; }
+main [style*="font-size:44px"] { font-size: clamp(36px, 11vw, 44px) !important; }
+/* Harry's photo: crop past the wall sign above the head */
+.founder-photo img[alt^="Harry"] { transform: scale(1.4); transform-origin: 50% 80%; }
+.person .photo img[alt^="Harry"] { object-position: 50% 30% !important; }
+
+.dark-grid h1 { font-size: 31px !important; }
+.feature > .stack > * { text-wrap: pretty; }
+.feature [style*="font-weight:700"] { line-height: 1.18 !important; letter-spacing: -.02em !important; }
+main b[style*="font-size:20px"] { line-height: 1.25; text-wrap: balance; }
+main [style*="font-size:44px"], .money .n { letter-spacing: -.025em !important; }
+#how [aria-label="Example candidate card"] b[style*="font-size:18px"] { font-size: 16px !important; }
+
+/* Less empty green under the last footer line */
+.site-f .in { padding-bottom: 12px; }
+
+/* Short screens: small phones, and pages opened inside another app, where the
+   app's own bars take a slice off the top and bottom */
+@media (max-height: 660px) {
+  .site-h .bar-in { padding-top: 4px; padding-bottom: 4px; }
+  .m-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .m-bar .btn { min-height: 44px; }
+  main > section:first-child > .wrap, main > section.wrap:first-child { padding-top: 28px !important; }
+  .hero-in { padding-top: 20px; }
+}
