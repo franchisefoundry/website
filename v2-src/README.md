@@ -16,4 +16,4 @@ The source for franchisefoundry.co.uk. It replaced the old hand-written pages; t
 - Explore franchising guides are off until their cost figures are in: `EXPLORE` in `build-v2.mjs` switches the pages and their menus on. The pages (`/franchises/<slug>/`): cuisines and "how you'd run it" pages come from two templates in `build-v2.mjs`, with all the content in `v2-src/sectors.mjs`. Edit the copy there; add a page by adding an entry.
 - `v2/assets/`: `v2.css` (the design system), `v2.js` (header, FAQ, filters, toggles), `review.js` (the held review page).
 - `sitemap.xml` is written by the build from the pages it publishes. `build-foundry.mjs` runs after it and adds The Foundry once that's live.
-- Forms post to Netlify forms (`contact`, `brand-enquiry`, `partner-apply`). `submission-created.js` emails each one to connect@.
+- Forms post to Netlify forms (`contact`, `brand-enquiry`, `partner-apply`). `submission-created.js` emails each one to connect@. All three land on `/thank-you.html`, built from `v2-src/pages/thank-you.html`.

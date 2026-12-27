@@ -41,12 +41,12 @@ const EXPLORE = false
 const FOUNDRY_OPEN = false
 const live = html => (FOUNDRY_OPEN ? html : html.replaceAll('href="/foundry/"', 'href="/v2/for-partners/"')).replace(/\/v2\/(?!assets\/)/g, '/')
 const sitemap = []
-function publish(route, html, lastmod) {
+function publish(route, html, lastmod, file) {
   if (HELD.includes(route) || (!EXPLORE && route.startsWith('franchises'))) { log('held back:', route); return false }
-  const dest = join(ROOT, route, 'index.html')
+  const dest = file ? join(ROOT, file) : join(ROOT, route, 'index.html')
   mkdirSync(dirname(dest), { recursive: true })
   writeFileSync(dest, live(html))
-  sitemap.push({ loc: `${SITE}/${route ? route + '/' : ''}`, lastmod })
+  if (!file) sitemap.push({ loc: `${SITE}/${route ? route + '/' : ''}`, lastmod })
   return true
 }
 
@@ -166,7 +166,7 @@ function page(meta, body, url) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(meta.title)}</title>
 <meta name="description" content="${esc(meta.description)}">
-<meta property="og:title" content="${esc(meta.title)}">
+${meta.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${SITE + url}">
@@ -552,8 +552,9 @@ for (const file of walk(SRC)) {
   if (!m) { log('skipped (no meta comment):', relative(ROOT, file)); continue }
   const meta = JSON.parse(m[1])
   const route = relative(SRC, file).replace(/\.html$/, '').replace(/(^|\/)index$/, '')
-  const url = '/v2/' + (route ? route + '/' : '')
-  if (publish(route, page(meta, fill(src.slice(m[0].length)), url))) n++
+  // meta.file: a page that keeps a fixed file name and stays out of the sitemap (the forms post to /thank-you.html)
+  const url = '/v2/' + (meta.file || (route ? route + '/' : ''))
+  if (publish(route, page(meta, fill(src.slice(m[0].length)), url), undefined, meta.file)) n++
 }
 log(`wrote ${n} pages`)
 
