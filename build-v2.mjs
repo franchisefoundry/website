@@ -471,6 +471,7 @@ const MARKERS = {
         <span class="kicker">START HERE</span>
         <span style="font-size:clamp(28px,3.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.04em">How to buy a franchise in the UK</span>
         <span style="color:var(--on-dark);font-size:16px">From working out what you can really afford to signing the agreement. Seven steps, in the order they actually happen.</span>
+        <span style="color:var(--gold-soft);font-weight:700">Read the guide <span aria-hidden="true">→</span></span>
       </span>
     </a>`,
   'guides:list': () => [FEATURED, ...GUIDES.filter(g => g !== FEATURED)].filter(Boolean).map(guideCard).join('\n      '),
