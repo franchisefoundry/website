@@ -102,6 +102,7 @@
             var on = key === 'all' || el.getAttribute('data-topic') === key
             el.hidden = !on; if (on) shown++
           })
+          $$('[data-filter-show]').forEach(function (el) { el.hidden = el.getAttribute('data-filter-show').split(' ').indexOf(key) < 0 })
           if (count) count.textContent = shown + ' GUIDES'
           if (heading) heading.textContent = key === 'all' ? 'Latest guides' : btn.textContent
         })
