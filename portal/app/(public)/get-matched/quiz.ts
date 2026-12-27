@@ -140,6 +140,20 @@ export function answersFromLink(search: string): LinkAnswers {
   return { data, ids }
 }
 
+// The website's sector guides, by the last part of their address. Someone who arrives from one is told
+// it's only where they started. It isn't scored.
+const GUIDES: Record<string, string> = {
+  coffee: 'Coffee', drinks: 'Drinks', bakery: 'Bakery', sandwiches: 'Sandwiches', 'quick-service': 'Quick service',
+  pizza: 'Pizza', 'asian-food': 'Asian food', desserts: 'Desserts', 'healthy-food': 'Healthy food',
+  mobile: 'Mobile and food trucks', kiosks: 'Kiosks and concessions', 'delivery-only': 'Delivery-only kitchens', 'manager-run': 'Manager-run and multi-site',
+}
+
+/** The guide in the address, e.g. ?from=coffee gives "Coffee". Anything we don't know is ignored. */
+export function guideFromLink(search: string): string | undefined {
+  const slug = new URLSearchParams(search).get('from') ?? ''
+  return Object.hasOwn(GUIDES, slug) ? GUIDES[slug] : undefined
+}
+
 /** "£100k to £150k · Leeds · 3–6 months", for showing what came across. */
 export function linkSummary(data: FormData, ids: LinkId[]): string {
   const places = data.preferred_locations.map(v => UK_CITIES.find(c => c.value === v)?.label ?? v)
