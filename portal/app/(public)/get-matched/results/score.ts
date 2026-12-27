@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { DEFAULT_WEIGHTS, scoreMatchDetailed, type MatchWeights } from '@/lib/matching'
 import type { FranchiseeProfile, FranchisorProfile } from '@/lib/supabase/types'
+import { FOODS, RULE_OUTS } from '../quiz'
 import type { QuizData } from './useLeadForm'
 
 /** One match as the visitor sees it. This reaches the browser, so never add the brand's name. */
@@ -34,6 +35,8 @@ export function readAnswers(params: URLSearchParams): QuizData {
     format_types: list('fmt'),
     preferred_locations: list('loc'),
     other_location: params.get('oloc') ?? '',
+    food: list('food').filter(v => FOODS.includes(v)),
+    rule_out: list('out').filter(v => RULE_OUTS.includes(v)),
     goals: params.get('goals') ?? '',
   }
 }

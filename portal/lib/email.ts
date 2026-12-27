@@ -113,7 +113,7 @@ export async function sendLeadConfirmationToFranchisee({
             <p style="color:#374151;line-height:1.7;margin:0 0 16px;">
               Thank you for completing the Franchise Foundry matching quiz. We've received your details and our team is now reviewing your matches.
             </p>
-            <p style="color:#374151;line-height:1.7;margin:0 0 8px;">We'll be in touch within <strong>1 working day</strong> to:</p>
+            <p style="color:#374151;line-height:1.7;margin:0 0 8px;">We'll be in touch within <strong>48 hours</strong> to:</p>
             <ul style="color:#374151;line-height:2;margin:0 0 20px;padding-left:20px;">
               <li>Walk you through your top franchise matches</li>
               <li>Reveal the brand names</li>

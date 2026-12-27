@@ -638,7 +638,7 @@ export default function OnboardingQuiz({ franchisorId, firstName, brandName, exi
             <div className="bg-surface-2 border border-line rounded-xl p-4 text-left space-y-2.5 mb-6">
               {[
                 "We'll review your brand and questionnaire",
-                "A consultant will reach out within 1–2 business days",
+                "A consultant will reach out within 48 hours",
                 "Once approved, you'll get full access to your portal and matched candidates",
               ].map(item => (
                 <div key={item} className="flex gap-2 text-sm text-ink-2">

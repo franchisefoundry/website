@@ -1,5 +1,5 @@
 // The questions and the saved answers, shared by the desktop matcher and the phone matcher.
-import { BUDGET_BANDS, LIQUID_MAX, TIMELINES, answersFromLink, initial, type FormData, type LinkId } from './quiz'
+import { BUDGET_BANDS, FOODS, FOOD_ANY, LIQUID_MAX, RULE_OUTS, TIMELINES, answersFromLink, initial, type FormData, type LinkId } from './quiz'
 
 export type Option = { label: string; sub?: string; set: Partial<FormData> }
 export type Question = {
@@ -8,6 +8,7 @@ export type Question = {
   title: string
   hint: string
   options?: Option[]          // tap one and it moves on
+  multi?: { field: 'food' | 'rule_out'; values: string[]; any?: string } // pick any number
   ready?: (d: FormData) => boolean
   optional?: boolean
 }
@@ -17,7 +18,7 @@ export const QUESTIONS: Question[] = [
     id: 'budget', topic: 'Free franchise match · 2 minutes', title: 'What could you invest in total?', hint: 'A rough range is fine.',
     options: BUDGET_BANDS.map(b => ({ label: b.label, set: { budget_min: b.min, budget_max: b.max } })),
   },
-  { id: 'cash', topic: 'Your budget', title: 'How much of that is cash you have now?', hint: 'Slide to set it. Leave out any loan.' },
+  { id: 'cash', topic: 'Your budget', title: 'How much cash do you have to invest now?', hint: 'Slide to set it. Leave out any loan.' },
   {
     id: 'start', topic: 'Your timing', title: 'When do you want to start?', hint: 'Pick the closest one.',
     options: TIMELINES.map(t => ({ label: t.label, sub: t.sub, set: { timelineLabel: t.label, timeline_months: t.value } })),
@@ -57,8 +58,25 @@ export const QUESTIONS: Question[] = [
     id: 'area', topic: 'About you', title: 'Where would you open?', hint: 'Pick as many as you like.',
     ready: d => d.preferred_locations.length > 0 || d.other_location.trim() !== '',
   },
+  {
+    id: 'food', topic: 'For your call', title: 'What would you love to run?', hint: 'Pick as many as you like. We’ll use this on your call. It doesn’t change your scores.', optional: true,
+    multi: { field: 'food', values: FOODS, any: FOOD_ANY },
+  },
+  {
+    id: 'rules', topic: 'For your call', title: 'Anything you’d rule out?', hint: 'Pick any that apply. We’ll go through them on your call. They don’t change your scores.', optional: true,
+    multi: { field: 'rule_out', values: RULE_OUTS },
+  },
   { id: 'notes', topic: 'Last one', title: 'Anything else we should know?', hint: 'Optional. Skip it if not.', optional: true },
 ]
+
+/** The question as asked. The cash one names the budget they picked, as it can come several questions later. */
+export function titleFor(q: Question, { data, done }: Pick<Answers, 'data' | 'done'>): string {
+  const band = BUDGET_BANDS.find(b => b.min === data.budget_min && b.max === data.budget_max)
+  if (q.id !== 'cash' || !done.budget || !band) return q.title
+  const budget = band.label.replace('Under', 'under').replace('+', ' or more')
+  return `Your budget is ${budget}. How much of it do you have in cash now?`
+}
+
 const SAVED = 'ff_match_answers'
 
 // linked: questions already answered on the website, so not asked again
