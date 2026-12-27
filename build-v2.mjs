@@ -109,7 +109,7 @@ function footer() {
       ${FOOT.map(c => `<details data-m-fold open><summary><h2>${c.h}</h2></summary><ul>${links(c.items)}</ul></details>`).join('\n      ')}
     </div>
     <div class="legal">
-      <span>© ${new Date().getFullYear()} ${['Franchise Foundry', COMPANY.number && `Company number ${COMPANY.number}`, COMPANY.address].filter(Boolean).map(esc).join(' · ')}</span>
+      <span>© ${new Date().getFullYear()} ${[COMPANY.number ? 'Franchise Foundry Ltd' : 'Franchise Foundry', COMPANY.number && `Registered in England and Wales, company number ${COMPANY.number}`, COMPANY.address && `Registered office: ${COMPANY.address}`].filter(Boolean).map(esc).join(' · ')}</span>
       <span class="row" style="gap:20px"><a href="${PORTAL}/privacy">Privacy</a><a href="/terms.html">Terms</a><a href="${PORTAL}/privacy#cookies">Cookies</a></span>
     </div>
   </div>
@@ -153,6 +153,7 @@ function page(meta, body, url) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/v2/assets/v2.css">
+<link rel="stylesheet" href="/v2/assets/phone.css" media="(max-width: 720px)">
 ${schema(meta, body, url)}
 ${scripts}
 </head>
@@ -495,7 +496,7 @@ Object.assign(MARKERS, {
 })
 for (const [k, p] of Object.entries(PEOPLE)) Object.assign(MARKERS, {
   // Until there's a photo, an initial stands in for it.
-  [`${k}:photo`]: () => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}, co-founder" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<span class="initial" aria-hidden="true">${esc(p.name.charAt(0))}</span>`,
+  [`${k}:photo`]: () => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}, co-founder" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top">` : `<span class="initial" aria-hidden="true">${esc(p.name.charAt(0))}</span>`,
   [`${k}:role`]: () => p.role ? ` · ${esc(p.role)}` : '',
   [`${k}:bio`]: () => p.bio ? `<p style="color:var(--ink-2)">${esc(p.bio)}</p>` : '',
   [`${k}:linkedin`]: () => p.linkedin ? `<a class="btn btn-outline btn-sm" href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>` : '',
