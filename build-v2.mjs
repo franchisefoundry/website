@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSy
 import { join, relative, dirname } from 'node:path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
+import { BRAND_LOGOS } from './v2-src/details.mjs'
 import { SECTORS as SECTOR_LIST, FORMATS } from './v2-src/sectors.mjs'
 import { NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
@@ -80,8 +81,8 @@ const FOOT = [
   { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: LOGIN }] }
 ]
 
-const LOGO = (back = '#8FA38F', front = '#3A4A3A', size = 26) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="15" rx="1" fill="${back}"/><rect x="12.5" y="3" width="8.5" height="18" rx="1" fill="${front}"/></svg>`
+// The real logo: grey lettering on light backgrounds, white on dark.
+const LOGO = (dark = false) => `<img class="ff-logo" src="/images/${dark ? 'copy-of-franchise-foundry-logo-final-2' : 'logo-full'}.png" alt="Franchise Foundry" width="154" height="40">`
 const links = items => items.map(i => `<li><a href="${i.href}">${esc(i.t)}</a></li>`).join('')
 
 function header(active) {
@@ -89,7 +90,7 @@ function header(active) {
   const mega = MEGA.map(c => `<div class="mega-col"><h3>${c.h}</h3>${c.items.map(i => `<a href="${i.href}">${esc(i.t)}</a>`).join('')}</div>`).join('')
   return `<header class="site-h" data-header>
   <div class="bar-in">
-    <a class="brand" href="/v2/">${LOGO()}<b>Franchise Foundry</b></a>
+    <a class="brand" href="/v2/">${LOGO()}</a>
     <nav class="nav" id="site-nav" aria-label="Main">
       ${EXPLORE ? `<button type="button" class="mega-btn${active === 'find' ? ' on' : ''}" aria-expanded="false" aria-controls="mega">Explore franchising <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}
       ${nav}
@@ -116,7 +117,7 @@ function footer() {
   <div class="wrap in">
     <div class="cols">
       <div class="stack" style="--gap:12px">
-        <span class="row" style="gap:10px;color:#fff">${LOGO('#A9C2A3', '#FFFFFF', 24)}<b style="font-weight:800;font-size:17px;letter-spacing:-.02em">Franchise Foundry</b></span>
+        ${LOGO(true)}
         <span style="color:var(--gold-soft);font-weight:600">Discover. Connect. Franchise.</span>
         <a href="mailto:connect@franchisefoundry.co.uk" style="color:#fff;text-decoration:none">connect@franchisefoundry.co.uk</a>
       </div>
@@ -491,12 +492,16 @@ const MARKERS = {
   'guides:latest': () => GUIDES.slice(0, 3).map(g => guideCard(g).replace(' sm"', '"')).join('\n      '),
 }
 // Brand strips and founder details come from v2-src/details.mjs. A blank there leaves nothing on the page.
-const wordmarks = (style = '', hidden = '') => NAMED_BRANDS.map(b => `<span class="wordmark"${style}${hidden}>${esc(b)}</span>`).join('')
+const brandLogo = (b, alt = b) => { const l = BRAND_LOGOS[b]; return l ? `<img class="b-logo${l.shape ? ' ' + l.shape : ''}" src="${l.src}" alt="${esc(alt)}" width="${l.w}" height="${l.h}">` : esc(b) }
+const wordmarks = (style = '', hidden = '') => NAMED_BRANDS.map(b => `<span class="wordmark"${style}${hidden}>${brandLogo(b, hidden ? '' : b)}</span>`).join('')
 const marquee = (label, cls = '', style = '', mark = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
       <span class="lab">${mark}${label.toUpperCase()}</span>
       <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"')}</div>
     </div>` : ''
+// "Who we work with" cards. The name sits next to the logo, so the logo's alt is empty.
+const BRAND_KIND = { 'OakBerry': 'Açaí and smoothie bowls', 'Zambrero': 'Mexican quick service', 'You Me Sushi': 'Sushi and Japanese', 'Sides': 'Fried chicken', 'Chapati Man': 'Indian street food', 'Café2U': 'Mobile coffee' }
 Object.assign(MARKERS, {
+  'brands:cards': () => NAMED_BRANDS.map(b => `<li class="card pad brand-row">${BRAND_LOGOS[b] ? `<span class="lg">${brandLogo(b, '')}</span>` : ''}<span><b>${esc(b)}</b>${BRAND_KIND[b] ? `<span class="label">${BRAND_KIND[b]}</span>` : ''}</span></li>`).join('\n      '),
   'brands:trusted': () => marquee('Trusted by', '', '', '<span class="gold-text">◆</span>'),
   'brands:recruiting': () => marquee('Recruiting with us', ' surface', ' style="font-size:20px"'),
   'brands:row': () => NAMED_BRANDS.length ? `<section aria-label="Brands we work with" class="rule-t rule-b">
