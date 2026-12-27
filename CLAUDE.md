@@ -12,6 +12,7 @@ client or candidate details, keys or internal strategy.
 |---|---|---|
 | Website | `v2-src/` (source), `v2/assets/`, `build-v2.mjs` | Live at franchisefoundry.co.uk. Pages are generated at deploy. Read `v2-src/README.md` first |
 | Articles | `content/articles/` | Ben edits them in the CMS, which commits straight to `main`. They publish at `/guides/` |
+| Sector guides | `v2-src/sectors.mjs` (copy), `v2-src/sector-data.mjs` (figures and sources) | Published at `/franchises/`. The `sector-data` agent rechecks the figures each month |
 | The Foundry (public pages) | `foundry/`, `build-foundry.mjs` | Supplier marketplace, private preview |
 | Portal | `portal/` | Next.js 15, Supabase, own Netlify site. Read `portal/PORTAL_BRIEF.md` before any UI work |
 | Foundry build history | `claude/foundry-build1-plan.md` | What was built and why |

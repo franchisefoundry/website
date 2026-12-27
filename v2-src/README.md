@@ -13,7 +13,9 @@ The source for franchisefoundry.co.uk. It replaced the old hand-written pages; t
 - Guides come from the CMS: every Published article in `content/articles/` becomes `/guides/<slug>/`, and the guides hub and home page list them (`<!--guides:...-->` markers in the page source). The build also rewrites the old `/articles/` addresses between the `GUIDES` markers in `_redirects`.
 - Guide topics (the filter on the guides hub) are set in `v2-src/guide-topics.mjs`, not the CMS.
 - The address comes from the title, so changing the title of a published article changes its link.
-- Explore franchising guides are off until their cost figures are in: `EXPLORE` in `build-v2.mjs` switches the pages and their menus on. The pages (`/franchises/<slug>/`): cuisines and "how you'd run it" pages come from two templates in `build-v2.mjs`, with all the content in `v2-src/sectors.mjs`. Edit the copy there; add a page by adding an entry.
+- Explore franchising guides (`/franchises/<slug>/`): cuisine and "how you'd run it" pages come from two templates in `build-v2.mjs`. The copy is in `v2-src/sectors.mjs`; add a page by adding an entry. `EXPLORE` in `build-v2.mjs` switches the pages and their menus on and off.
+- Their cost figures are in `v2-src/sector-data.mjs`, each with its source and the date it was checked. The build works out the ranges and shows one only when two or more brands publish the figure. The `sector-data` agent rechecks them.
+- Start matching links on a guide carry `from=<slug>`, so the matcher can say "You started from Coffee". The names are in `GUIDES` in `portal/app/(public)/get-matched/quiz.ts`: add a new guide there too.
 - `v2/assets/`: `v2.css` (the design system), `v2.js` (header, FAQ, filters, toggles), `review.js` (the held review page).
 - `sitemap.xml` is written by the build from the pages it publishes. `build-foundry.mjs` runs after it and adds The Foundry once that's live.
 - Forms post to Netlify forms (`contact`, `brand-enquiry`, `partner-apply`). `submission-created.js` emails each one to connect@. All three land on `/thank-you.html`, built from `v2-src/pages/thank-you.html`.

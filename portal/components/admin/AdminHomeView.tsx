@@ -18,7 +18,7 @@ interface AdminHomeViewProps {
   firstName: string
   kpis: { n: number; l: string; href: string }[]
   actions: AdminHomeAction[]
-  feed: { dot: string; text: string; time: string }[]
+  feed: { dot: string; text: React.ReactNode; time: string }[]
 }
 
 /** Presentational admin dashboard — shared by the real page and /design-preview. */
@@ -103,7 +103,7 @@ export function AdminHomeView({ greeting, firstName, kpis, actions, feed }: Admi
             <div key={i} className="flex gap-2.5 px-4 py-3 border-t border-line-2">
               <span className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ background: f.dot }} />
               <div>
-                <p className="text-[12.5px] leading-snug text-ink" dangerouslySetInnerHTML={{ __html: f.text }} />
+                <p className="text-[12.5px] leading-snug text-ink">{f.text}</p>
                 <p className="text-[11px] text-ink-3 mt-0.5">{f.time}</p>
               </div>
             </div>

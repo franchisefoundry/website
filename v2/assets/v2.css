@@ -219,6 +219,10 @@ a.card:hover { border-color: var(--green); }
   .site-h.open .nav a, .site-h.open .nav .mega-btn { justify-content: space-between; border-bottom: 1px solid var(--line); font-size: 16px; }
   .h-actions .login { display: none; }
   .site-h.open .nav .m-only { display: flex; }
+  .nav .mega { border-top: 0; border-bottom: 1px solid var(--line); }
+  .nav .mega-in { padding: 12px 0 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .nav .mega .mega-cta { display: none; }
+  .site-h.open .nav .mega a { min-height: 44px; border-bottom: 0; font-size: 15px; line-height: 1.25; }
 }
 @media (max-width: 480px) { .h-actions .btn { display: none; } .brand b { font-size: 16px; } }
 
@@ -619,7 +623,7 @@ a.card:hover { border-color: var(--green); }
   /* Cards and lists: less padding, less empty height */
   .guide-card, .guide-card.sm, .sector-card { min-height: 0; padding: 18px; }
   .sector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
-  .sector-grid .sector-card .muted, .sector-grid .sector-card .label { display: none; }
+  .sector-grid .sector-card .muted { display: none; }
   .sector-grid .sector-card b { font-size: 17px; }
   .sector-grid .sector-card .kicker { font-size: 9px; }
   .brand-card .img { height: 120px; }

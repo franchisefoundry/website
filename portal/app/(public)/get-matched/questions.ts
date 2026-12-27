@@ -1,5 +1,5 @@
 // The questions and the saved answers, shared by the desktop matcher and the phone matcher.
-import { BUDGET_BANDS, FOODS, FOOD_ANY, LIQUID_MAX, RULE_OUTS, TIMELINES, answersFromLink, initial, type FormData, type LinkId } from './quiz'
+import { BUDGET_BANDS, FOODS, FOOD_ANY, LIQUID_MAX, RULE_OUTS, TIMELINES, answersFromLink, guideFromLink, initial, type FormData, type LinkId } from './quiz'
 
 export type Option = { label: string; sub?: string; set: Partial<FormData> }
 export type Question = {
@@ -80,31 +80,33 @@ export function titleFor(q: Question, { data, done }: Pick<Answers, 'data' | 'do
 const SAVED = 'ff_match_answers'
 
 // linked: questions already answered on the website, so not asked again
-export type Answers = { data: FormData; done: Record<string, boolean>; linked: LinkId[] }
+// from: the sector guide they came from, only for the line that says it isn't a filter
+export type Answers = { data: FormData; done: Record<string, boolean>; linked: LinkId[]; from?: string }
 export const toAsk = (linked: LinkId[]) => QUESTIONS.filter(q => !(linked as string[]).includes(q.id))
 
 // Kept for this tab only, so going back from the results or refreshing doesn't start again.
 export function loadAnswers(): Answers {
   const link = answersFromLink(window.location.search)
+  const from = guideFromLink(window.location.search)
   if (link.ids.length) {
-    return { data: { ...initial, ...link.data }, done: Object.fromEntries(link.ids.map(id => [id, true])), linked: link.ids }
+    return { data: { ...initial, ...link.data }, done: Object.fromEntries(link.ids.map(id => [id, true])), linked: link.ids, from }
   }
   try {
     const saved = JSON.parse(sessionStorage.getItem(SAVED) || 'null')
-    if (saved?.data && saved?.done) return { data: { ...initial, ...saved.data }, done: saved.done, linked: saved.linked ?? [] }
+    if (saved?.data && saved?.done) return { data: { ...initial, ...saved.data }, done: saved.done, linked: saved.linked ?? [], from: from ?? saved.from }
   } catch { /* start fresh */ }
-  return { data: initial, done: {}, linked: [] }
+  return { data: initial, done: {}, linked: [], from }
 }
 
 export function saveAnswers(answers: Answers) {
   try { sessionStorage.setItem(SAVED, JSON.stringify(answers)) } catch { /* private mode */ }
 }
 
-export function withOption({ data, done, linked }: Answers, id: string, o: Option): Answers {
+export function withOption({ data, done, linked, from }: Answers, id: string, o: Option): Answers {
   const next = { ...data, ...o.set }
   // Cash can't be more than the total they've just picked.
   next.liquid_capital = Math.min(next.liquid_capital, next.budget_max ?? LIQUID_MAX)
-  return { data: next, done: { ...done, [id]: true }, linked }
+  return { data: next, done: { ...done, [id]: true }, linked, from }
 }
 
 export const isPicked = ({ data, done }: Answers, id: string, o: Option) =>
