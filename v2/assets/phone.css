@@ -103,3 +103,72 @@ main > header > .wrap-narrow { padding-bottom: 28px !important; }
 .toc details[open] > summary::after { content: '\2212'; }
 .toc details[open] > ol { padding-bottom: 10px; }
 .toc a { min-height: 44px; }
+
+/* ── Breathing room ─────────────────────────────────────────────────────── */
+/* Wording: .d-txt is the longer desktop version, .m-txt replaces it on phones */
+.d-txt { display: none; }
+.m-txt { display: inline; }
+
+/* Headlines were set for desktop: lines nearly touching, letters pulled in. Loosened for phones */
+main h1, .display, .h1 { font-size: 35px !important; line-height: 1.12 !important; letter-spacing: -.032em !important; text-wrap: balance; }
+.hero-left h1 { font-size: 39px !important; line-height: 1.08 !important; }
+main h2, .h2, .h3 { line-height: 1.16 !important; letter-spacing: -.026em !important; text-wrap: balance; }
+.hero-right-bg > .eyebrow + div { font-size: 31px !important; line-height: 1.14 !important; letter-spacing: -.026em !important; text-wrap: balance; }
+.guide-card .gt, #guide-list .guide-card .gt { letter-spacing: -.012em; line-height: 1.32; }
+.rules .t, .steps3 .t, .faq button, .card b { letter-spacing: -.01em; line-height: 1.3; text-wrap: balance; }
+main p, .lede, .muted, .faq .a, .d, .prose li { text-wrap: pretty; }
+.lede { line-height: 1.6; }
+.eyebrow { letter-spacing: .06em; line-height: 1.5; }
+
+/* A clear gap between a heading and what follows it */
+main h2 + p, main h2 + .muted { margin-top: 12px !important; }
+.stack > h2 + p { margin-top: 0 !important; }
+.rules .t + .muted, .steps3 .t + .muted { margin-top: 4px; }
+.faq button { padding: 14px 0; }
+.faq .a { line-height: 1.6; }
+.doors { margin-top: 10px; gap: 12px; }
+.door { gap: 6px; }
+.door b { line-height: 1.2; }
+.door .d { line-height: 1.45; }
+.f-cols { gap: 10px; }
+.f-cols .f-card .t { line-height: 1.35; }
+.founder .label, .split-links .label, .card .label { display: block; margin-top: 3px; line-height: 1.45; }
+.surface .auto > .card:not(a) { line-height: 1.45; }
+
+/* Nothing under 11px */
+.door .soon-tag, .guide-card .avatar, .person .kicker, .glass .mono, #how .kicker, main .mono[style*="font-size:10px"], main .kicker[style*="font-size:10px"] { font-size: 11px !important; letter-spacing: .03em !important; }
+
+/* Stacked buttons share one width instead of stepping down the page */
+main .row > .btn-lg, main .row:has(> .btn-gold) > .btn { flex: 1 1 100%; }
+
+/* About: brand names line up under their label */
+.wrap.row:has(> .wordmark), .row:has(> .wordmark) { gap: 10px 22px !important; }
+/* The label takes its own line */
+.row:has(> .wordmark) > .kicker { flex: 0 0 100%; }
+/* Dates stay on one line in the Home guide cards */
+.rail .guide-card .avatar { display: none; }
+.rail .guide-card .by { font-size: 12px; }
+main [style*="font-size:44px"] { font-size: clamp(36px, 11vw, 44px) !important; }
+/* Harry's photo: crop past the wall sign above the head */
+.founder-photo img[alt^="Harry"] { transform: scale(1.4); transform-origin: 50% 80%; }
+.person .photo img[alt^="Harry"] { object-position: 50% 30% !important; }
+
+.dark-grid h1 { font-size: 31px !important; }
+.feature > .stack > * { text-wrap: pretty; }
+.feature [style*="font-weight:700"] { line-height: 1.18 !important; letter-spacing: -.02em !important; }
+main b[style*="font-size:20px"] { line-height: 1.25; text-wrap: balance; }
+main [style*="font-size:44px"], .money .n { letter-spacing: -.025em !important; }
+#how [aria-label="Example candidate card"] b[style*="font-size:18px"] { font-size: 16px !important; }
+
+/* Less empty green under the last footer line */
+.site-f .in { padding-bottom: 12px; }
+
+/* Short screens: small phones, and pages opened inside another app, where the
+   app's own bars take a slice off the top and bottom */
+@media (max-height: 660px) {
+  .site-h .bar-in { padding-top: 4px; padding-bottom: 4px; }
+  .m-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .m-bar .btn { min-height: 44px; }
+  main > section:first-child > .wrap, main > section.wrap:first-child { padding-top: 28px !important; }
+  .hero-in { padding-top: 20px; }
+}

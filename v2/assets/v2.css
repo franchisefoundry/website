@@ -547,7 +547,7 @@ a.card:hover { border-color: var(--green); }
    rules make them read like an app: a sticky header and a "Start matching" bar
    always in reach, tighter spacing and type, swipeable rows instead of tall
    stacks, tables as cards, and a footer that folds away. */
-.m-bar { display: none; }
+.m-bar, .m-txt { display: none; }
 @media (max-width: 720px) {
   body { font-size: 15px; }
   /* Header stays in reach; the preview strip is one line */
