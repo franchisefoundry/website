@@ -56,7 +56,7 @@ export default async function AdminDashboard() {
   const feed = (recentLeads ?? []).slice(0, 5).map(l => ({
     dot: 'var(--ff-gold-ink)',
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    text: `New lead <b>${l.full_name}</b> ${(l as any).introducer_id ? 'from an agent referral' : 'from the matching quiz'}`,
+    text: <>New lead <b>{l.full_name}</b> {(l as any).introducer_id ? 'from an agent referral' : 'from the matching quiz'}</>,
     time: formatDate(l.created_at),
   }))
 

@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { escapeHtml } from '../foundry/brief'
 
 /**
  * Sends the initial portal invite email.
@@ -47,7 +48,7 @@ function buildEmail(name: string | null, inviteUrl: string, toEmail: string): st
           <p style="margin:0;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Franchise Foundry</p>
         </td></tr>
         <tr><td style="padding:40px;">
-          <p style="margin:0 0 16px;font-size:16px;color:#374151;">${greeting}</p>
+          <p style="margin:0 0 16px;font-size:16px;color:#374151;">${escapeHtml(greeting)}</p>
           <p style="margin:0 0 28px;font-size:16px;color:#374151;line-height:1.6;">
             You've been invited to the Franchise Foundry partner portal. Click the button below to set up your access — this link is valid for <strong>72 hours</strong>.
           </p>

@@ -14,6 +14,13 @@
 /supabase/*                             /    302!
 /v2-src/*                               /    302!
 
+# Build files. They run on Netlify and nobody needs to open them.
+/build-v2.mjs                           /    302!
+/build-foundry.mjs                      /    302!
+/package.json                           /    302!
+/package-lock.json                      /    302!
+/netlify/*                              /    302!
+
 # Old website addresses → the new site
 /about.html        /about/            301
 /contact.html      /about/#contact    301
