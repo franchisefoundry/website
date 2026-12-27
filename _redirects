@@ -1,3 +1,19 @@
+# Working files. Netlify publishes the whole repo, so keep these off the website.
+# The ! makes the rule win over the real file.
+/CLAUDE.md                              /    302!
+/README.md                              /    302!
+/franchise-foundry-brief.md             /    302!
+/franchise-foundry-project-brief.md     /    302!
+/seo-guide.docx                         /    302!
+/no-match-preview.html                  /    302!
+/no-match-preview                       /    302!
+/website-ux-audit.html                  /    302!
+/website-ux-audit                       /    302!
+/claude/*                               /    302!
+/portal/*                               /    302!
+/supabase/*                             /    302!
+/v2-src/*                               /    302!
+
 # Old website addresses → the new site
 /about.html        /about/            301
 /contact.html      /about/#contact    301

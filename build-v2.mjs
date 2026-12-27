@@ -36,7 +36,10 @@ const HELD = ['preview', 'brands/oakberry']
 // The Explore franchising guides wait until their cost figures are in. Set this to true to publish
 // them and bring back their menus, and delete the /franchises/ redirect in _redirects.
 const EXPLORE = false
-const live = html => html.replace(/\/v2\/(?!assets\/)/g, '/')
+// The marketplace at /foundry/ only says "Coming soon", so links to it go to For partners, where
+// people can apply. Set this to true when The Foundry opens.
+const FOUNDRY_OPEN = false
+const live = html => (FOUNDRY_OPEN ? html : html.replaceAll('href="/foundry/"', 'href="/v2/for-partners/"')).replace(/\/v2\/(?!assets\/)/g, '/')
 const sitemap = []
 function publish(route, html, lastmod) {
   if (HELD.includes(route) || (!EXPLORE && route.startsWith('franchises'))) { log('held back:', route); return false }
