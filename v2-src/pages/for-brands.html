@@ -1,4 +1,4 @@
-<!--meta {"title": "Franchise recruitment for hospitality brands · Franchise Foundry", "description": "Franchisees who are ready. We score candidates against your brand, prep them on your model, and you pay only when one signs. No retainers, nothing upfront.", "active": "brands"} -->
+<!--meta {"title": "Franchise recruitment for hospitality brands · Franchise Foundry", "description": "Franchisees who are ready. We score candidates against your brand, prep them on your model, and you pay only when one signs. No retainers, nothing upfront.", "active": "brands", "noBar": true, "bodyClass": "has-m-bar"} -->
 <main id="main">
   <section class="wrap split" style="--min:440px;--gap:40px 56px;--align:center;padding-top:72px;padding-bottom:64px">
     <div class="stack" style="--gap:22px">
@@ -78,7 +78,7 @@
           <li>One point of contact, Ben or Harry</li>
         </ul>
       </div>
-      <form class="form-card" style="flex:1 1 460px" name="brand-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you.html">
+      <form id="brand-form" class="form-card" style="flex:1 1 460px" name="brand-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you.html">
         <input type="hidden" name="form-name" value="brand-enquiry">
         <p class="hp"><label>Don’t fill this out: <input name="bot-field"></label></p>
         <div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Tell us about your brand</div>
@@ -108,4 +108,6 @@
       <span style="font-weight:700;color:var(--gold-soft)">See The Foundry →</span>
     </a>
   </section>
+  <!-- Phones only: this page's own action, instead of the shared Start matching bar -->
+  <div class="m-bar"><small>NOTHING<br>UPFRONT</small><a class="btn btn-primary" href="#brand-form">Tell us about your brand <span aria-hidden="true">→</span></a></div>
 </main>

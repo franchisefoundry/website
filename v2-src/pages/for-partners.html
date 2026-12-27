@@ -1,4 +1,4 @@
-<!--meta {"title": "For partners · The Foundry · Franchise Foundry", "description": "Lenders, shopfitters, accountants and insurers: meet new franchisees the week they’re matched. Apply to The Foundry.", "active": "foundry"} -->
+<!--meta {"title": "For partners · The Foundry · Franchise Foundry", "description": "Lenders, shopfitters, accountants and insurers: meet new franchisees the week they’re matched. Apply to The Foundry.", "active": "foundry", "noBar": true, "bodyClass": "has-m-bar"} -->
 <main id="main">
   <section class="dark dark-grid">
     <div class="wrap split" style="--min:480px;--gap:48px;--align:center;padding-top:80px;padding-bottom:80px">
@@ -69,7 +69,7 @@
         <h2 style="font-size:clamp(32px,3.4vw,40px);line-height:1.05;letter-spacing:-.04em;font-weight:700;margin-bottom:12px">Apply to The Foundry.</h2>
         <p class="muted" style="max-width:440px">Two minutes. Ben or Harry will reply.</p>
       </div>
-      <form class="form-card" style="flex:1 1 480px" name="partner-apply" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you.html">
+      <form id="partner-form" class="form-card" style="flex:1 1 480px" name="partner-apply" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you.html">
         <input type="hidden" name="form-name" value="partner-apply">
         <p class="hp"><label>Don’t fill this out: <input name="bot-field"></label></p>
         <label class="field">Company<input type="text" name="company" required autocomplete="organization"></label>
@@ -85,4 +85,6 @@
       </form>
     </div>
   </section>
+  <!-- Phones only: this page's own action, instead of the shared Start matching bar -->
+  <div class="m-bar"><small>TWO<br>MINUTES</small><a class="btn btn-primary" href="#partner-form">Apply as a partner <span aria-hidden="true">→</span></a></div>
 </main>
