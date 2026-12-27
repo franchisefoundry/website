@@ -17,7 +17,7 @@
 .crumb a { margin-block: -11px; }
 
 /* Small labels stay readable */
-.door .k, .f-cols .f-card .k, .m-bar small, .person .badge { font-size: 11px; letter-spacing: .04em; }
+.m-bar small { font-size: 11px; letter-spacing: .04em; }
 
 /* The bottom bar steps aside while its own button, or a form, is on screen */
 body.bar-off .m-bar { visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
@@ -37,20 +37,9 @@ main p a:not(.btn) { padding-block: 12px; }
 /* ── Home ───────────────────────────────────────────────────────────────── */
 .hero-left .eyebrow { font-size: 11px !important; letter-spacing: .04em; }
 .hero-left h1 { text-wrap: balance; }
-.door .soon-tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 10px; font-weight: 600; letter-spacing: .04em; }
-.f-cols .f-card .d { display: none; }
-.hero-right { scroll-margin-top: 60px; }
 .hero + .dark .split { padding-bottom: 20px !important; }
 
 /* ── About ──────────────────────────────────────────────────────────────── */
-/* Each dot sits beside its text instead of above it */
-.timeline ol { gap: 20px !important; }
-.timeline li { display: grid; grid-template-columns: 24px 1fr; column-gap: 14px; }
-.timeline li > * { grid-column: 2; }
-.timeline .dot { grid-column: 1; grid-row: 1; }
-.timeline .n { margin-top: 0; font-size: 24px; }
-.timeline b { margin-top: 4px; }
-.h2:has(+ .timeline) { margin-bottom: 24px !important; }
 /* Both "guides" buttons open the same page, which is already in the menu */
 .person .btn-outline[href$="/guides/"] { display: none; }
 .person .stack { padding: 18px !important; }
@@ -113,7 +102,6 @@ main > header > .wrap-narrow { padding-bottom: 28px !important; }
 main h1, .display, .h1 { font-size: 35px !important; line-height: 1.12 !important; letter-spacing: -.032em !important; text-wrap: balance; }
 .hero-left h1 { font-size: 39px !important; line-height: 1.08 !important; }
 main h2, .h2, .h3 { line-height: 1.16 !important; letter-spacing: -.026em !important; text-wrap: balance; }
-.hero-right-bg > .eyebrow + div { font-size: 31px !important; line-height: 1.14 !important; letter-spacing: -.026em !important; text-wrap: balance; }
 .guide-card .gt, #guide-list .guide-card .gt { letter-spacing: -.012em; line-height: 1.32; }
 .rules .t, .steps3 .t, .faq button, .card b { letter-spacing: -.01em; line-height: 1.3; text-wrap: balance; }
 main p, .lede, .muted, .faq .a, .d, .prose li { text-wrap: pretty; }
@@ -126,17 +114,11 @@ main h2 + p, main h2 + .muted { margin-top: 12px !important; }
 .rules .t + .muted, .steps3 .t + .muted { margin-top: 4px; }
 .faq button { padding: 14px 0; }
 .faq .a { line-height: 1.6; }
-.doors { margin-top: 10px; gap: 12px; }
-.door { gap: 6px; }
-.door b { line-height: 1.2; }
-.door .d { line-height: 1.45; }
-.f-cols { gap: 10px; }
-.f-cols .f-card .t { line-height: 1.35; }
 .founder .label, .split-links .label, .card .label { display: block; margin-top: 3px; line-height: 1.45; }
 .surface .auto > .card:not(a) { line-height: 1.45; }
 
 /* Nothing under 11px */
-.door .soon-tag, .guide-card .avatar, .person .kicker, .glass .mono, #how .kicker, main .mono[style*="font-size:10px"], main .kicker[style*="font-size:10px"] { font-size: 11px !important; letter-spacing: .03em !important; }
+.guide-card .avatar, .person .kicker, #how .kicker, main .mono[style*="font-size:10px"], main .kicker[style*="font-size:10px"] { font-size: 11px !important; letter-spacing: .03em !important; }
 
 /* Stacked buttons share one width instead of stepping down the page */
 main .row > .btn-lg, main .row:has(> .btn-gold) > .btn { flex: 1 1 100%; }
@@ -172,3 +154,79 @@ main [style*="font-size:44px"], .money .n { letter-spacing: -.025em !important; 
   main > section:first-child > .wrap, main > section.wrap:first-child { padding-top: 28px !important; }
   .hero-in { padding-top: 20px; }
 }
+
+/* ── Less on each page ──────────────────────────────────────────────────── */
+/* .p-only parts show here only. Desktop never sees them */
+.p-only { display: block; }
+/* One small label per page, above the main headline */
+main > section ~ section .eyebrow { display: none; }
+main > section ~ section .eyebrow + h2 { margin-top: 0 !important; }
+
+/* Menu: Start matching first, as a button. The page behind stays still */
+.site-h.open .nav .nav-go { justify-content: center; gap: 8px; min-height: 52px; margin: 8px 0 6px; border: 0; border-radius: 12px; background: var(--green); color: #fff; font-weight: 700; }
+body:has(.site-h.open) { overflow: hidden; }
+
+/* Home: one button, an example of what you get, then The Foundry */
+.p-start .p-go { display: flex; justify-content: space-between; width: 100%; min-height: 60px; padding: 0 20px; border-radius: 16px; font-size: 19px; }
+.p-start > p { margin: 10px 0 18px; }
+.p-example { padding: 16px 16px 4px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 10px 26px rgba(22,26,22,.07); }
+.p-example .between { align-items: baseline; }
+.p-example .between span { font-size: 13px; color: var(--label); }
+.p-example > p { margin: 2px 0 10px; }
+.p-example ul { list-style: none; margin: 0; padding: 0; }
+.p-example li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.p-example li b, .p-example li small { display: block; line-height: 1.4; }
+.p-example li b { font-size: 16px; }
+.p-example li small { font-size: 13px; color: var(--label); }
+.p-example li i { font: 600 21px var(--mono); color: var(--green); }
+.p-foundry { margin-top: 18px; padding: 18px; border-radius: 18px; background: #FBF3E8; }
+.p-foundry .soon-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--gold); font: 600 11px var(--mono); letter-spacing: .03em; }
+.p-foundry b { display: block; margin-top: 10px; font-size: 21px; line-height: 1.2; letter-spacing: -.02em; }
+.p-foundry p { margin-top: 6px; color: var(--ink-2); line-height: 1.5; }
+.p-foundry a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0; font-weight: 700; color: var(--green); text-decoration: none; }
+
+/* Home: the three steps as rows, so none of them hide off screen */
+.how { display: block !important; }
+.how li { display: grid; grid-template-columns: 44px 1fr; gap: 2px 0; padding: 16px 0; border: 0; border-top: 1px solid rgba(255,255,255,.16); border-radius: 0; background: none; }
+.how li > .mono { grid-row: span 2; font-size: 22px; font-weight: 600; line-height: 1.2; }
+.how li > span:last-child { font-size: 15px; line-height: 1.5; }
+
+/* Ben and Harry, side by side */
+.founders, .pair { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; }
+.founders .founder, .pair figure { position: relative; display: block; height: 190px; margin: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--green-2); }
+.founders .founder-photo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.founders .founder > span:last-child, .pair figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 10px; color: #fff; font-size: 18px; font-weight: 700; background: linear-gradient(transparent, rgba(16,22,16,.85)); }
+.founders .label { display: none !important; }
+#brand-form { scroll-margin-top: 80px; }
+.contact-row[href^="mailto"] { flex-wrap: nowrap; }
+@media (max-width: 350px) { .contact-row[href^="mailto"] { font-size: 13px; } }
+.p-people { margin-top: 18px; }
+.p-people p { margin-top: 12px; font-weight: 600; }
+.p-note { margin-top: 14px; line-height: 1.55; }
+
+/* Home: one strong guide */
+.p-guide { padding: 22px 20px; border-radius: 18px; background: var(--green); color: #fff; text-decoration: none; }
+.p-guide .num { display: block; font-size: 88px; font-weight: 800; line-height: .82; letter-spacing: -.06em; color: var(--gold); }
+.p-guide b { display: block; margin-top: 16px; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.p-guide b + span { display: block; margin-top: 6px; font-size: 14px; color: #C8D6C8; }
+
+/* For brands: the fee in one box, not boxes inside a box */
+.fee { padding: 22px !important; }
+.fee-in { margin-top: 14px !important; padding: 0 !important; background: none !important; }
+.fee-in > div:first-child { color: #fff !important; font-size: 36px !important; }
+.fee-in .muted { color: var(--on-dark-2); }
+
+/* For partners: what we're looking for, as chips */
+.surface .auto.trades { display: flex !important; flex-wrap: wrap; gap: 8px !important; }
+.surface .auto.trades > .card:not(a) { padding: 9px 14px !important; border-radius: 999px !important; font-size: 14px; }
+.trades .label { display: none !important; }
+
+/* Who we work with: a logo wall, so nothing looks like a button that isn't */
+main ul.brand-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px !important; }
+main ul.brand-wall > .brand-row { flex-direction: column; justify-content: center; gap: 10px; padding: 18px 10px 16px; border: 0; background: var(--surface); text-align: center; }
+.brand-wall .brand-row .lg { flex: 0 0 56px; }
+.brand-wall .brand-row b { font-size: 16px; }
+.brand-wall .brand-row .label { font-size: 13px; }
+.brand-wall .yours a { display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100%; min-height: 120px; padding: 18px; border-radius: 16px; background: var(--green); color: #fff; text-decoration: none; }
+.brand-wall .yours b { font-size: 18px; line-height: 1.25; }
+.brand-wall .yours span { color: var(--gold-soft); font-weight: 700; }
