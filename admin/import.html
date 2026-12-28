@@ -94,6 +94,7 @@
       out.innerHTML = ''
     }
 
+    function esc(v) { const d = document.createElement('div'); d.textContent = v; return d.innerHTML }
     function showMsg(kind, html) { out.innerHTML = `<div class="msg ${kind}">${html}</div>` }
 
     go.addEventListener('click', async () => {
@@ -103,16 +104,17 @@
       showMsg('info', 'Reading the PDF and drafting the article… this can take 10–20 seconds.')
       try {
         const b64 = await fileToBase64(selectedFile)
-        const res = await fetch('/.netlify/functions/import-article', {
+        const res = await fetch('/api/import-article', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-import-key': keyInput.value.trim() },
           body: JSON.stringify({ pdf_base64: b64 }),
         })
+        if (res.status === 429) { showMsg('err', 'Too many tries. Wait a minute, then try again.'); go.disabled = false; return }
         const data = await res.json()
-        if (!res.ok) { showMsg('err', data.error || 'Something went wrong.'); go.disabled = false; return }
-        showMsg('ok', `Draft created: <strong>${data.title}</strong>.<br><a class="link" href="/admin/#/collections/articles">Open it in the CMS to tweak & publish →</a>`)
+        if (!res.ok) { showMsg('err', esc(data.error || 'Something went wrong.')); go.disabled = false; return }
+        showMsg('ok', `Draft created: <strong>${esc(data.title)}</strong>.<br><a class="link" href="/admin/#/collections/articles">Open it in the CMS to tweak & publish →</a>`)
       } catch (e) {
-        showMsg('err', 'Upload failed: ' + e.message)
+        showMsg('err', 'Upload failed: ' + esc(e.message))
         go.disabled = false
       }
     })

@@ -153,6 +153,17 @@ export async function GET() {
   }
 }
 
+/** The service key skips the database rules, so check here: brands edit their own, admins any. */
+async function canEditBrand(admin: ReturnType<typeof createAdminClient>, userId: string, franchisorId: unknown) {
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', userId).single()
+  if (profile?.role === 'admin') return true
+  if (profile?.role !== 'franchisor') return false
+  if (!franchisorId) return true // a new brand, saved under their own account
+  const { data: brand } = await admin
+    .from('franchisor_profiles').select('id').eq('id', String(franchisorId)).eq('user_id', userId).maybeSingle()
+  return !!brand
+}
+
 // ── PATCH — auto-save progress (no status change) ─────────────────────────────
 
 export async function PATCH(request: NextRequest) {
@@ -163,6 +174,10 @@ export async function PATCH(request: NextRequest) {
 
     const { answers, franchisorId, saveCompanyData } = await request.json()
     const admin = createAdminClient()
+
+    if (!await canEditBrand(admin, user.id, franchisorId)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
 
     // Get or create franchisor profile
     let profileId = franchisorId as string | null
@@ -238,6 +253,10 @@ export async function POST(request: NextRequest) {
     const { answers, franchisorId, saveCompanyData } = await request.json()
 
     const admin = createAdminClient()
+
+    if (!await canEditBrand(admin, user.id, franchisorId)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
 
     // Get or create franchisor profile
     let profileId = franchisorId as string | null
