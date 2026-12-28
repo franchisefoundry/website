@@ -120,6 +120,8 @@ export async function POST(request: NextRequest) {
 
     await admin.from('profiles').upsert({ id: userId, email, full_name: name, role: 'franchisor' }, { onConflict: 'id' })
     await admin.from('franchisor_profiles').update({ user_id: userId }).eq('id', brand.id)
+    // Their sign-in may have been blocked when an earlier brand was removed
+    await admin.auth.admin.updateUserById(userId, { ban_duration: 'none' })
     await removeBlankDraftBrands(admin, userId, brand.id)
 
     const { token, error: inviteError } = await issueInvite(admin, {

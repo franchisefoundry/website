@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest) {
 
     const { error } = await admin
       .from('franchisor_questionnaires')
-      .upsert({ franchisor_id: franchisorId, ...updates }, { onConflict: 'franchisor_id' })
+      .upsert({ ...updates, franchisor_id: franchisorId }, { onConflict: 'franchisor_id' })
 
     if (error) {
       console.error('Questionnaire update error:', error)

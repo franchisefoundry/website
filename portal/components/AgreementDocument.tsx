@@ -172,7 +172,7 @@ export default function AgreementDocument({
         {/* A4-style document card */}
         <div className="max-w-3xl mx-auto bg-surface shadow-lg rounded-sm">
           {/* Header band */}
-          <div className="bg-[#1a3a2a] px-10 py-6 flex items-center justify-between rounded-t-sm">
+          <div className="bg-[#1a3a2a] px-6 sm:px-10 py-6 flex flex-col sm:flex-row sm:items-center gap-3 justify-between rounded-t-sm">
             <Image
               src="/logo-white.png"
               alt="Franchise Foundry"
@@ -180,14 +180,14 @@ export default function AgreementDocument({
               height={42}
               className="object-contain"
             />
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="text-white/50 text-xs uppercase tracking-widest">Legal Agreement</p>
               <p className="text-white/70 text-xs mt-0.5">Version {version}</p>
             </div>
           </div>
 
           {/* Title block */}
-          <div className="px-10 pt-8 pb-4 text-center border-b border-line-2">
+          <div className="px-6 sm:px-10 pt-8 pb-4 text-center border-b border-line-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-ink-3 mb-2">Franchise Foundry Ltd</p>
             <h1 className="text-2xl font-bold text-ink tracking-tight">{title}</h1>
             <p className="text-sm italic text-ink-3 mt-2">Discover. Connect. Franchise.</p>
@@ -195,12 +195,12 @@ export default function AgreementDocument({
 
           {/* Signed badge */}
           {signed && signerName && signedAt && (
-            <div className="mx-10 mt-5 flex items-center gap-3 bg-ff-green-soft border border-ff-green/20 rounded-lg px-4 py-3">
+            <div className="mx-6 sm:mx-10 mt-5 flex items-center gap-3 bg-ff-green-soft border border-ff-green/20 rounded-lg px-4 py-3">
               <svg className="w-4 h-4 text-ff-green flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
               <p className="text-sm text-ff-green">
-                <strong>Signed copy</strong> — executed by <strong>{signerName}</strong> on{' '}
+                <strong>Signed copy</strong>, signed by <strong>{signerName}</strong> on{' '}
                 {new Date(signedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </p>
             </div>
@@ -208,12 +208,12 @@ export default function AgreementDocument({
 
           {/* Document body */}
           <div
-            className="agreement-doc px-10 pt-6 pb-10"
+            className="agreement-doc px-6 sm:px-10 pt-6 pb-10"
             dangerouslySetInnerHTML={{ __html: html }}
           />
 
           {/* Footer */}
-          <div className="border-t border-line-2 px-10 py-4 flex items-center justify-between bg-surface-2 rounded-b-sm">
+          <div className="border-t border-line-2 px-6 sm:px-10 py-4 flex flex-col sm:flex-row sm:items-center gap-1 justify-between bg-surface-2 rounded-b-sm">
             <p className="text-xs text-ink-3">Franchise Foundry Ltd · connect@franchisefoundry.co.uk</p>
             <p className="text-xs text-ink-3">Governed by the laws of England and Wales</p>
           </div>

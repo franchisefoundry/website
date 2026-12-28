@@ -3,6 +3,7 @@
  * always an explicit list of public columns, so nothing private (contacts,
  * notes) can reach the website or a visitor.
  */
+import { pickActiveBrand } from '@/lib/resolve-brand'
 import { isIntroduced } from '@/lib/introduced'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { parseQuery, type OffKey } from './parse.ts'
@@ -79,9 +80,10 @@ export async function planContextFor(
   }
 
   if (viewer.role === 'franchisor') {
-    const { data: fr } = await admin.from('franchisor_profiles')
-      .select('brand_name, category').eq('user_id', viewer.id)
-      .order('created_at', { ascending: true }).limit(1).maybeSingle()
+    const { data: brands } = await admin.from('franchisor_profiles')
+      .select('id, brand_name, category').eq('user_id', viewer.id).is('archived_at', null)
+      .order('created_at', { ascending: true })
+    const fr = await pickActiveBrand(brands ?? [])
     return {
       audience: 'franchisor',
       brand: use('brand') ? fr?.brand_name ?? null : null,

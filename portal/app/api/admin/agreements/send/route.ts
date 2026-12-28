@@ -62,14 +62,16 @@ export async function POST(req: NextRequest) {
 
   // Notify the franchisor (in-app always; email per their preference)
   if (fp?.user_id) {
+    // Name the brand: one owner can have several, each with its own agreement
+    const brand = fp.brand_name ? `${fp.brand_name} ` : ''
     await notify({
       userId: fp.user_id,
       event: 'agreement_ready',
-      title: reissue ? 'Your agreement has been updated' : 'Your agreement is ready to sign',
+      title: reissue ? `Your ${brand}agreement has been updated` : `Your ${brand}agreement is ready to sign`,
       body: reissue
-        ? 'An updated version of your Franchise Foundry agreement is ready to review and sign.'
-        : 'Your Franchise Foundry agreement is ready. Please review and sign it in the portal.',
-      link: '/franchisor/agreement',
+        ? `An updated version of your ${brand}agreement with Franchise Foundry is ready to review and sign.`
+        : `Your ${brand}agreement with Franchise Foundry is ready. Please review and sign it in the portal.`,
+      link: `/franchisor/agreement?brand=${franchisorProfileId}`,
     })
   }
 

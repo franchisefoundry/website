@@ -135,9 +135,9 @@ export async function POST(
         const { error: bellError } = await admin.from('notifications').insert({
           user_id: franchisor.user_id,
           type: 'candidate_matched',
-          title: 'New candidate matched to your brand',
+          title: `New candidate matched to ${franchisor.brand_name ?? 'your brand'}`,
           body: 'A new candidate has been assigned to you. Review them in your portal.',
-          link: '/franchisor/matches',
+          link: `/franchisor/matches?brand=${franchisor_id}`,
         })
         brandNotified = !bellError
 
@@ -152,6 +152,7 @@ export async function POST(
           await sendFranchisorMatchNotification({
             franchisorEmail: email,
             franchisorName: franchisorProfile?.full_name ?? franchisor.brand_name ?? 'there',
+            brandId: franchisor_id,
             brandName: franchisor.brand_name ?? 'your brand',
             matches: [{
               score: null,

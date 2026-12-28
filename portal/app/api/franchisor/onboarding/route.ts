@@ -3,6 +3,11 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notifyAdmins } from '@/lib/notifications'
 
+async function ownsBrand(admin: ReturnType<typeof createAdminClient>, userId: string, brandId: string) {
+  const { data } = await admin.from('franchisor_profiles').select('id').eq('id', brandId).eq('user_id', userId).maybeSingle()
+  return !!data
+}
+
 // ── Company (Section 5) upsert payload builder ───────────────────────────────
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function buildCompanyUpsert(userId: string, answers: Record<string, any>) {
@@ -167,6 +172,11 @@ export async function PATCH(request: NextRequest) {
     // Get or create franchisor profile
     let profileId = franchisorId as string | null
 
+    // An existing brand must be on this login
+    if (profileId && !(await ownsBrand(admin, user.id, profileId))) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
     if (!profileId) {
       const { data: newProfile, error: profileError } = await admin
         .from('franchisor_profiles')
@@ -241,6 +251,11 @@ export async function POST(request: NextRequest) {
 
     // Get or create franchisor profile
     let profileId = franchisorId as string | null
+
+    // An existing brand must be on this login
+    if (profileId && !(await ownsBrand(admin, user.id, profileId))) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
 
     if (!profileId) {
       const { data: newProfile, error: profileError } = await admin

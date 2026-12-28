@@ -144,11 +144,13 @@ export async function sendLeadConfirmationToFranchisee({
 export async function sendFranchisorMatchNotification({
   franchisorEmail,
   franchisorName,
+  brandId,
   brandName,
   matches,
 }: {
   franchisorEmail: string
   franchisorName: string
+  brandId: string
   brandName: string
   matches: Array<{
     score?: number | null
@@ -203,7 +205,7 @@ export async function sendFranchisorMatchNotification({
             <p style="color:#374151;line-height:1.7;margin:0 0 32px;">
               Our team will be in touch shortly to discuss introductions and next steps. You can also view your matches in your Franchise Foundry portal.
             </p>
-            <a href="${PORTAL_URL}/franchisor/matches"
+            <a href="${PORTAL_URL}/franchisor/matches?brand=${brandId}"
                style="background:#3a4a3a;color:white;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;display:inline-block;">
               View My Matches →
             </a>

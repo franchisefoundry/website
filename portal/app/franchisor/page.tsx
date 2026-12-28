@@ -1,28 +1,19 @@
 import { createClient } from '@/lib/supabase/server'
+import { resolveBrand } from '@/lib/resolve-brand'
 import { HomeAsk } from '@/components/foundry/HomeAsk'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { statusBadge } from '@/components/ui/badge'
 import { Ring } from '@/components/ui/Ring'
 import { CountUp } from '@/components/ui/CountUp'
 import Link from 'next/link'
-import { cookies } from 'next/headers'
 
 export default async function FranchisorDashboard() {
+  const { brandProfile } = await resolveBrand()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const admin = createAdminClient()
 
   const { data: profile } = await supabase.from('profiles').select('full_name, role').eq('id', user!.id).single()
-
-  const cookieStore = await cookies()
-  const previewAs    = profile?.role === 'admin'      ? cookieStore.get('ff_preview_as')?.value     : null
-  const activeBrandId = profile?.role === 'franchisor' ? cookieStore.get('ff_active_brand_id')?.value : null
-
-  const { data: brandProfile } = previewAs
-    ? await admin.from('franchisor_profiles').select('*').eq('id', previewAs).single()
-    : activeBrandId
-      ? await supabase.from('franchisor_profiles').select('*').eq('id', activeBrandId).single()
-      : await supabase.from('franchisor_profiles').select('*').eq('user_id', user!.id).order('created_at', { ascending: true }).limit(1).single()
 
   const firstName = profile?.full_name?.split(' ')[0] ?? 'there'
 

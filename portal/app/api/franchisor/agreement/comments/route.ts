@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOwnAgreement } from '@/lib/own-agreement'
 import { notifyAdmins } from '@/lib/notifications'
 
 export async function POST(req: NextRequest) {
@@ -15,27 +16,13 @@ export async function POST(req: NextRequest) {
     .single()
   if (profile?.role !== 'franchisor') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const { body, sectionRef } = await req.json()
+  const { agreementId, body, sectionRef } = await req.json()
   if (!body?.trim()) return NextResponse.json({ error: 'Comment body required' }, { status: 400 })
 
   const admin = createAdminClient()
 
-  // Get franchisor profile
-  const { data: fp } = await admin
-    .from('franchisor_profiles')
-    .select('id, brand_name')
-    .eq('user_id', user.id)
-    .single()
-  if (!fp) return NextResponse.json({ error: 'Franchisor profile not found' }, { status: 404 })
-
-  // Get the franchisor agreement
-  const { data: fa } = await admin
-    .from('franchisor_agreements')
-    .select('id, status')
-    .eq('franchisor_profile_id', fp.id)
-    .single()
-
-  if (!fa) return NextResponse.json({ error: 'No agreement found' }, { status: 404 })
+  const fa = await getOwnAgreement(admin, user.id, agreementId)
+  if (!fa) return NextResponse.json({ error: 'We couldn’t find that agreement. Refresh the page and try again.' }, { status: 404 })
   if (fa.status === 'signed') return NextResponse.json({ error: 'Cannot comment on a signed agreement' }, { status: 400 })
 
   const { data: comment, error } = await admin
@@ -51,7 +38,7 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const brandLabel = fp.brand_name || profile.full_name || profile.email || 'A franchisor'
+  const brandLabel = fa.franchisor_profiles.brand_name || profile.full_name || profile.email || 'A franchisor'
   await notifyAdmins({
     type: 'agreement_comment',
     title: 'Agreement comment',

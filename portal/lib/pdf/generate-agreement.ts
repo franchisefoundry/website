@@ -1,6 +1,7 @@
 import { PDFDocument, rgb, StandardFonts, PDFPage, PDFFont } from 'pdf-lib'
 
 interface SignatureData {
+  brandName: string | null
   signerName: string
   signerEmail: string
   signerIp: string
@@ -171,6 +172,8 @@ export async function generateAgreementPdf(data: SignatureData): Promise<Uint8Ar
 
   // Signature block
   const fields: [string, string][] = [
+    // Which brand this covers: one owner can sign for several. The font only has Latin characters.
+    ['On behalf of', (data.brandName ?? '').replace(/[^\x20-\x7E\xA0-\xFF]/g, '').trim() || 'Not named'],
     ['Signed by',   data.signerName],
     ['Email',       data.signerEmail],
     ['Date & time', new Date(data.signedAt).toLocaleString('en-GB', { timeZone: 'Europe/London' })],

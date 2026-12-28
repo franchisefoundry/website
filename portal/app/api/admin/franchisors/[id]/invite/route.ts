@@ -54,6 +54,9 @@ export async function POST(
       .update({ user_id: userId, contact_email: email, contact_name: name })
       .eq('id', id)
 
+    // Their sign-in may have been blocked when an earlier brand was removed
+    await admin.auth.admin.updateUserById(userId, { ban_duration: 'none' })
+
     // Drop the blank draft the DB trigger created for this new login, otherwise
     // the brand shows up twice and the franchisor lands on the empty one.
     await removeBlankDraftBrands(admin, userId, id)

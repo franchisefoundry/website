@@ -23,16 +23,19 @@ export async function POST(req: NextRequest) {
   await admin.from('messages').insert({ thread_type, thread_id, body: text, from_admin: true, sender_id: user.id })
 
   let recipientId: string | null = null
+  let brandName: string | null = null
   if (thread_type === 'introducer') recipientId = thread_id
   else {
     const table = thread_type === 'franchisee' ? 'franchisee_profiles' : 'franchisor_profiles'
-    const { data } = await admin.from(table).select('user_id').eq('id', thread_id).single()
+    const { data } = await admin.from(table).select(thread_type === 'franchisee' ? 'user_id' : 'user_id, brand_name').eq('id', thread_id).single()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     recipientId = (data as any)?.user_id ?? null
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    brandName = (data as any)?.brand_name ?? null
   }
   if (recipientId) {
     try {
-      await notify({ userId: recipientId, event: 'new_message', title: 'New message from Franchise Foundry', body: text.length > 140 ? `${text.slice(0, 140)}…` : text, link: `/${thread_type}/messages?c=team` })
+      await notify({ userId: recipientId, event: 'new_message', title: brandName ? `New message for ${brandName} from Franchise Foundry` : 'New message from Franchise Foundry', body: text.length > 140 ? `${text.slice(0, 140)}…` : text, link: `/${thread_type}/messages?c=team${thread_type === 'franchisor' ? `&brand=${thread_id}` : ''}` })
     } catch (e) { console.error('[messages] notify failed', e) }
   }
 

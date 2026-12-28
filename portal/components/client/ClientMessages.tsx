@@ -80,7 +80,7 @@ export async function ClientMessages({ params }: { params: { c?: string; to?: st
       <ConversationView title="Franchise Foundry team" subtitle="Replies reach the whole team" avatar={FF_AVATAR} backHref={`${base}?c=`}
         emptyText="No messages yet. Send the team a message to get started."
         messages={team.map(m => ({ id: m.id, body: m.body, mine: !m.from_admin, author: 'Franchise Foundry', at: m.created_at }))}
-        composer={<Composer kind="client" placeholder="Message the Franchise Foundry team…" />} />
+        composer={<Composer kind="client" payload={thread.threadType === 'franchisor' ? { brand_id: thread.threadId } : undefined} placeholder="Message the Franchise Foundry team…" />} />
     )
   } else if (active) {
     const msgs = await openConversation(active, thread.userId, admin)

@@ -25,6 +25,9 @@ interface Props {
     signer_name: string | null
     signed_pdf_path: string | null
   } | null
+  brandName: string | null
+  /** False when the team is previewing: only the brand can sign or comment. */
+  canAct: boolean
   agreementContent: string
   agreementTitle: string
   agreementVersion: number
@@ -34,6 +37,8 @@ interface Props {
 
 export default function AgreementView({
   franchisorAgreement: fa,
+  brandName,
+  canAct,
   agreementContent,
   agreementTitle,
   agreementVersion,
@@ -54,11 +59,11 @@ export default function AgreementView({
   const [submittingComment, setSubmittingComment] = useState(false)
 
   async function handleSign() {
-    if (!signerName.trim() || !consent) return
+    if (!fa || !signerName.trim() || !consent) return
     setSigning(true)
     try {
       const res = await fetch('/api/franchisor/agreement/sign', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ signerName }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agreementId: fa.id, signerName }),
       })
       const d = await res.json()
       if (!res.ok) { alert(d.error ?? 'Failed to sign'); return }
@@ -67,11 +72,11 @@ export default function AgreementView({
   }
 
   async function handleComment() {
-    if (!commentBody.trim()) return
+    if (!fa || !commentBody.trim()) return
     setSubmittingComment(true)
     try {
       const res = await fetch('/api/franchisor/agreement/comments', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: commentBody, sectionRef: commentSection }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agreementId: fa.id, body: commentBody, sectionRef: commentSection }),
       })
       const d = await res.json()
       if (!res.ok) { alert(d.error ?? 'Failed to submit comment'); return }
@@ -85,7 +90,7 @@ export default function AgreementView({
         <div className="w-14 h-14 rounded-full bg-surface-2 flex items-center justify-center mb-4">
           <svg className="w-7 h-7 text-ink-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
         </div>
-        <p className="text-ink font-medium">Your agreement hasn&apos;t been sent yet</p>
+        <p className="text-ink font-medium">{brandName ? `The agreement for ${brandName}` : 'Your agreement'} hasn&apos;t been sent yet</p>
         <p className="text-ink-3 text-sm mt-1">We&apos;ll notify you when it&apos;s ready to review and sign.</p>
       </div>
     )
@@ -95,21 +100,21 @@ export default function AgreementView({
     <div className="space-y-6">
       {/* Status banner */}
       {signed ? (
-        <div className="flex items-start gap-3 bg-ff-green-soft border border-ff-green/20 rounded-2xl px-5 py-4">
+        <div className="flex flex-wrap items-start gap-3 bg-ff-green-soft border border-ff-green/20 rounded-2xl px-5 py-4">
           <span className="w-8 h-8 rounded-full bg-ff-green text-white flex items-center justify-center flex-shrink-0 mt-0.5"><CheckIcon className="w-4 h-4" /></span>
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <p className="font-semibold text-ff-green">Agreement signed</p>
             <p className="text-sm text-ff-green mt-0.5">Signed by <strong>{signedName}</strong> on {fa.signed_at ? new Date(fa.signed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'recently'}.</p>
           </div>
-          {fa.signed_pdf_path && <a href="/api/franchisor/agreement/download" className="text-sm text-ff-green font-medium hover:underline whitespace-nowrap">Download PDF</a>}
+          {canAct && fa.signed_pdf_path && <a href={`/api/franchisor/agreement/download?id=${fa.id}`} className="text-sm text-ff-green font-medium hover:underline whitespace-nowrap">Download PDF</a>}
         </div>
       ) : (
-        <div className="flex items-start gap-3 bg-ff-gold-soft border border-[#e6cfa6] rounded-2xl px-5 py-4">
+        <div className="flex flex-col sm:flex-row items-start gap-3 bg-ff-gold-soft border border-[#e6cfa6] rounded-2xl px-5 py-4">
           <div className="flex-1">
             <p className="font-semibold text-ff-gold-ink">Awaiting your signature</p>
             <p className="text-sm text-ink-2 mt-0.5">Read the agreement in the <strong>Document</strong> tab. Questions about a clause? Raise them under <strong>Comments &amp; queries</strong>. When you&apos;re ready, sign.</p>
           </div>
-          <button onClick={() => setShowSignModal(true)} className="bg-gradient-to-br from-ff-gold to-[#dcae6b] text-ff-green-deep text-sm font-semibold px-4 py-2 rounded-xl shadow-[0_6px_16px_rgba(200,146,74,0.35)] hover:-translate-y-0.5 transition-transform whitespace-nowrap">Sign agreement</button>
+          {canAct && <button onClick={() => setShowSignModal(true)} className="bg-gradient-to-br from-ff-gold to-[#dcae6b] text-ff-green-deep text-sm font-semibold px-4 py-2 rounded-xl shadow-[0_6px_16px_rgba(200,146,74,0.35)] hover:-translate-y-0.5 transition-transform whitespace-nowrap">Sign agreement</button>}
         </div>
       )}
 
@@ -127,7 +132,7 @@ export default function AgreementView({
         <AgreementDocument title={agreementTitle} version={agreementVersion} content={agreementContent} signed={signed} signedAt={fa?.signed_at} signerName={signedName || fa?.signer_name} />
       ) : (
         <div className="space-y-4">
-          {!signed ? (
+          {!signed ? canAct && (
             <>
               <p className="text-sm text-ink-3">Have a question about a specific clause? Leave a comment and we&apos;ll come back to you before you sign.</p>
               <div className="bg-surface rounded-2xl border border-line p-4 space-y-3">
@@ -169,7 +174,7 @@ export default function AgreementView({
       {showSignModal && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setShowSignModal(false)}>
           <div className="bg-surface rounded-2xl shadow-xl w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-ink mb-1">Sign agreement</h3>
+            <h3 className="text-lg font-semibold text-ink mb-1 break-words">Sign agreement{brandName ? ` for ${brandName}` : ''}</h3>
             <p className="text-sm text-ink-3 mb-5">By typing your full legal name and clicking <strong>Sign</strong>, you confirm you have read the agreement and agree to be bound by its terms.</p>
             <div className="space-y-4">
               <div>

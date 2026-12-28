@@ -20,16 +20,19 @@ export async function GET() {
       .select('id, full_name, email, role')
       .in('role', ['franchisee', 'franchisor', 'introducer'])
       .is('archived_at', null),
-    admin.from('franchisor_profiles').select('user_id, brand_name').is('archived_at', null),
+    admin.from('franchisor_profiles').select('user_id, brand_name').is('archived_at', null).order('created_at'),
   ])
 
   // Brand names are friendlier than the contact's name for franchisors.
-  const brandByUser = new Map((brands ?? []).filter(b => b.user_id).map(b => [b.user_id, b.brand_name]))
+  const brandsByUser = new Map<string, string[]>()
+  for (const b of brands ?? []) {
+    if (b.user_id && b.brand_name) brandsByUser.set(b.user_id, [...(brandsByUser.get(b.user_id) ?? []), b.brand_name])
+  }
 
   const accounts = (profiles ?? []).map(p => ({
     id: p.id,
     role: p.role,
-    name: (p.role === 'franchisor' ? brandByUser.get(p.id) : null) || p.full_name || p.email || 'Account',
+    name: (p.role === 'franchisor' ? brandsByUser.get(p.id)?.join(', ') : null) || p.full_name || p.email || 'Account',
     email: p.email,
   })).sort((a, b) => a.name.localeCompare(b.name))
 

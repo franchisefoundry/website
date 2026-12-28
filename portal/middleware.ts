@@ -85,7 +85,10 @@ export async function middleware(request: NextRequest) {
   if (error || !user) {
     const loginUrl = request.nextUrl.clone()
     loginUrl.pathname = '/login'
-    if (pathname !== '/') loginUrl.searchParams.set('next', pathname)
+    if (pathname !== '/') {
+      loginUrl.search = ''
+      loginUrl.searchParams.set('next', pathname + request.nextUrl.search)
+    }
     return NextResponse.redirect(loginUrl)
   }
 
@@ -154,6 +157,18 @@ export async function middleware(request: NextRequest) {
     if (!hasAnyActive) {
       return NextResponse.redirect(new URL('/franchisor/pending', request.url))
     }
+  }
+
+  // Links in notices carry ?brand=<id>. Switch an owner with several brands to that
+  // one, then drop it from the address. pickActiveBrand() ignores ids that aren't theirs.
+  const brand = request.nextUrl.searchParams.get('brand')
+  if (role === 'franchisor' && pathname.startsWith('/franchisor') && brand && /^[0-9a-f-]{36}$/i.test(brand)) {
+    const url = request.nextUrl.clone()
+    url.searchParams.delete('brand')
+    const res = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach(c => res.cookies.set(c))
+    res.cookies.set('ff_active_brand_id', brand, { path: '/', maxAge: 2592000, sameSite: 'lax' })
+    return res
   }
 
   return supabaseResponse

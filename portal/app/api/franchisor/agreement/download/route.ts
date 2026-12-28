@@ -1,8 +1,9 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOwnAgreement } from '@/lib/own-agreement'
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -12,19 +13,7 @@ export async function GET() {
 
   const admin = createAdminClient()
 
-  const { data: fp } = await admin
-    .from('franchisor_profiles')
-    .select('id')
-    .eq('user_id', user.id)
-    .single()
-  if (!fp) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  const { data: fa } = await admin
-    .from('franchisor_agreements')
-    .select('signed_pdf_path, status, signer_name, signed_at, agreements(title)')
-    .eq('franchisor_profile_id', fp.id)
-    .single()
-
+  const fa = await getOwnAgreement(admin, user.id, req.nextUrl.searchParams.get('id'))
   if (!fa || fa.status !== 'signed' || !fa.signed_pdf_path) {
     return NextResponse.json({ error: 'No signed agreement available' }, { status: 404 })
   }
@@ -36,8 +25,9 @@ export async function GET() {
   if (error || !fileData) return NextResponse.json({ error: 'File not found' }, { status: 404 })
 
   const buffer = await fileData.arrayBuffer()
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const title = ((fa as any).agreements?.title ?? 'Franchise Agreement').replace(/\s+/g, '-')
+  // The brand name keeps an owner's downloads apart. Header values must stay plain ASCII.
+  const title = [fa.franchisor_profiles.brand_name, fa.agreements?.title ?? 'Franchise Agreement']
+    .filter(Boolean).join('-').replace(/[^a-zA-Z0-9]+/g, '-')
 
   return new NextResponse(buffer, {
     headers: {
