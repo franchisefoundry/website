@@ -80,7 +80,7 @@ export function useLeadForm(quizData: QuizData, callQuestions: string[] = []) {
 
   async function handleSubmit() {
     if (!form.full_name.trim()) { fail('full_name', 'Please enter your full name.'); return }
-    if (!form.email.trim() || !form.email.includes('@')) { fail('email', 'Please enter a valid email address.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { fail('email', 'Please enter a valid email address.'); return }
     if (!form.phone.trim()) { fail('phone', 'Please enter your phone number.'); return }
     if (!isValidPhone(form.phone)) { fail('phone', 'Please enter a valid phone number (e.g. 07700 900123).'); return }
     if (!terms) { fail('terms', 'Please agree to the Terms of Engagement to continue.'); return }
@@ -126,8 +126,8 @@ export function useLeadForm(quizData: QuizData, callQuestions: string[] = []) {
 
       if (!res.ok) { setError(json.error ?? `Something went wrong (${res.status}).`); setLoading(false); return }
       setDone(true)
-    } catch (err) {
-      setError(`Request failed: ${err instanceof Error ? err.message : 'Please try again.'}`)
+    } catch {
+      setError('We couldn’t send that. Check your connection and try again. Your details are still here.')
       setLoading(false)
     }
   }

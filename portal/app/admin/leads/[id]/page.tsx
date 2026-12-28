@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/page-header'
 import { scoreLabel, scoreColour } from '@/lib/matching'
 import type { Lead, LeadMatch } from '@/lib/supabase/types'
 import LeadActions from './LeadActions'
+import { budgetInK } from '@/lib/utils'
 import DeleteLeadButton from '../DeleteLeadButton'
 import NotifyFranchisorButton from './NotifyFranchisorButton'
 
@@ -97,9 +98,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           <div className="bg-white rounded-2xl border border-line p-5">
             <h3 className="text-xs font-semibold text-ink-3 uppercase tracking-wider mb-3">Budget</h3>
             <p className="text-ink text-sm font-medium">
-              {typedLead.investment_min && typedLead.investment_max
-                ? `£${typedLead.investment_min.toLocaleString()} – £${typedLead.investment_max.toLocaleString()}`
-                : '—'}
+              {budgetInK(typedLead.investment_min, typedLead.investment_max) ?? '—'}
             </p>
           </div>
 

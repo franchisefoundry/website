@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { SECTORS } from '@/lib/supabase/types'
+import { budgetInK } from '@/lib/utils'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -317,9 +318,7 @@ export default function LeadsClient({ leads }: { leads: Lead[] }) {
                   </td>
                   <td className="px-4 py-3 text-ink-3 hidden sm:table-cell">{lead.location ?? '—'}</td>
                   <td className="px-4 py-3 text-ink-3 hidden md:table-cell">
-                    {lead.investment_min && lead.investment_max
-                      ? `£${(lead.investment_min/1000).toFixed(0)}k – £${(lead.investment_max/1000).toFixed(0)}k`
-                      : '—'}
+                    {budgetInK(lead.investment_min, lead.investment_max) ?? '—'}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLOURS[lead.status] ?? 'bg-surface-2 text-ink-3'}`}>

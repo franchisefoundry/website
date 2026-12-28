@@ -13,6 +13,13 @@ export function formatInvestmentRange(min: number | null, max: number | null): s
   return `${formatCurrency(min)} – ${formatCurrency(max)}`
 }
 
+/** "£50k – £100k", or "Under £50k" when the range starts at nothing. Null when no budget was given. */
+export function budgetInK(min: number | null | undefined, max: number | null | undefined): string | null {
+  if (!max) return null
+  const k = (n: number) => `£${Math.round(n / 1000)}k`
+  return min ? `${k(min)} – ${k(max)}` : `Under ${k(max)}`
+}
+
 export function timeAgo(dateStr: string | null | undefined): string {
   if (!dateStr) return 'Never'
   const diff = Date.now() - new Date(dateStr).getTime()
