@@ -7,7 +7,7 @@ import { notify } from '@/lib/notifications'
  * POST /api/admin/matches/[id]/reveal  { revealed: boolean }
  * Sets reveal-gating (matches.franchisor_revealed) AND, when revealing, notifies
  * the brand that a new candidate is visible to them. No name: candidates stay
- * confidential to the brand until the introduction.
+ * confidential to the brand until the introduction. `notified` says whether they were told.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -25,14 +25,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     .select('franchisor_profiles(user_id, brand_name)')
     .eq('id', id).single()
 
-  await admin.from('matches').update({ franchisor_revealed: !!revealed }).eq('id', id)
+  if (!match) return NextResponse.json({ error: 'Match not found' }, { status: 404 })
+
+  const { error } = await admin.from('matches').update({ franchisor_revealed: !!revealed }).eq('id', id)
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  let notified = false
 
   if (revealed) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const fr = (match as any)?.franchisor_profiles
+    const fr = (match as any).franchisor_profiles
     if (fr?.user_id) {
       try {
-        await notify({
+        notified = await notify({
           userId: fr.user_id,
           event: 'candidate_matched',
           title: 'New candidate matched',
@@ -43,5 +48,5 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
   }
 
-  return NextResponse.json({ success: true })
+  return NextResponse.json({ success: true, notified })
 }

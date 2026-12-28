@@ -12,13 +12,12 @@ export async function POST(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-  // Verify the caller is a franchisor and owns the match
-  const { data: brandProfile } = await supabase
+  // Every brand this person owns: one login can have several.
+  const { data: brands } = await supabase
     .from('franchisor_profiles')
-    .select('id')
+    .select('id, brand_name')
     .eq('user_id', user.id)
-    .single()
-  if (!brandProfile) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (!brands?.length) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { action } = await request.json() // 'interested' | 'pass'
   if (!['interested', 'pass'].includes(action)) {
@@ -27,12 +26,12 @@ export async function POST(
 
   const admin = createAdminClient()
 
-  // Confirm the match belongs to this franchisor before updating
+  // Confirm the match belongs to one of their brands before updating
   const { data: match } = await admin
     .from('matches')
     .select('id, franchisor_id, franchisee_id')
     .eq('id', matchId)
-    .eq('franchisor_id', brandProfile.id)
+    .in('franchisor_id', brands.map(b => b.id))
     .single()
   if (!match) return NextResponse.json({ error: 'Match not found' }, { status: 404 })
 
@@ -48,11 +47,7 @@ export async function POST(
   // follow up and arrange the intro. Non-fatal — the response already succeeded.
   if (action === 'interested') {
     try {
-      const { data: brand } = await admin
-        .from('franchisor_profiles')
-        .select('brand_name')
-        .eq('id', brandProfile.id)
-        .single()
+      const brand = brands.find(b => b.id === match.franchisor_id)
 
       const { data: fe } = await admin
         .from('franchisee_profiles')

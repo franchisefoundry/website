@@ -15,14 +15,18 @@ export default function RevealToggle({ matchId, revealed }: { matchId: string; r
 
   async function toggle() {
     const next = !on
-    setOn(next)
     setSaving(true)
-    await fetch(`/api/admin/matches/${matchId}/reveal`, {
+    const res = await fetch(`/api/admin/matches/${matchId}/reveal`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ revealed: next }),
-    }).catch(() => {})
+    }).catch(() => null)
+    const data = await res?.json().catch(() => null)
     setSaving(false)
-    toast(next ? 'Revealed — brand notified' : 'Hidden from brand')
+    if (!res?.ok) return toast('That didn’t save. Nothing has changed, so please try again.', 'error')
+    setOn(next)
+    if (!next) toast('Hidden from brand')
+    else if (data?.notified) toast('Revealed, and the brand has been told')
+    else toast('Revealed, but the brand hasn’t been told. Get in touch with them yourself.', 'error')
   }
 
   return (

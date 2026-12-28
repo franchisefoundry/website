@@ -18,18 +18,21 @@ interface NotifyArgs {
  * - Always inserts an in-app notification (the bell is always-on).
  * - Sends an email only if the user's saved preference (or the event default)
  *   allows it. Email failures never block the in-app delivery.
+ * Returns whether the in-app notification was saved.
  */
-export async function notify({ userId, event, title, body, link }: NotifyArgs) {
+export async function notify({ userId, event, title, body, link }: NotifyArgs): Promise<boolean> {
   const admin = createAdminClient()
 
   // 1. In-app (always)
-  await admin.from('notifications').insert({
+  const { error } = await admin.from('notifications').insert({
     user_id: userId,
     type: event,
     title,
     body: body ?? null,
     link: link ?? null,
   })
+  if (error) console.error('[notify] in-app insert failed for', event, '-', error.message)
+  const saved = !error
 
   // 2. Email + push (each gated by its own preference)
   const { data: profile } = await admin
@@ -38,7 +41,7 @@ export async function notify({ userId, event, title, body, link }: NotifyArgs) {
     .eq('id', userId)
     .single()
 
-  if (!profile) return
+  if (!profile) return saved
 
   // Push — never blocks email; no-ops if the user has no devices or push is
   // unconfigured. Separate toggle from email (profiles.push_prefs).
@@ -50,7 +53,7 @@ export async function notify({ userId, event, title, body, link }: NotifyArgs) {
     }
   }
 
-  if (!profile.email) return
+  if (!profile.email) return saved
 
   if (shouldEmail(profile.notification_prefs as Record<string, boolean> | null, event)) {
     try {
@@ -65,6 +68,8 @@ export async function notify({ userId, event, title, body, link }: NotifyArgs) {
       console.error('[notify] email failed for', event, '-', err)
     }
   }
+
+  return saved
 }
 
 /**

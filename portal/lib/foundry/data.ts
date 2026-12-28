@@ -3,6 +3,7 @@
  * always an explicit list of public columns, so nothing private (contacts,
  * notes) can reach the website or a visitor.
  */
+import { isIntroduced } from '@/lib/introduced'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { parseQuery, type OffKey } from './parse.ts'
 import type { Stage } from './taxonomy.ts'
@@ -52,14 +53,18 @@ export async function planContextFor(
 
   if (viewer.role === 'franchisee') {
     const { data: fp } = await admin.from('franchisee_profiles')
-      .select('investment_max, preferred_locations, pipeline_stage, assigned_franchisor_id')
+      .select('id, investment_max, preferred_locations, pipeline_stage, assigned_franchisor_id')
       .eq('user_id', viewer.id).maybeSingle()
     let brand: string | null = null
     let sector: PlanContext['sector'] = null
     if (fp?.assigned_franchisor_id) {
-      const { data: fr } = await admin.from('franchisor_profiles')
-        .select('brand_name, category').eq('id', fp.assigned_franchisor_id).maybeSingle()
-      brand = fr?.brand_name ?? null
+      const [{ data: fr }, { data: match }] = await Promise.all([
+        admin.from('franchisor_profiles')
+          .select('brand_name, category').eq('id', fp.assigned_franchisor_id).maybeSingle(),
+        admin.from('matches')
+          .select('status, pipeline_stage').eq('franchisee_id', fp.id).eq('franchisor_id', fp.assigned_franchisor_id).maybeSingle(),
+      ])
+      brand = isIntroduced(match) ? fr?.brand_name ?? null : null
       sector = fr?.category ? parseQuery(fr.category).sector : null
     }
     const location = (fp?.preferred_locations as string[] | null)?.[0] ?? null

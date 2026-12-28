@@ -32,18 +32,23 @@ const config: Config = {
           900: '#1b211a',
           950: '#121711',
         },
-        // Phase 0 design tokens (map to CSS variables in globals.css)
-        ground:    'var(--ff-ground)',
-        surface:   'var(--ff-surface)',
-        'surface-2': 'var(--ff-surface-2)',
-        ink:       'var(--ff-ink)',
-        'ink-2':   'var(--ff-ink-2)',
-        'ink-3':   'var(--ff-ink-3)',
-        line:      'var(--ff-border)',
-        'line-2':  'var(--ff-border-2)',
-        'ff-green': 'var(--ff-green)',
-        'ff-gold':  'var(--ff-gold)',
-        'ff-gold-ink': 'var(--ff-gold-ink)',
+        // Design tokens. globals.css reads its --ff-* variables from here. These must
+        // be plain hex: Tailwind can't make a tint like bg-ff-green/10 from a var().
+        ground:    '#f4f5f0',  // warm off-white app background
+        surface:   '#ffffff',  // cards, panels
+        'surface-2': '#fafbf7',  // subtle inset
+        ink:       '#1b211a',  // primary text (green-black)
+        'ink-2':   '#59615a',  // secondary text
+        'ink-3':   '#8a918a',  // faint text / captions
+        line:      '#e3e6df',  // hairline borders
+        'line-2':  '#eceee8',  // softer dividers
+        'ff-green': '#3a4a3a',
+        'ff-green-deep': '#2b382b',
+        'ff-green-soft': '#eef3ee',
+        'ff-gold':  '#c8924a',  // accent
+        'ff-gold-ink': '#a2762f',  // accent text on light
+        'ff-gold-soft': '#f2e9d8',
+        'ff-gold-light': '#e8c9a0',
       },
       fontFamily: {
         sans: ['Sora', 'system-ui', 'sans-serif'],
