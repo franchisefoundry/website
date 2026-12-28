@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Franchise Foundry Portal',
+  title: 'Privacy Policy | Franchise Foundry',
   description: 'How Franchise Foundry collects, uses and protects your personal data.',
 }
 
-const LAST_UPDATED = '14 June 2026'
+const LAST_UPDATED = '28 December 2026'
 const CONTACT_EMAIL = 'connect@franchisefoundry.co.uk'
 const COMPANY_NAME = 'Franchise Foundry Ltd'
 
@@ -16,12 +16,13 @@ export default function PrivacyPolicyPage() {
       <h1 style={{ fontSize: '2rem', fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>Privacy Policy</h1>
       <p style={{ color: '#475569', marginBottom: 40 }}>
         This policy explains how {COMPANY_NAME} (&quot;Franchise Foundry&quot;, &quot;we&quot;, &quot;us&quot;) collects, uses and
-        protects personal data when you use the Franchise Foundry Partner Portal.
+        protects personal data when you use our website, franchisefoundry.co.uk, or the Franchise Foundry portal,
+        including when you answer the matching questions or send us a form.
       </p>
 
       <Section title="1. Who we are">
         <p>
-          {COMPANY_NAME} is the data controller for personal data processed through this portal.
+          {COMPANY_NAME} is the data controller for personal data collected through our website and portal.
           We are registered in England and Wales. For any data protection queries, please contact
           us at <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: '#3a4a3a', fontWeight: 500 }}>{CONTACT_EMAIL}</a>.
         </p>
@@ -32,8 +33,9 @@ export default function PrivacyPolicyPage() {
         <ul>
           <li><strong>Identity data:</strong> full name, email address, phone number</li>
           <li><strong>Profile data:</strong> financial background, investment capacity, location, employment history, lifestyle preferences (provided by franchisee applicants during registration)</li>
+          <li><strong>Enquiry data:</strong> what you tell us when you fill in a form on the website or answer the matching questions</li>
           <li><strong>Business data:</strong> brand details, investment ranges, franchise model information (provided by franchisors)</li>
-          <li><strong>Usage data:</strong> log-in times, pages visited, actions taken within the portal (collected automatically)</li>
+          <li><strong>Usage data:</strong> when you sign in, from which country and on what kind of device, and attempts to open pages that aren&apos;t yours. We also record when someone opens a candidate&apos;s details, and who it was (collected automatically)</li>
           <li><strong>Communications data:</strong> notes and messages exchanged through the portal</li>
           <li><strong>Technical data:</strong> IP address, browser type, device identifiers (collected automatically for security purposes)</li>
         </ul>
@@ -72,7 +74,7 @@ export default function PrivacyPolicyPage() {
         <ul>
           <li><strong>Matched franchise brands:</strong> when you are matched with a franchisor, relevant profile information (name, location, investment capacity, background summary) is shared with that brand.</li>
           <li><strong>Introducers:</strong> if you were referred by an introducer partner, they may receive limited status updates about your application.</li>
-          <li><strong>Technology providers:</strong> we use Supabase (database and authentication), Resend (transactional email), and Netlify (hosting). All are GDPR-compliant processors under appropriate data processing agreements.</li>
+          <li><strong>Technology providers:</strong> Supabase (database and sign-in), Netlify (hosting and website forms) and Resend (email). They only use your data to run these services for us.</li>
           <li><strong>Legal requirements:</strong> we may disclose data if required to do so by law or by a court or regulatory authority.</li>
         </ul>
         <p>We do <strong>not</strong> sell your personal data to third parties.</p>
@@ -96,7 +98,7 @@ export default function PrivacyPolicyPage() {
           <li><strong>Active accounts:</strong> for as long as your account is active</li>
           <li><strong>Inactive accounts:</strong> data is reviewed after 24 months of inactivity and deleted if there is no ongoing business relationship</li>
           <li><strong>Signed agreements:</strong> retained for 7 years to comply with legal obligations</li>
-          <li><strong>Security logs:</strong> retained for 12 months</li>
+          <li><strong>Security records:</strong> sign-ins and who opened whose details, retained for 12 months</li>
         </ul>
       </Section>
 
@@ -114,7 +116,11 @@ export default function PrivacyPolicyPage() {
         <p>
           To exercise any of these rights, email us at{' '}
           <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: '#3a4a3a', fontWeight: 500 }}>{CONTACT_EMAIL}</a> with
-          the subject line &quot;Data Subject Request&quot;. We will respond within 30 days.
+          the subject line &quot;Data Subject Request&quot;. We will respond within one month.
+        </p>
+        <p>
+          <strong>Not happy with how we&apos;ve used your data?</strong> Email us at the same address with the subject
+          line &quot;Data complaint&quot;. We&apos;ll confirm we have it within 30 days, look into it, and tell you what we found.
         </p>
         <p>
           You also have the right to lodge a complaint with the{' '}
@@ -126,9 +132,13 @@ export default function PrivacyPolicyPage() {
 
       <Section title="8. Security">
         <p>
-          We implement appropriate technical and organisational measures to protect your personal data,
-          including encrypted connections (HTTPS), access controls, session timeout, and regular
-          security reviews. All data is stored in the UK/EEA on Supabase infrastructure.
+          We protect your data with encrypted connections (HTTPS), limits on who can see what, a record of who opens
+          candidates&apos; details, daily security checks, and automatic sign-out when you&apos;re inactive.
+        </p>
+        <p>
+          Our database, which holds portal accounts and matching enquiries, is in Ireland. Netlify and Resend also
+          handle data in the United States. When your data leaves the UK, we rely on the protections UK law allows,
+          such as the UK-US data bridge or standard contract terms. Email us if you want to know which one applies.
         </p>
       </Section>
 

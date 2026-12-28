@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordView } from '@/lib/security/record'
 import { notFound } from 'next/navigation'
 import { Avatar } from '@/components/ui/Avatar'
 import { statusBadge } from '@/components/ui/badge'
@@ -31,6 +32,7 @@ export default async function FranchiseeModal({ params }: Props) {
   ])
 
   if (!fe) notFound()
+  await recordView('candidate', [id])
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const profile = fe.profiles as any

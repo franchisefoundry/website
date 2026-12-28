@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordDenied } from '@/lib/security/record'
 import { issueInvite, inviteUrl } from '@/lib/supabase/issue-invite'
 
 export async function POST(
@@ -40,6 +41,7 @@ export async function POST(
   if (createError) {
     // An invite link signs its holder in, so agents only get one for a brand new account.
     if (createError.message.toLowerCase().includes('already')) {
+      await recordDenied(user.id, `invite for existing account, lead ${id}`)
       return NextResponse.json(
         { error: 'We already know this person. Message the Franchise Foundry team and we’ll sort their invite.' },
         { status: 409 },

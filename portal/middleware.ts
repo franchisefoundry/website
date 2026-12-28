@@ -1,8 +1,35 @@
 import { createServerClient } from '@supabase/ssr'
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
+import { alarmSecret, deviceName, portalClosed, securityGate, sessionIdOf } from '@/lib/security/gate'
 
-export async function middleware(request: NextRequest) {
+/** Where Netlify says the request came from. Missing when run anywhere else. */
+function countryOf(): string | null {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (globalThis as any).Netlify?.context?.geo?.country?.code ?? null
+}
+
+function closedResponse(request: NextRequest) {
+  return request.nextUrl.pathname.startsWith('/api/')
+    ? NextResponse.json({ error: 'The portal is closed for now. Email connect@franchisefoundry.co.uk if you need us.' }, { status: 503 })
+    : NextResponse.redirect(new URL('/closed', request.url))
+}
+
+function lockedResponse(request: NextRequest) {
+  return request.nextUrl.pathname.startsWith('/api/')
+    ? NextResponse.json({ error: 'This account is locked. Email connect@franchisefoundry.co.uk.' }, { status: 403 })
+    : NextResponse.redirect(new URL('/login?reason=locked', request.url))
+}
+
+// Public pages that also stop when an admin closes the portal. Signing in,
+// password resets, the privacy policy and scheduled jobs keep working.
+const STOPS_WHEN_CLOSED = ['/get-matched', '/setup-account', '/invite', '/api/leads', '/api/foundry', '/api/auth/invite']
+
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl
+
+  if (STOPS_WHEN_CLOSED.some(p => pathname.startsWith(p)) && await portalClosed()) {
+    return closedResponse(request)
+  }
 
   // Capture an agent referral code on the matching platform and persist it as a
   // cookie so /api/leads can attribute the lead when the visitor later unlocks.
@@ -31,6 +58,8 @@ export async function middleware(request: NextRequest) {
     '/auth/confirm',
     '/auth/reset-password',
     '/get-matched',
+    '/closed',                    // shown while the portal is closed
+    '/api/security/',             // sends alarms: authorised inside the route
     '/privacy',                   // privacy policy: linked from the website and the matching consent box
     '/api/leads',
     '/api/foundry',              // Foundry search API — gated by FOUNDRY_MODE inside each route
@@ -89,12 +118,34 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  // Look up role + setup status
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, setup_complete')
-    .eq('id', user.id)
-    .single()
+  // Look up role + setup status, and pass through the security gate
+  const { data: { session } } = await supabase.auth.getSession()
+  const who = {
+    userId: user.id,
+    sessionId: sessionIdOf(session?.access_token),
+    country: countryOf(),
+    device: deviceName(request.headers.get('user-agent') ?? ''),
+  }
+  const sendAlarm = async () => {
+    await fetch(new URL('/api/security/alarms', request.url), {
+      method: 'POST', headers: { authorization: `Bearer ${await alarmSecret()}` },
+    }).catch(err => console.error('[security] alarm not sent', err))
+  }
+  const [{ data: profile }, gate] = await Promise.all([
+    supabase.from('profiles').select('role, setup_complete').eq('id', user.id).single(),
+    securityGate(who),
+  ])
+  if (gate.alarm) event.waitUntil(sendAlarm())
+  if (gate.locked) return lockedResponse(request)
+  if (gate.closed && profile?.role !== 'admin') return closedResponse(request)
+
+  // Someone asked for a part of the portal that isn't theirs. Keep a note, and
+  // lock the account if they keep trying.
+  const turnAway = async (response: NextResponse) => {
+    const after = await securityGate({ ...who, denied: pathname })
+    if (after.alarm) event.waitUntil(sendAlarm())
+    return after.locked ? lockedResponse(request) : response
+  }
 
   // No profile yet — send to setup
   if (!profile) {
@@ -114,17 +165,20 @@ export async function middleware(request: NextRequest) {
   }
 
   // Portal boundary enforcement (admins can preview any portal)
+  if (pathname.startsWith('/api/admin') && role !== 'admin') {
+    return turnAway(NextResponse.json({ error: 'Forbidden' }, { status: 403 }))
+  }
   if (pathname.startsWith('/admin') && role !== 'admin') {
-    return NextResponse.redirect(new URL(`/${role}`, request.url))
+    return turnAway(NextResponse.redirect(new URL(`/${role}`, request.url)))
   }
   if (pathname.startsWith('/franchisee') && role !== 'franchisee' && role !== 'admin') {
-    return NextResponse.redirect(new URL(`/${role}`, request.url))
+    return turnAway(NextResponse.redirect(new URL(`/${role}`, request.url)))
   }
   if (pathname.startsWith('/franchisor') && role !== 'franchisor' && role !== 'admin') {
-    return NextResponse.redirect(new URL(`/${role}`, request.url))
+    return turnAway(NextResponse.redirect(new URL(`/${role}`, request.url)))
   }
   if (pathname.startsWith('/introducer') && role !== 'introducer' && role !== 'admin') {
-    return NextResponse.redirect(new URL(`/${role}`, request.url))
+    return turnAway(NextResponse.redirect(new URL(`/${role}`, request.url)))
   }
 
   // ── Franchisor access gates ───────────────────────────────────────────────

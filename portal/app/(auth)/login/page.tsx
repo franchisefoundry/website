@@ -31,7 +31,9 @@ function LoginForm() {
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
-      setError('Incorrect email or password.')
+      setError(error.code === 'user_banned'
+        ? 'This account can’t sign in at the moment. Email connect@franchisefoundry.co.uk and we’ll sort it.'
+        : 'Incorrect email or password.')
       setLoading(false)
       return
     }
@@ -118,7 +120,11 @@ function LoginForm() {
         <div className="h-1.5 bg-gradient-to-r from-brand-gold to-brand-gold-light" />
         <div className="p-8">
         <h1 className="text-xl font-semibold text-slate-900 mb-1">Sign in</h1>
-        {reason === 'idle' ? (
+        {reason === 'locked' ? (
+          <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-6">
+            We&apos;ve locked this account to be safe. Email connect@franchisefoundry.co.uk and we&apos;ll sort it.
+          </p>
+        ) : reason === 'idle' ? (
           <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-6">
             You were signed out due to inactivity.
           </p>
