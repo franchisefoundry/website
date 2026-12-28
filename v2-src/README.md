@@ -18,4 +18,5 @@ The source for franchisefoundry.co.uk. It replaced the old hand-written pages; t
 - Start matching links on a guide carry `from=<slug>`, so the matcher can say "You started from Coffee". The names are in `GUIDES` in `portal/app/(public)/get-matched/quiz.ts`: add a new guide there too.
 - `v2/assets/`: `v2.css` (the design system), `v2.js` (header, FAQ, filters, toggles), `review.js` (the held review page).
 - `sitemap.xml` is written by the build from the pages it publishes. `build-foundry.mjs` runs after it and adds The Foundry once that's live.
+- `v2-src/pages/404.html` is the page people see for an address that doesn’t exist.
 - Forms post to Netlify forms (`contact`, `brand-enquiry`, `partner-apply`). `submission-created.js` emails each one to connect@. All three land on `/thank-you.html`, built from `v2-src/pages/thank-you.html`.

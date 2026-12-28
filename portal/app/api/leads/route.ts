@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     const safeExperience    = ALLOWED_EXPERIENCES.has(experience) ? experience : null
 
     // ── Sanitise free-text goal field ──────────────────────────────────────────
-    const safeGoals = typeof goals === 'string' ? goals.slice(0, 2000) : null
+    const safeGoals = typeof goals === 'string' ? goals.slice(0, 4000) : null
 
     const supabase = createAdminClient()
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { budgetInK } from '@/lib/utils'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Lead = any
@@ -83,9 +84,7 @@ export default function IntroducerLeadsClient({ leads }: { leads: Lead[] }) {
                     <p className="text-xs text-ink-3">{lead.email}</p>
                   </td>
                   <td className="px-4 py-3 text-ink-3 hidden md:table-cell">
-                    {lead.investment_min && lead.investment_max
-                      ? `£${(lead.investment_min/1000).toFixed(0)}k–£${(lead.investment_max/1000).toFixed(0)}k`
-                      : '—'}
+                    {budgetInK(lead.investment_min, lead.investment_max) ?? '—'}
                   </td>
                   <td className="px-4 py-3 text-ink-3 hidden md:table-cell">{lead.source ?? '—'}</td>
                   <td className="px-4 py-3">

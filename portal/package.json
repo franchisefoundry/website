@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start --port 3001",
     "lint": "next lint",
-    "test:foundry": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test lib/foundry/engine.test.ts"
+    "test:foundry": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test lib/foundry/engine.test.ts lib/matching.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

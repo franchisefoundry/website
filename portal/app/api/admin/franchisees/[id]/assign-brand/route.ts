@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendFranchisorMatchNotification } from '@/lib/email'
+import { budgetInK } from '@/lib/utils'
 import { notify } from '@/lib/notifications'
 import { shouldEmail } from '@/lib/notification-events'
 
@@ -127,9 +128,7 @@ export async function POST(
             brandName: franchisor.brand_name ?? 'your brand',
             matches: [{
               score: null,
-              budget: franchiseeProfile.investment_min && franchiseeProfile.investment_max
-                ? `£${Math.round(franchiseeProfile.investment_min / 1000)}k – £${Math.round(franchiseeProfile.investment_max / 1000)}k`
-                : 'Not specified',
+              budget: budgetInK(franchiseeProfile.investment_min, franchiseeProfile.investment_max) ?? 'Not specified',
               timeline: franchiseeProfile.timeline_months ? `${franchiseeProfile.timeline_months} months` : 'Flexible',
               operatorModel: franchiseeProfile.operator_model
                 ? (OPERATOR_LABELS[franchiseeProfile.operator_model] ?? franchiseeProfile.operator_model)

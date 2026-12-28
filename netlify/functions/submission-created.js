@@ -437,7 +437,7 @@ exports.handler = async (event) => {
 
     const toAddress = process.env.NOTIFICATION_EMAIL || 'connect@franchisefoundry.co.uk';
 
-    const response = await fetch('https://api.resend.com/emails', {
+    const send = (replyTo) => fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + apiKey,
@@ -446,11 +446,19 @@ exports.handler = async (event) => {
       body: JSON.stringify({
         from: 'Franchise Foundry <noreply@franchisefoundry.co.uk>',
         to: [toAddress],
-        reply_to: data.email || data.contact_name || undefined,
+        reply_to: replyTo,
         subject: emailContent.subject,
         html: emailContent.html
       })
     });
+
+    // A mistyped address (jane@gmail) passes the browser's check but Resend may refuse it as a
+    // reply-to. Send without it, so the enquiry still reaches the inbox.
+    let response = await send(data.email || undefined);
+    if ((response.status === 400 || response.status === 422) && data.email) {
+      console.warn('submission-created: reply-to refused, sending without it');
+      response = await send(undefined);
+    }
 
     if (!response.ok) {
       const err = await response.text();
