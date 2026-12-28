@@ -33,10 +33,8 @@ export async function POST(req: NextRequest) {
   if (profile) {
     const error = await sendPasswordReset(normalised, profile.full_name ?? null)
     if (error) {
-      console.error('[forgot-password] send failed for', normalised, '-', error)
+      console.error('[forgot-password] send failed:', error)
     }
-  } else {
-    console.warn('[forgot-password] no account for', normalised, '(returning success anyway)')
   }
 
   return NextResponse.json({ success: true })

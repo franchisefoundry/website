@@ -12,6 +12,11 @@ export async function POST(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
+  const { data: caller } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (caller?.role !== 'introducer' && caller?.role !== 'admin') {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
   const admin = createAdminClient()
 
   // Fetch lead — must belong to this introducer
@@ -32,7 +37,14 @@ export async function POST(
     email_confirm: true,
     user_metadata: { full_name: fullName ?? '', role: 'franchisee' },
   })
-  if (createError && !createError.message.toLowerCase().includes('already')) {
+  if (createError) {
+    // An invite link signs its holder in, so agents only get one for a brand new account.
+    if (createError.message.toLowerCase().includes('already')) {
+      return NextResponse.json(
+        { error: 'We already know this person. Message the Franchise Foundry team and we’ll sort their invite.' },
+        { status: 409 },
+      )
+    }
     return NextResponse.json({ error: createError.message }, { status: 500 })
   }
 

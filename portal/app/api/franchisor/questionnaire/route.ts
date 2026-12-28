@@ -9,10 +9,15 @@ export async function PATCH(request: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-    const { franchisorId, updates } = await request.json()
-    if (!franchisorId || !updates) {
+    const { franchisorId, updates: sent } = await request.json()
+    if (!franchisorId || !sent || typeof sent !== 'object') {
       return NextResponse.json({ error: 'franchisorId and updates are required' }, { status: 400 })
     }
+    // Which record this saves to is decided below, never by what was sent.
+    const updates = { ...sent }
+    delete updates.id
+    delete updates.franchisor_id
+    delete updates.created_at
 
     // Verify the franchisor profile belongs to this user
     const { data: profile } = await supabase
@@ -30,7 +35,7 @@ export async function PATCH(request: NextRequest) {
 
     const { error } = await admin
       .from('franchisor_questionnaires')
-      .upsert({ franchisor_id: franchisorId, ...updates }, { onConflict: 'franchisor_id' })
+      .upsert({ ...updates, franchisor_id: franchisorId }, { onConflict: 'franchisor_id' })
 
     if (error) {
       console.error('Questionnaire update error:', error)

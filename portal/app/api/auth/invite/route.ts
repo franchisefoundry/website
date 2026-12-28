@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   const { data: invite } = await admin
     .from('invites')
-    .select('email, invite_expires_at')
+    .select('email, role, created_at, invite_expires_at')
     .eq('invite_token', token)
     .single()
 
@@ -34,6 +34,28 @@ export async function POST(req: NextRequest) {
 
   if (new Date(invite.invite_expires_at) < new Date()) {
     return NextResponse.json({ error: 'This invite link has expired. Please ask your administrator to send a new one.' }, { status: 410 })
+  }
+
+  // An invite sets an account up. It never opens an admin account it wasn't made for,
+  // and it stops working once the person has set a password and signed in.
+  const { data: account } = await admin
+    .from('profiles')
+    .select('id, role, setup_complete')
+    .eq('email', invite.email)
+    .maybeSingle()
+
+  if (account?.role === 'admin' && invite.role !== 'admin') {
+    return NextResponse.json({ error: 'Invite not found. Please contact your administrator.' }, { status: 404 })
+  }
+  if (account?.setup_complete) {
+    const { data: login } = await admin.auth.admin.getUserById(account.id)
+    const lastSignIn = login?.user?.last_sign_in_at
+    if (lastSignIn && new Date(lastSignIn) > new Date(invite.created_at)) {
+      return NextResponse.json(
+        { error: 'Your account is already set up. Log in with your email and password, or use “Forgot password”.' },
+        { status: 410 },
+      )
+    }
   }
 
   // Generate a short-lived Supabase magic link — it is used immediately on redirect

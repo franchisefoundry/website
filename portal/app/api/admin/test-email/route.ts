@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
 
   const trace: Record<string, unknown> = {
     step1_env: {
-      RESEND_API_KEY: process.env.RESEND_API_KEY ? `set (${process.env.RESEND_API_KEY.slice(0, 10)}…)` : 'MISSING',
+      RESEND_API_KEY: process.env.RESEND_API_KEY ? 'set' : 'MISSING',
       RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL ?? 'not set (will use team@franchisefoundry.co.uk)',
       NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? 'MISSING',
     },
