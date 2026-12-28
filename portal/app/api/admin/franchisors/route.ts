@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { issueInvite, inviteUrl } from '@/lib/supabase/issue-invite'
 import { sendInviteEmail } from '@/lib/supabase/send-invite-email'
-import { findBrandByName, removeBlankDraftBrands, uniqueBrandSlug } from '@/lib/franchisor-brands'
+import { findBrandByName, isLocked, LOCKED_MESSAGE, removeBlankDraftBrands, uniqueBrandSlug } from '@/lib/franchisor-brands'
 
 export async function POST(request: NextRequest) {
   try {
@@ -116,6 +116,10 @@ export async function POST(request: NextRequest) {
     }
     if (!userId) {
       return NextResponse.json({ id: brand.id, error: 'Brand saved, but could not find or create the login.' }, { status: 500 })
+    }
+
+    if (await isLocked(admin, userId)) {
+      return NextResponse.json({ id: brand.id, error: `Brand saved, but the invite wasn't sent. ${LOCKED_MESSAGE}` }, { status: 409 })
     }
 
     await admin.from('profiles').upsert({ id: userId, email, full_name: name, role: 'franchisor' }, { onConflict: 'id' })

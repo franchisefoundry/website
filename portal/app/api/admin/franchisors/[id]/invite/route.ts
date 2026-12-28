@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { issueInvite } from '@/lib/supabase/issue-invite'
 import { sendInviteEmail } from '@/lib/supabase/send-invite-email'
-import { removeBlankDraftBrands } from '@/lib/franchisor-brands'
+import { isLocked, LOCKED_MESSAGE, removeBlankDraftBrands } from '@/lib/franchisor-brands'
 
 export async function POST(
   request: NextRequest,
@@ -44,6 +44,8 @@ export async function POST(
     }
 
     if (!userId) return NextResponse.json({ error: 'Could not find or create user.' }, { status: 500 })
+
+    if (await isLocked(admin, userId)) return NextResponse.json({ error: LOCKED_MESSAGE }, { status: 409 })
 
     await admin.from('profiles').upsert(
       { id: userId, email, full_name: name, role: 'franchisor' },

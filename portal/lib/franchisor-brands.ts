@@ -37,6 +37,19 @@ export async function settleLogin(admin: Admin, userId: string) {
   if (banError) throw new Error(banError.message)
 }
 
+/**
+ * Whether the account is locked (see /admin/security). Check before lifting a
+ * sign-in block: only an unlock on that page should let a locked person back in.
+ */
+export async function isLocked(admin: Admin, userId: string) {
+  const { data, error } = await admin.from('account_locks').select('user_id').eq('user_id', userId).maybeSingle()
+  if (error?.code === 'PGRST205' || error?.code === '42P01') return false // locks aren't switched on yet
+  if (error) throw new Error(error.message)
+  return !!data
+}
+
+export const LOCKED_MESSAGE = 'This account is locked. Unlock it on the Security page first.'
+
 /** Finds a live (non-archived) brand whose name matches, ignoring case/punctuation. */
 export async function findBrandByName(admin: Admin, name: string) {
   const key = name.toLowerCase().replace(/[^a-z0-9]/g, '')
