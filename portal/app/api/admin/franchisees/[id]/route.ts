@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { eraseCandidate } from '@/lib/erase-candidate'
 
 export async function DELETE(
   _request: NextRequest,
@@ -17,32 +18,18 @@ export async function DELETE(
 
   const admin = createAdminClient()
 
-  // Get the franchisee profile to find user_id + email (for invite cleanup)
   const { data: profile } = await admin
     .from('franchisee_profiles')
-    .select('user_id, profiles(email)')
+    .select('user_id')
     .eq('id', id)
     .single()
+  if (!profile) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  // Delete profile (cascades matches)
-  const { error: profileError } = await admin
-    .from('franchisee_profiles')
-    .delete()
-    .eq('id', id)
-
-  if (profileError) {
-    return NextResponse.json({ error: profileError.message }, { status: 500 })
-  }
-
-  // Remove any lingering invite rows for this person so they don't stack up
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const email = (profile as any)?.profiles?.email as string | undefined
-  if (email) await admin.from('invites').delete().eq('email', email)
-
-  // Delete auth user if present
-  if (profile?.user_id) {
-    await admin.auth.admin.deleteUser(profile.user_id)
-    await admin.from('profiles').delete().eq('id', profile.user_id)
+  try {
+    await eraseCandidate(admin, { userId: profile.user_id, profileId: id })
+  } catch (err) {
+    console.error('[erase]', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'Some of their details couldn’t be deleted. Try again.' }, { status: 500 })
   }
 
   return NextResponse.json({ success: true })

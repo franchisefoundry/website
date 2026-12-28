@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordView } from '@/lib/security/record'
 import { PageHeader } from '@/components/page-header'
 import { Avatar } from '@/components/ui/Avatar'
 import Link from 'next/link'
@@ -86,6 +87,7 @@ function LeadsGrid({ leads, agentNames }: { leads: Lead[]; agentNames: Record<st
 export default async function AdminLeadsPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const current = currentView((await searchParams).view)
   const admin = createAdminClient()
+  await recordView('lead list')
 
   const { data: leads } = await admin
     .from('leads')

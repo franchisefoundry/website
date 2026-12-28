@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordView } from '@/lib/security/record'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Avatar } from '@/components/ui/Avatar'
@@ -38,6 +39,7 @@ export default async function FranchiseeDetailPage({ params }: Props) {
   ])
 
   if (!franchisee) notFound()
+  await recordView('candidate', [id])
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const profile = franchisee.profiles as any

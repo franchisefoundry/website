@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordView } from '@/lib/security/record'
 import { PageHeader } from '@/components/page-header'
 import InviteFranchiseeButton from './invite-button'
 import FranchiseeKanban from './FranchiseeKanban'
@@ -19,6 +20,7 @@ export default async function FranchiseesPage({
     view === 'kanban' ? 'kanban' : view === 'list' ? 'list' : 'cards'   // cards is the default
 
   const admin = createAdminClient()
+  await recordView('candidate list')
 
   // Use explicit FK hint — franchisee_profiles has two FKs to profiles
   const { data: allFranchisees } = await admin

@@ -77,8 +77,17 @@ export const MESSAGE_EVENT: NotificationEvent = {
   defaultEmail: true,
 }
 
+/** Security alarms. Not on anyone's settings page, because they can't be turned off. */
+export const SECURITY_EVENT: NotificationEvent = {
+  key: 'security_alert',
+  role: 'admin',
+  label: 'Security alarm',
+  description: 'Something about a login or an account needs a look.',
+  defaultEmail: true,
+}
+
 const BY_KEY = new Map(
-  [...NOTIFICATION_EVENTS, ANNOUNCEMENT_EVENT, MESSAGE_EVENT].map(e => [e.key, e]),
+  [...NOTIFICATION_EVENTS, ANNOUNCEMENT_EVENT, MESSAGE_EVENT, SECURITY_EVENT].map(e => [e.key, e]),
 )
 
 /** Returns the events relevant to a given role, in display order. */
@@ -94,7 +103,7 @@ export function eventsForRole(role: string): NotificationEvent[] {
 export function shouldEmail(prefs: Record<string, boolean> | null | undefined, key: string): boolean {
   const event = BY_KEY.get(key)
   if (!event) return false
-  if (prefs && key in prefs) return prefs[key]
+  if (prefs && key in prefs && key !== SECURITY_EVENT.key) return prefs[key]
   return event.defaultEmail
 }
 
@@ -107,6 +116,6 @@ export function shouldEmail(prefs: Record<string, boolean> | null | undefined, k
 export function shouldPush(prefs: Record<string, boolean> | null | undefined, key: string): boolean {
   const event = BY_KEY.get(key)
   if (!event) return false
-  if (prefs && key in prefs) return prefs[key]
+  if (prefs && key in prefs && key !== SECURITY_EVENT.key) return prefs[key]
   return event.defaultEmail
 }

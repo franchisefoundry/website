@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordDenied } from '@/lib/security/record'
 import { notifyAdmins } from '@/lib/notifications'
 
 // ── Company (Section 5) upsert payload builder ───────────────────────────────
@@ -176,6 +177,7 @@ export async function PATCH(request: NextRequest) {
     const admin = createAdminClient()
 
     if (!await canEditBrand(admin, user.id, franchisorId)) {
+      await recordDenied(user.id, `brand ${franchisorId}`)
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
@@ -255,6 +257,7 @@ export async function POST(request: NextRequest) {
     const admin = createAdminClient()
 
     if (!await canEditBrand(admin, user.id, franchisorId)) {
+      await recordDenied(user.id, `brand ${franchisorId}`)
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
