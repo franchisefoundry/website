@@ -41,6 +41,9 @@ Don't start another roadmap, plan page or tracker. Update that one.
 - Anything visual: look at it at 390px and 1280px, then run the `fresh-eyes` agent.
 - Public copy: run the `tone-check` agent.
 - New pages, addresses, titles or redirects: run the `seo-check` agent.
+- Every code or database change, before asking Harry or Ben to OK it, and any plan that uses people's
+  details in a new way: run the `change-check` agent. Give them its verdict in the same message. On FIX FIRST,
+  fix it and run it again. Its findings never go in a commit or pull request, because this repo is public.
 - Say plainly what you didn't check, especially anything that needs a login.
 
 ## Design
