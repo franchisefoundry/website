@@ -1,4 +1,5 @@
 import { sendEmail } from './resend'
+import { escapeHtml } from '../foundry/brief'
 
 const PORTAL_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://portal.franchisefoundry.co.uk'
 
@@ -35,12 +36,12 @@ export async function sendNotificationEmail({
           <p style="margin:0;font-size:18px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">Franchise Foundry</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
-          <p style="margin:0 0 16px;font-size:15px;color:#6b7280;">${greeting}</p>
-          <h1 style="margin:0 0 12px;font-size:19px;font-weight:700;color:#111827;line-height:1.4;">${title}</h1>
-          ${body ? `<p style="margin:0 0 28px;font-size:15px;color:#374151;line-height:1.6;">${body}</p>` : '<div style="height:12px;"></div>'}
+          <p style="margin:0 0 16px;font-size:15px;color:#6b7280;">${escapeHtml(greeting)}</p>
+          <h1 style="margin:0 0 12px;font-size:19px;font-weight:700;color:#111827;line-height:1.4;">${escapeHtml(title)}</h1>
+          ${body ? `<p style="margin:0 0 28px;font-size:15px;color:#374151;line-height:1.6;">${escapeHtml(body)}</p>` : '<div style="height:12px;"></div>'}
           <table cellpadding="0" cellspacing="0" style="margin:0 0 8px;">
             <tr><td style="background:#3a4a3a;border-radius:8px;text-align:center;">
-              <a href="${ctaUrl}" style="display:inline-block;padding:13px 30px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">
+              <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:13px 30px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">
                 View in portal →
               </a>
             </td></tr>

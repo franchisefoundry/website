@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
 import { budgetInK } from '@/lib/utils'
+import { escapeHtml } from './foundry/brief'
 
 // Lazy singleton — constructed on first use so build-time evaluation
 // (when RESEND_API_KEY is undefined) doesn't throw "Missing API key".
@@ -58,9 +59,9 @@ export async function sendLeadNotificationToTeam({
           </div>
           <div style="background:white;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
             <table style="width:100%;border-collapse:collapse;">
-              <tr><td style="padding:7px 0;color:#6b7280;width:150px;font-size:14px;">Name</td><td style="padding:7px 0;font-weight:600;font-size:14px;">${fullName}</td></tr>
-              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Email</td><td style="padding:7px 0;font-size:14px;">${email}</td></tr>
-              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Phone</td><td style="padding:7px 0;font-size:14px;">${phone ?? '—'}</td></tr>
+              <tr><td style="padding:7px 0;color:#6b7280;width:150px;font-size:14px;">Name</td><td style="padding:7px 0;font-weight:600;font-size:14px;">${escapeHtml(fullName)}</td></tr>
+              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Email</td><td style="padding:7px 0;font-size:14px;">${escapeHtml(email)}</td></tr>
+              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Phone</td><td style="padding:7px 0;font-size:14px;">${escapeHtml(phone ?? '—')}</td></tr>
               <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Budget</td><td style="padding:7px 0;font-size:14px;">${budget}</td></tr>
               <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Operator model</td><td style="padding:7px 0;font-size:14px;">${operatorModel ? (OPERATOR_LABELS[operatorModel] ?? operatorModel) : '—'}</td></tr>
               <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Timeline</td><td style="padding:7px 0;font-size:14px;">${timelineMonths ? `${timelineMonths} months` : '—'}</td></tr>
@@ -94,7 +95,9 @@ export async function sendLeadConfirmationToFranchisee({
   fullName: string
   email: string
 }) {
-  const firstName = fullName.trim().split(' ')[0]
+  // This goes to whatever address was typed in, so never repeat a web address back as a "name".
+  const first = fullName.trim().split(' ')[0]
+  const firstName = /[./:@]/.test(first) ? 'there' : first.slice(0, 40)
 
   try {
     await getResend().emails.send({
@@ -108,7 +111,7 @@ export async function sendLeadConfirmationToFranchisee({
             <p style="color:white;margin:0;font-size:18px;font-weight:700;">Franchise Foundry</p>
           </div>
           <div style="background:white;padding:32px 28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
-            <h2 style="color:#3a4a3a;margin:0 0 16px;font-size:20px;">Hi ${firstName},</h2>
+            <h2 style="color:#3a4a3a;margin:0 0 16px;font-size:20px;">Hi ${escapeHtml(firstName)},</h2>
             <p style="color:#374151;line-height:1.7;margin:0 0 16px;">
               Thank you for completing the Franchise Foundry matching quiz. We've received your details and our team is now reviewing your matches.
             </p>
@@ -162,9 +165,9 @@ export async function sendFranchisorMatchNotification({
       m => `
       <tr style="border-bottom:1px solid #f3f4f6;">
         <td style="padding:10px 4px;font-weight:600;color:#3a4a3a;font-size:14px;">${m.score ? m.score + '%' : 'Manual'}</td>
-        <td style="padding:10px 4px;color:#374151;font-size:14px;">${m.budget}</td>
-        <td style="padding:10px 4px;color:#374151;font-size:14px;">${m.timeline}</td>
-        <td style="padding:10px 4px;color:#374151;font-size:14px;">${m.operatorModel}</td>
+        <td style="padding:10px 4px;color:#374151;font-size:14px;">${escapeHtml(m.budget)}</td>
+        <td style="padding:10px 4px;color:#374151;font-size:14px;">${escapeHtml(m.timeline)}</td>
+        <td style="padding:10px 4px;color:#374151;font-size:14px;">${escapeHtml(m.operatorModel)}</td>
       </tr>
     `
     )
@@ -182,9 +185,9 @@ export async function sendFranchisorMatchNotification({
             <p style="color:white;margin:0;font-size:18px;font-weight:700;">Franchise Foundry</p>
           </div>
           <div style="background:white;padding:32px 28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
-            <h2 style="color:#3a4a3a;margin:0 0 16px;font-size:20px;">Hi ${firstName},</h2>
+            <h2 style="color:#3a4a3a;margin:0 0 16px;font-size:20px;">Hi ${escapeHtml(firstName)},</h2>
             <p style="color:#374151;line-height:1.7;margin:0 0 20px;">
-              Great news — we have <strong>${count} new matched candidate${count === 1 ? '' : 's'}</strong> for <strong>${brandName}</strong> through our matching platform.
+              Great news — we have <strong>${count} new matched candidate${count === 1 ? '' : 's'}</strong> for <strong>${escapeHtml(brandName)}</strong> through our matching platform.
             </p>
             <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
               <thead>
@@ -246,10 +249,10 @@ export async function sendIntroRequestNotification({
           </div>
           <div style="background:white;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
             <table style="width:100%;border-collapse:collapse;">
-              <tr><td style="padding:7px 0;color:#6b7280;width:140px;font-size:14px;">From</td><td style="padding:7px 0;font-weight:600;font-size:14px;">${requesterName}</td></tr>
-              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Email</td><td style="padding:7px 0;font-size:14px;">${requesterEmail}</td></tr>
-              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Partner</td><td style="padding:7px 0;font-weight:600;font-size:14px;">${partnerName}</td></tr>
-              ${message ? `<tr><td style="padding:7px 0;color:#6b7280;font-size:14px;vertical-align:top;">Message</td><td style="padding:7px 0;font-size:14px;">${message}</td></tr>` : ''}
+              <tr><td style="padding:7px 0;color:#6b7280;width:140px;font-size:14px;">From</td><td style="padding:7px 0;font-weight:600;font-size:14px;">${escapeHtml(requesterName)}</td></tr>
+              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Email</td><td style="padding:7px 0;font-size:14px;">${escapeHtml(requesterEmail)}</td></tr>
+              <tr><td style="padding:7px 0;color:#6b7280;font-size:14px;">Partner</td><td style="padding:7px 0;font-weight:600;font-size:14px;">${escapeHtml(partnerName)}</td></tr>
+              ${message ? `<tr><td style="padding:7px 0;color:#6b7280;font-size:14px;vertical-align:top;">Message</td><td style="padding:7px 0;font-size:14px;">${escapeHtml(message)}</td></tr>` : ''}
             </table>
             <div style="margin-top:24px;">
               <a href="${PORTAL_URL}/admin/intro-requests"

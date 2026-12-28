@@ -13,6 +13,14 @@
 /portal/*                               /    302!
 /supabase/*                             /    302!
 /v2-src/*                               /    302!
+/content/*                              /    302!
+
+# Build files. They run on Netlify and nobody needs to open them.
+/build-v2.mjs                           /    302!
+/build-foundry.mjs                      /    302!
+/package.json                           /    302!
+/package-lock.json                      /    302!
+/netlify/*                              /    302!
 
 # Old website addresses → the new site
 /about.html        /about/            301
@@ -21,6 +29,7 @@
 /for-brands.html   /for-brands/       301
 /blog.html         /guides/           301
 /blog              /guides/           301
+/privacy           https://portal.franchisefoundry.co.uk/privacy    301
 /privacy.html      https://portal.franchisefoundry.co.uk/privacy    301
 
 # Matching and log in both live on the portal. The 302s are pages that may come back here.
@@ -30,8 +39,7 @@
 /match/*           https://portal.franchisefoundry.co.uk/get-matched    302
 /login/*           https://portal.franchisefoundry.co.uk/login          302
 
-# Held back until after launch. Delete each line when its pages go live.
-/franchises/*        /guides/         302
+# Held back until after launch. Delete the line when the page goes live.
 /brands/oakberry/*   /brands/         302
 
 # Old blog posts → guides. build-v2.mjs rewrites the lines between the markers.

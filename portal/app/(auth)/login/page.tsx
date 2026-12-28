@@ -35,7 +35,9 @@ function LoginForm() {
       setLoading(false)
       return
     }
-    router.push(next)
+    // Only ever send people to a page on the portal, never to another website.
+    const target = new URL(next, window.location.origin)
+    router.push(target.origin === window.location.origin ? target.pathname + target.search + target.hash : '/')
     router.refresh()
   }
 

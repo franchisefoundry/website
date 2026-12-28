@@ -69,4 +69,4 @@ The Budget — when it is scheduled — is where the VAT question will be answer
 
 We'll be covering both as they land. In the meantime, if you're evaluating a franchise opportunity and want to work through what the current and potential future cost environment means for the specific unit you're looking at, that's a conversation worth having before any decisions are made.
 
-*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. We work for the buyer, not the brand. For an honest view of what a hospitality franchise opportunity looks like under current conditions, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/contact.html) directly.*
+*Franchise Foundry is a franchisee-first matching service for the UK hospitality sector. We work for the buyer, not the brand. For an honest view of what a hospitality franchise opportunity looks like under current conditions, start with [Find Your Match](https://portal.franchisefoundry.co.uk/get-matched) or [get in touch](/about/#contact) directly.*
