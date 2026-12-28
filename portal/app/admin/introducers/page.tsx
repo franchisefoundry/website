@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PageHeader } from '@/components/page-header'
 import InviteAgentButton from './InviteIntroducerButton'
@@ -73,7 +74,7 @@ export default async function AdminIntroducersPage({ searchParams }: { searchPar
       <PageHeader
         title="Agents"
         description="Manage agent accounts and their pipeline."
-        action={<div className="flex flex-wrap items-center gap-2"><ViewToggle current={current} basePath="/admin/introducers" /><InviteAgentButton /></div>}
+        action={<div className="flex flex-wrap items-center gap-2"><ViewToggle current={current} basePath="/admin/introducers" /><Link href="/admin/introducer-leads" className="px-3 py-2 rounded-xl text-sm font-medium text-ink-2 border border-line bg-surface hover:bg-surface-2 transition-colors">Agent leads</Link><InviteAgentButton /></div>}
       />
 
       {(introducers ?? []).length === 0 ? (
