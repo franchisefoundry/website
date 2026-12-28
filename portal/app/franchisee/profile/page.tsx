@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { OWN_CANDIDATE_COLUMNS } from '@/lib/supabase/own-columns'
 import { PageHeader } from '@/components/page-header'
 import { SettingsTabs } from '@/components/SettingsTabs'
 import ProfileForm from './profile-form'
@@ -13,7 +14,7 @@ export default async function FranchiseeProfilePage() {
   const { data: { user } } = await supabase.auth.getUser()
   const [{ data: profile }, { data: franchiseeProfile }] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user!.id).single(),
-    supabase.from('franchisee_profiles').select('*').eq('user_id', user!.id).single(),
+    supabase.from('franchisee_profiles').select(OWN_CANDIDATE_COLUMNS).eq('user_id', user!.id).single(),
   ])
 
   return (

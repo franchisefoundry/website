@@ -1,4 +1,3 @@
-import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { Avatar } from '@/components/ui/Avatar'
 import { Section } from '@/components/crm/Section'
@@ -28,9 +27,9 @@ const gmail = (e: string) => `https://mail.google.com/mail/?view=cm&fs=1&to=${en
 
 export default async function FranchisorDetailPage({ params }: Props) {
   const { id } = await params
-  const supabase = await createClient()
+  const admin = createAdminClient()
 
-  const { data: franchisor } = await supabase
+  const { data: franchisor } = await admin
     .from('franchisor_profiles')
     .select('*, profiles(full_name, email)')
     .eq('id', id)
@@ -38,7 +37,6 @@ export default async function FranchisorDetailPage({ params }: Props) {
 
   if (!franchisor) notFound()
 
-  const admin = createAdminClient()
   const [{ data: questionnaire }, { data: matches }, { data: franchisorAgreement }] = await Promise.all([
     admin.from('franchisor_questionnaires').select('completed_at').eq('franchisor_id', id).single(),
     admin

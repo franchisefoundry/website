@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { OWN_BRAND_COLUMNS } from '@/lib/supabase/own-columns'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { cookies } from 'next/headers'
 import type { FranchisorProfile } from '@/lib/supabase/types'
@@ -29,9 +30,9 @@ export async function resolveBrand(): Promise<{
   const { data: brandProfile } = previewAs
     ? await admin.from('franchisor_profiles').select('*').eq('id', previewAs).single()
     : activeBrandId
-      ? await supabase.from('franchisor_profiles').select('*').eq('id', activeBrandId).single()
+      ? await supabase.from('franchisor_profiles').select(OWN_BRAND_COLUMNS).eq('id', activeBrandId).single()
       : role === 'franchisor'
-        ? await supabase.from('franchisor_profiles').select('*').eq('user_id', user.id).order('created_at', { ascending: true }).limit(1).single()
+        ? await supabase.from('franchisor_profiles').select(OWN_BRAND_COLUMNS).eq('user_id', user.id).order('created_at', { ascending: true }).limit(1).single()
         : { data: null }
 
   return { brandProfile: (brandProfile as FranchisorProfile | null) ?? null, userId: user.id, role }

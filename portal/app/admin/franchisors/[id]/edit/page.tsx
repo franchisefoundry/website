@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { notFound } from 'next/navigation'
 import { PageHeader } from '@/components/page-header'
 import EditBrandForm from './EditBrandForm'
@@ -9,9 +9,9 @@ interface Props {
 
 export default async function EditFranchisorPage({ params }: Props) {
   const { id } = await params
-  const supabase = await createClient()
+  const admin = createAdminClient()
 
-  const { data: franchisor } = await supabase
+  const { data: franchisor } = await admin
     .from('franchisor_profiles')
     .select('*')
     .eq('id', id)

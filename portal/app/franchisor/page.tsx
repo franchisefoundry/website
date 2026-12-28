@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { OWN_BRAND_COLUMNS } from '@/lib/supabase/own-columns'
 import { HomeAsk } from '@/components/foundry/HomeAsk'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { statusBadge } from '@/components/ui/badge'
@@ -21,8 +22,8 @@ export default async function FranchisorDashboard() {
   const { data: brandProfile } = previewAs
     ? await admin.from('franchisor_profiles').select('*').eq('id', previewAs).single()
     : activeBrandId
-      ? await supabase.from('franchisor_profiles').select('*').eq('id', activeBrandId).single()
-      : await supabase.from('franchisor_profiles').select('*').eq('user_id', user!.id).order('created_at', { ascending: true }).limit(1).single()
+      ? await supabase.from('franchisor_profiles').select(OWN_BRAND_COLUMNS).eq('id', activeBrandId).single()
+      : await supabase.from('franchisor_profiles').select(OWN_BRAND_COLUMNS).eq('user_id', user!.id).order('created_at', { ascending: true }).limit(1).single()
 
   const firstName = profile?.full_name?.split(' ')[0] ?? 'there'
 
