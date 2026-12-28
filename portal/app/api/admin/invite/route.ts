@@ -14,6 +14,10 @@ export async function POST(request: Request) {
   const { email, full_name, role } = body
   if (!email || !role) return NextResponse.json({ error: 'email and role are required' }, { status: 400 })
 
+  if (!['franchisee', 'franchisor', 'introducer', 'admin'].includes(role)) {
+    return NextResponse.json({ error: 'Unknown role' }, { status: 400 })
+  }
+
   const adminClient = createAdminClient()
 
   // Create the Supabase auth user (email_confirm:true skips Supabase's own invite email)
@@ -35,6 +39,14 @@ export async function POST(request: Request) {
   }
 
   if (!userId) return NextResponse.json({ error: 'Could not create or find user.' }, { status: 500 })
+
+  // Admin access is only ever given here, by an admin. A new account starts as a
+  // franchisee, whatever the sign-up details say.
+  if (created?.user && role === 'admin') {
+    const { error: roleError } = await adminClient.from('profiles').update({ role: 'admin' }).eq('id', userId)
+    if (roleError) return NextResponse.json({ error: 'Could not give admin access.' }, { status: 500 })
+    await adminClient.from('franchisee_profiles').delete().eq('user_id', userId)
+  }
 
   // Insert a new invite row — each resend gets its own row (audit trail)
   // Uses admin client to bypass RLS; email uniqueness constraint has been removed
