@@ -4,6 +4,29 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { sendFranchisorMatchNotification } from '@/lib/email'
 import { notify } from '@/lib/notifications'
 import { shouldEmail } from '@/lib/notification-events'
+import { isIntroduced } from '@/lib/introduced'
+
+/** Closes a match to a brand that no longer holds a slot, unless they've been introduced. */
+async function hideFromBrand(admin: ReturnType<typeof createAdminClient>, franchiseeId: string, franchisorId: string) {
+  const { data: match } = await admin.from('matches').select('id, status, pipeline_stage')
+    .eq('franchisee_id', franchiseeId).eq('franchisor_id', franchisorId).maybeSingle()
+  if (!match || isIntroduced(match)) return
+  const { error } = await admin.from('matches').update({ franchisor_revealed: false }).eq('id', match.id)
+  if (error) console.error('[assign-brand] could not hide old match:', error.message)
+}
+
+const SLOTS: Record<number, string> = {
+  1: 'assigned_franchisor_id',
+  2: 'backup_franchisor_1_id',
+  3: 'backup_franchisor_2_id',
+}
+
+/** The brands in a candidate's three slots, by slot column. */
+async function currentSlots(admin: ReturnType<typeof createAdminClient>, franchiseeId: string) {
+  const { data } = await admin.from('franchisee_profiles')
+    .select('assigned_franchisor_id, backup_franchisor_1_id, backup_franchisor_2_id').eq('id', franchiseeId).single()
+  return (data ?? {}) as Record<string, string | null>
+}
 
 export async function POST(
   request: NextRequest,
@@ -23,16 +46,12 @@ export async function POST(
 
   const admin = createAdminClient()
 
-  // Build the profile update based on rank
-  const profileUpdate: Record<string, unknown> = {}
-  if (rank === 1) {
-    profileUpdate.assigned_franchisor_id = franchisor_id
-    profileUpdate.pipeline_stage = 'brand_shortlisted'
-  } else if (rank === 2) {
-    profileUpdate.backup_franchisor_1_id = franchisor_id
-  } else if (rank === 3) {
-    profileUpdate.backup_franchisor_2_id = franchisor_id
-  }
+  const slot = SLOTS[rank]
+  if (!slot) return NextResponse.json({ error: 'Invalid rank' }, { status: 400 })
+  const before = await currentSlots(admin, franchiseeId)
+
+  const profileUpdate: Record<string, unknown> = { [slot]: franchisor_id }
+  if (rank === 1) profileUpdate.pipeline_stage = 'brand_shortlisted'
 
   const { error: profileError } = await admin
     .from('franchisee_profiles')
@@ -58,18 +77,25 @@ export async function POST(
 
   if (matchError) return NextResponse.json({ error: matchError.message }, { status: 500 })
 
-  // Reveal the match to the franchisor — the ONLY place this flag gets set true,
-  // so auto-scored matches never appear in a franchisor's portal. Done as an
-  // explicit update so it also applies to a pre-existing (auto-created) match
-  // without clobbering its score/status.
-  await admin
-    .from('matches')
-    .update({
-      franchisor_revealed: true,
-      ...(rank === 1 ? { pipeline_stage: 'match_assigned' } : {}),
-    })
-    .eq('franchisee_id', franchiseeId)
-    .eq('franchisor_id', franchisor_id)
+  // Only a primary brand sees the candidate straight away, because they're told below.
+  // A backup stays hidden until an admin presses "Reveal to brand", which tells them too.
+  // An explicit update, so it also covers a match that scoring had already created.
+  if (rank === 1) {
+    const { error: revealError } = await admin
+      .from('matches')
+      .update({ franchisor_revealed: true, pipeline_stage: 'match_assigned' })
+      .eq('franchisee_id', franchiseeId)
+      .eq('franchisor_id', franchisor_id)
+    if (revealError) return NextResponse.json({ error: revealError.message }, { status: 500 })
+  }
+
+  // The brand this one replaced shouldn't keep seeing the candidate.
+  const replaced = before[slot]
+  if (replaced && !Object.values({ ...before, [slot]: franchisor_id }).includes(replaced)) {
+    await hideFromBrand(admin, franchiseeId, replaced)
+  }
+
+  let brandNotified = false
 
   // For primary assignments only: notify both sides
   if (rank === 1) {
@@ -105,13 +131,14 @@ export async function POST(
         ])
 
         // In-app notification (direct insert so we don't double-email alongside the rich template)
-        await admin.from('notifications').insert({
+        const { error: bellError } = await admin.from('notifications').insert({
           user_id: franchisor.user_id,
           type: 'candidate_matched',
           title: 'New candidate matched to your brand',
           body: 'A new candidate has been assigned to you. Review them in your portal.',
           link: '/franchisor/matches',
         })
+        brandNotified = !bellError
 
         const email = userData?.user?.email
         const prefs = franchisorProfile?.notification_prefs as Record<string, boolean> | null
@@ -144,7 +171,7 @@ export async function POST(
     }
   }
 
-  return NextResponse.json({ success: true })
+  return NextResponse.json({ success: true, brandNotified })
 }
 
 // Remove a specific brand assignment (primary or backup)
@@ -163,13 +190,9 @@ export async function DELETE(
   const { rank = 1 } = await request.json()
   const admin = createAdminClient()
 
-  const fieldMap: Record<number, string> = {
-    1: 'assigned_franchisor_id',
-    2: 'backup_franchisor_1_id',
-    3: 'backup_franchisor_2_id',
-  }
-  const field = fieldMap[rank]
+  const field = SLOTS[rank]
   if (!field) return NextResponse.json({ error: 'Invalid rank' }, { status: 400 })
+  const before = await currentSlots(admin, franchiseeId)
 
   const { error } = await admin
     .from('franchisee_profiles')
@@ -177,5 +200,10 @@ export async function DELETE(
     .eq('id', franchiseeId)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  const removed = before[field]
+  if (removed && !Object.values({ ...before, [field]: null }).includes(removed)) {
+    await hideFromBrand(admin, franchiseeId, removed)
+  }
   return NextResponse.json({ success: true })
 }

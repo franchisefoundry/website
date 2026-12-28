@@ -7,6 +7,7 @@ import { MATCH_PIPELINE_STAGES } from '@/lib/supabase/types'
 import { CheckIcon, ArrowRightIcon } from '@/components/icons'
 
 export interface FranchiseeHomeBrand {
+  /** null until the intro is booked. */
   brand_name: string | null
   category: string | null
   teaser: string | null
@@ -70,7 +71,7 @@ export function FranchiseeHomeView({ firstName, profileExists, hasPrimaryBrand, 
         <div className="rise mt-4 bg-ff-gold-soft border border-[#e6cfa6] rounded-2xl px-5 py-4 flex items-start justify-between gap-4" style={{ animationDelay: '0.1s' }}>
           <div>
             <p className="text-sm font-semibold text-ff-gold-ink">{attention.heading}</p>
-            <p className="text-xs text-ff-gold-ink/80 mt-0.5 leading-relaxed max-w-xl">{attention.body}</p>
+            <p className="text-xs text-ink-2 mt-0.5 leading-relaxed max-w-xl">{attention.body}</p>
           </div>
           <Link href="/franchisee/matches" className="shrink-0 text-ff-gold-ink text-xs font-semibold hover:underline whitespace-nowrap">View →</Link>
         </div>
@@ -97,10 +98,10 @@ export function FranchiseeHomeView({ firstName, profileExists, hasPrimaryBrand, 
             <div className="h-1 bg-gradient-to-r from-ff-gold to-[#e8c9a0]" />
             <div className="p-5">
               <div className="flex items-start gap-4">
-                <Avatar name={primaryBrand.brand_name} size="lg" square />
+                <Avatar name={primaryBrand.brand_name ?? primaryBrand.category} size="lg" square />
                 <div className="flex-1 min-w-0">
                   <span className="inline-block text-[11px] font-bold text-ff-green bg-ff-green/10 rounded-full px-2.5 py-1 mb-2">Your matched brand</span>
-                  <p className="text-base font-bold text-ink">{primaryBrand.brand_name ?? 'Confidential brand'}</p>
+                  <p className="text-base font-bold text-ink">{primaryBrand.brand_name ?? 'We’ll name them on our call'}</p>
                   <p className="text-xs text-ink-3 mb-2">{primaryBrand.category ?? '—'}</p>
                   {primaryBrand.teaser && <p className="text-sm text-ink-2 leading-relaxed line-clamp-2 mb-3">{primaryBrand.teaser}</p>}
                   <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">

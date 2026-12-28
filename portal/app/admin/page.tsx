@@ -48,7 +48,7 @@ export default async function AdminDashboard() {
   ]
 
   const actions = [
-    meetingRequestCount ? { g: 'Today', tone: ['bg-ff-gold-soft', 'text-ff-gold-ink'], icon: <CalendarIcon className="w-[18px] h-[18px]" />, t: `Book ${meetingRequestCount} meeting${s(meetingRequestCount)}`, sub: 'Franchisees have requested a call', href: '/admin/leads', btn: 'Open' } : null,
+    meetingRequestCount ? { g: 'Today', tone: ['bg-ff-gold-soft', 'text-ff-gold-ink'], icon: <CalendarIcon className="w-[18px] h-[18px]" />, t: `Call ${meetingRequestCount} new lead${s(meetingRequestCount)}`, sub: 'Waiting to hear from you', href: '/admin/leads', btn: 'Open' } : null,
     pendingReviewCount ? { g: 'Today', tone: ['bg-ff-green/10', 'text-ff-green'], icon: <QuestionnaireIcon className="w-[18px] h-[18px]" />, t: `Review ${pendingReviewCount} brand questionnaire${s(pendingReviewCount)}`, sub: 'Awaiting your approval', href: '/admin/franchisors', btn: 'Review' } : null,
     pendingIntroCount ? { g: 'This week', tone: ['bg-[#eff4ff]', 'text-[#3b62c4]'], icon: <BellIcon className="w-[18px] h-[18px]" />, t: `Approve ${pendingIntroCount} intro request${s(pendingIntroCount)}`, sub: 'Marketplace connections pending', href: '/admin/intro-requests', btn: 'Open' } : null,
   ].filter(Boolean) as AdminHomeAction[]

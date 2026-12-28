@@ -73,7 +73,7 @@ export default async function FranchiseeDetailPage({ params }: Props) {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             {profile?.email && (
               <a href={gmail(profile.email)} target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-ink-2 border border-line bg-surface hover:bg-surface-2 transition-colors">
@@ -115,11 +115,11 @@ export default async function FranchiseeDetailPage({ params }: Props) {
                   const reasons = ((m as any).match_reasons ?? []) as string[]
                   return (
                     <div key={m.id} className={`rounded-xl border px-4 py-3 ${isAssigned ? 'border-ff-green/40 bg-ff-green/[0.04]' : 'border-line-2'}`}>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                         <Avatar name={fr?.brand_name} size="md" square />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-semibold text-ink truncate">{fr?.brand_name || 'Unnamed brand'}</p>
+                        <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <p className="text-sm font-semibold text-ink">{fr?.brand_name || 'Unnamed brand'}</p>
                             {isAssigned && <span className="text-[10px] font-bold text-ff-green bg-ff-green/10 rounded-full px-2 py-0.5">Assigned</span>}
                           </div>
                           <p className="text-xs text-ink-3">{fr?.category}</p>

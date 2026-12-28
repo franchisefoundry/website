@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { MATCH_PIPELINE_STAGES } from '@/lib/supabase/types'
 import { formatInvestmentRange } from '@/lib/utils'
+import { isIntroduced } from '@/lib/introduced'
 import { FranchiseeHomeView } from '@/components/franchisee/FranchiseeHomeView'
 import { HomeAsk } from '@/components/foundry/HomeAsk'
 
@@ -31,7 +32,7 @@ export default async function FranchiseeDashboard() {
       : Promise.resolve({ data: [] as { id: string; status: string; score: number }[] }),
     hasPrimaryBrand && profileId
       ? admin.from('matches')
-          .select(`id, pipeline_stage, franchisor_notes,
+          .select(`id, status, pipeline_stage, franchisor_notes,
             franchisor_profiles(id, brand_name, category, teaser, logo_url, investment_min, investment_max, investment_display, timeline_months, operator_model, experience_required)`)
           .eq('franchisee_id', profileId).eq('franchisor_id', fp.assigned_franchisor_id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -69,7 +70,7 @@ export default async function FranchiseeDashboard() {
   ]
 
   const brand = hasPrimaryBrand && pb ? {
-    brand_name: pb.brand_name ?? null,
+    brand_name: isIntroduced(primaryMatch) ? pb.brand_name ?? null : null,
     category: pb.category ?? null,
     teaser: pb.teaser ?? null,
     investment_display: pb.investment_display || (pb.investment_min && pb.investment_max ? formatInvestmentRange(pb.investment_min, pb.investment_max) : null),

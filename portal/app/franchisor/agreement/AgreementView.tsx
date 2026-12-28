@@ -107,7 +107,7 @@ export default function AgreementView({
         <div className="flex items-start gap-3 bg-ff-gold-soft border border-[#e6cfa6] rounded-2xl px-5 py-4">
           <div className="flex-1">
             <p className="font-semibold text-ff-gold-ink">Awaiting your signature</p>
-            <p className="text-sm text-ff-gold-ink/80 mt-0.5">Read the agreement in the <strong>Document</strong> tab. Questions about a clause? Raise them under <strong>Comments &amp; queries</strong>. When you&apos;re ready, sign.</p>
+            <p className="text-sm text-ink-2 mt-0.5">Read the agreement in the <strong>Document</strong> tab. Questions about a clause? Raise them under <strong>Comments &amp; queries</strong>. When you&apos;re ready, sign.</p>
           </div>
           <button onClick={() => setShowSignModal(true)} className="bg-gradient-to-br from-ff-gold to-[#dcae6b] text-ff-green-deep text-sm font-semibold px-4 py-2 rounded-xl shadow-[0_6px_16px_rgba(200,146,74,0.35)] hover:-translate-y-0.5 transition-transform whitespace-nowrap">Sign agreement</button>
         </div>

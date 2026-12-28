@@ -98,7 +98,7 @@ export default async function FranchisorDetailPage({ params }: Props) {
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <SendAgreementButton franchisorProfileId={id} currentStatus={franchisorAgreement?.status ?? null} />
             <FranchisorPreviewButton franchisorId={id} />
             {profile?.email && (
@@ -162,7 +162,7 @@ export default async function FranchisorDetailPage({ params }: Props) {
                   const stage = MATCH_PIPELINE_STAGES.find(s => s.value === (m as any).pipeline_stage)
                   return (
                     <div key={m.id} className="rounded-xl border border-line-2 px-4 py-3">
-                      <div className="flex items-center justify-between gap-2 mb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <Link href={`/admin/franchisees/${fe?.id}`} className="text-sm font-semibold text-ink hover:text-ff-green transition-colors">{name}</Link>
                         <div className="flex items-center gap-2">
                           {stage && <span className="text-xs text-ink-2 hidden sm:flex items-center gap-1">{stage.emoji} {stage.label}</span>}
