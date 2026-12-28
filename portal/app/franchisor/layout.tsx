@@ -49,7 +49,7 @@ export default async function FranchisorLayout({ children }: { children: React.R
   let activeBrandId: string | undefined
 
   if (profile?.role === 'franchisor') {
-    const { data: allBrands } = await supabase
+    const { data: allBrands } = await createAdminClient()
       .from('franchisor_profiles')
       .select('id, brand_name, status')
       .eq('user_id', user.id)

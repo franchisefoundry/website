@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Import Article from PDF
-// POST /.netlify/functions/import-article  { pdf_base64 }
+// POST /api/import-article  { pdf_base64 }
 //
 // 1. Extract the PDF text
 // 2. Ask Claude to structure it into title / category / excerpt / markdown body
@@ -10,13 +10,25 @@
 // Requires env vars: ANTHROPIC_API_KEY, GITHUB_TOKEN, GITHUB_REPO (owner/repo).
 // Optional: ANTHROPIC_MODEL (defaults below), GITHUB_BRANCH (defaults to main).
 // ─────────────────────────────────────────────────────────────────────────────
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { extractText, getDocumentProxy } from 'unpdf'
 
 const CATEGORIES = ['Industry Insight', 'Franchise Advice', 'Market Analysis', 'Guides']
 const DEFAULT_MODEL = 'claude-haiku-4-5-20251001'
 
-function json(statusCode, obj) {
-  return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }
+// Netlify turns away anyone who tries more than 5 times in a minute, right or wrong key.
+export const config = {
+  path: '/api/import-article',
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+}
+
+function json(status, obj) {
+  return Response.json(obj, { status })
+}
+
+function sameKey(given, expected) {
+  const hash = v => createHash('sha256').update(v).digest()
+  return timingSafeEqual(hash(given), hash(expected))
 }
 
 function slugify(s) {
@@ -24,23 +36,24 @@ function slugify(s) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'untitled'
 }
 
-export const handler = async (event) => {
-  if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' })
+export default async (req) => {
+  if (req.method !== 'POST') return json(405, { error: 'Method not allowed' })
 
   const env = process.env
-  if (!env.ANTHROPIC_API_KEY) return json(500, { error: 'ANTHROPIC_API_KEY is not configured.' })
-  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return json(500, { error: 'GitHub access is not configured.' })
 
   // Access-key gate (Sveltia uses GitHub OAuth, so there's no Netlify Identity to
   // reuse here). The key is a shared secret set as IMPORT_PASSWORD in Netlify.
-  const key = event.headers['x-import-key'] || event.headers['X-Import-Key']
-  if (!env.IMPORT_PASSWORD || key !== env.IMPORT_PASSWORD) {
+  const key = req.headers.get('x-import-key') || ''
+  if (!env.IMPORT_PASSWORD || !sameKey(key, env.IMPORT_PASSWORD)) {
     return json(401, { error: 'Incorrect or missing access key.' })
   }
 
+  if (!env.ANTHROPIC_API_KEY) return json(500, { error: 'ANTHROPIC_API_KEY is not configured.' })
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return json(500, { error: 'GitHub access is not configured.' })
+
   let payload
-  try { payload = JSON.parse(event.body || '{}') } catch { return json(400, { error: 'Invalid request.' }) }
-  if (!payload.pdf_base64) return json(400, { error: 'No PDF was provided.' })
+  try { payload = await req.json() } catch { return json(400, { error: 'Invalid request.' }) }
+  if (!payload?.pdf_base64) return json(400, { error: 'No PDF was provided.' })
 
   // ── 1. Extract text ────────────────────────────────────────────────────────
   let text

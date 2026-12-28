@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { scoreMatchDetailed } from '@/lib/matching'
 import type { FranchiseeProfile, FranchisorProfile } from '@/lib/supabase/types'
 
@@ -20,10 +21,12 @@ export async function POST() {
     return NextResponse.json({ error: 'Unauthorised' }, { status: 403 })
   }
 
+  const admin = createAdminClient()
+
   // Load active franchisees and franchisors
   const [{ data: franchisees }, { data: franchisors }] = await Promise.all([
-    supabase.from('franchisee_profiles').select('*').eq('status', 'active'),
-    supabase.from('franchisor_profiles').select('*').eq('status', 'active'),
+    admin.from('franchisee_profiles').select('*').eq('status', 'active'),
+    admin.from('franchisor_profiles').select('*').eq('status', 'active'),
   ])
 
   if (!franchisees?.length || !franchisors?.length) {
@@ -31,7 +34,7 @@ export async function POST() {
   }
 
   // Load tunable weights (falls back to the defaults inside the scorer).
-  const { data: w } = await supabase.from('match_weights').select('*').eq('id', 1).single()
+  const { data: w } = await admin.from('match_weights').select('*').eq('id', 1).single()
   const weights = w
     ? { experience: w.experience, budget: w.budget, operator: w.operator, timeline: w.timeline, format: w.format, location: w.location, full_time: w.full_time, multi_site: w.multi_site }
     : undefined
@@ -44,7 +47,7 @@ export async function POST() {
       if (score === 0) continue
 
       // Upsert — update score + reasons if the match already exists
-      const { error } = await supabase.from('matches').upsert(
+      const { error } = await admin.from('matches').upsert(
         {
           franchisee_id: franchisee.id,
           franchisor_id: franchisor.id,

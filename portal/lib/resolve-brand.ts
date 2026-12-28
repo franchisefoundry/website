@@ -41,7 +41,8 @@ export async function resolveBrand(): Promise<{
       brandProfile = data as FranchisorProfile | null
     }
   } else if (role === 'franchisor') {
-    const { data } = await supabase.from('franchisor_profiles').select(OWN_BRAND_COLUMNS)
+    // Own columns only: pages pass this to the browser
+    const { data } = await createAdminClient().from('franchisor_profiles').select(OWN_BRAND_COLUMNS)
       .eq('user_id', user.id).is('archived_at', null).order('created_at', { ascending: true })
     brandProfile = await pickActiveBrand((data ?? []) as unknown as FranchisorProfile[])
   }

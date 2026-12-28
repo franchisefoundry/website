@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { UK_CITIES, SECTORS, FORMAT_TYPES } from '@/lib/supabase/types'
-import type { Profile, FranchiseeProfile } from '@/lib/supabase/types'
+import type { Profile } from '@/lib/supabase/types'
+import type { OwnCandidateProfile } from '@/lib/supabase/own-columns'
 import { cn } from '@/lib/utils'
 import { CheckIcon } from '@/components/icons'
 
 interface Props {
   profile: Profile | null
-  franchiseeProfile: FranchiseeProfile | null
+  franchiseeProfile: OwnCandidateProfile | null
 }
 
 const inp = 'w-full px-3 py-2.5 rounded-xl text-sm text-ink bg-surface-2 border border-transparent hover:bg-[#f2f4ed] focus:bg-surface focus:border-ff-green focus:outline-none focus:ring-[3px] focus:ring-ff-green/10 transition placeholder:text-ink-3'
