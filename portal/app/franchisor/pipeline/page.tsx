@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordView } from '@/lib/security/record'
 import { PageHeader } from '@/components/page-header'
 import { resolveBrand } from '@/lib/resolve-brand'
 import { scoreColour } from '@/lib/matching'
@@ -21,11 +22,12 @@ export default async function FranchisorPipelinePage() {
 
   const { data: rawMatches } = brandProfile
     ? await admin.from('matches')
-        .select('id, status, pipeline_stage, score, franchisee_profiles(investment_min, investment_max, preferred_locations, profiles!franchisee_profiles_user_id_fkey(full_name, role))')
+        .select('id, franchisee_id, status, pipeline_stage, score, franchisee_profiles(investment_min, investment_max, preferred_locations, profiles!franchisee_profiles_user_id_fkey(full_name, role))')
         .eq('franchisor_id', brandProfile.id).eq('franchisor_revealed', true)
     : { data: [] }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const matches = (rawMatches ?? []).filter(m => (m.franchisee_profiles as any)?.profiles?.role === 'franchisee')
+  await recordView('candidate', matches.map(m => m.franchisee_id))
 
   const byStage: Record<string, PipelineCard[]> = { matched: [], interested: [], intro: [], meeting: [], agreement: [] }
   for (const m of matches) {

@@ -15,7 +15,7 @@ import {
   DashboardIcon, LeadsIcon, FranchiseeIcon, FranchisorIcon,
   MatchIcon, AgreementIcon, MarketplaceIcon, AgentIcon,
   QuestionnaireIcon, SignOutIcon, SearchIcon, ChartIcon, WalletIcon,
-  MessageIcon, ArchiveIcon, SettingsIcon, CalendarIcon, BoltIcon, SendIcon,
+  MessageIcon, ArchiveIcon, SettingsIcon, CalendarIcon, BoltIcon, SendIcon, LockIcon,
 } from '@/components/icons'
 
 // ── Nav type system ──────────────────────────────────────────────────────────
@@ -54,6 +54,7 @@ const adminNav: NavItem[] = [
   { label: 'System', icon: <SettingsIcon className="w-4 h-4" />, children: [
     { label: 'Automations', href: '/admin/automations', icon: <BoltIcon className="w-4 h-4" /> },
     { label: 'Archived',    href: '/admin/archived',    icon: <ArchiveIcon className="w-4 h-4" /> },
+    { label: 'Security',    href: '/admin/security',    icon: <LockIcon className="w-4 h-4" /> },
     { label: 'Settings',    href: '/admin/settings',    icon: <SettingsIcon className="w-4 h-4" /> },
   ] },
 ]

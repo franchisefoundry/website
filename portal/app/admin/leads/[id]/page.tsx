@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordView } from '@/lib/security/record'
 import { PageHeader } from '@/components/page-header'
 import { scoreLabel, scoreColour } from '@/lib/matching'
 import type { Lead, LeadMatch } from '@/lib/supabase/types'
@@ -26,6 +27,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
   const { data: lead } = await admin.from('leads').select('*').eq('id', id).single()
   if (!lead) notFound()
+  await recordView('lead', [id])
 
   const typedLead = lead as Lead
 

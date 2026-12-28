@@ -41,5 +41,9 @@ export async function POST(request: NextRequest) {
   const link = (data as any)?.properties?.action_link
   if (!link) return NextResponse.json({ error: 'Failed to generate link' }, { status: 500 })
 
+  const { error: noteError } = await admin.from('security_events')
+    .insert({ kind: 'impersonated', actor_id: user.id, actor_role: 'admin', subject_type: 'account', subject_id: userId })
+  if (noteError) console.error('[security] view-as not recorded:', noteError.message)
+
   return NextResponse.json({ link })
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordDenied } from '@/lib/security/record'
 import { notifyAdmins } from '@/lib/notifications'
 
 export async function PATCH(request: NextRequest) {
@@ -28,6 +29,7 @@ export async function PATCH(request: NextRequest) {
       .single()
 
     if (!profile) {
+      await recordDenied(user.id, `brand ${franchisorId}`)
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 

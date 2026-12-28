@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin'
+import { recordView } from '@/lib/security/record'
 import { PageHeader } from '@/components/page-header'
 import { scoreColour, scoreLabel } from '@/lib/matching'
 import { formatInvestmentRange } from '@/lib/utils'
@@ -30,6 +31,7 @@ export default async function FranchisorMatchesPage() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const matches = (rawMatches ?? []).filter(m => (m.franchisee_profiles as any)?.profiles?.role === 'franchisee')
+  await recordView('candidate', matches.map(m => m.franchisee_id))
 
   const candidates: Candidate[] = matches.map(m => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
