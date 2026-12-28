@@ -8,6 +8,7 @@ import { NEED_LABEL, type Need } from './taxonomy.ts'
 import { OPEN_STAGES, type IntroStage } from './intro-status.ts'
 import { briefTemplate, chaseTemplate, briefSubject, textEmailHtml, escapeHtml, type BriefInput } from './brief.ts'
 import { sendEmail } from '@/lib/email/resend'
+import { idsByEmail } from '@/lib/email-lookup'
 import { notify } from '@/lib/notifications'
 import { trackerUrl, newVerifyToken, verifyUrl } from './tracker'
 import { sendVisitorUpdate, sendVerifyEmail } from './visitor-email'
@@ -286,8 +287,8 @@ export async function performIntroAction(admin: SupabaseClient, id: string, act:
       if (!visitor?.email) return { error: 'Only website contacts can be added to Leads.' }
       if (visitor.lead_id) return { error: 'Already in Leads.' }
       // Link an existing lead with the same email rather than duplicating it.
-      const { data: existing } = await admin.from('leads').select('id').ilike('email', visitor.email.replace(/[\\%_]/g, '\\$&')).limit(1).maybeSingle()
-      let leadId = existing?.id as string | undefined
+      const [existing] = await idsByEmail(admin, 'leads', visitor.email)
+      let leadId: string | undefined = existing
       if (!leadId) {
         const area: string | null = x.intro_batches?.context?.area ?? r.source_area ?? null
         const { data: lead, error } = await admin.from('leads').insert({

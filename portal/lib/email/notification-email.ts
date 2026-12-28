@@ -14,13 +14,17 @@ export async function sendNotificationEmail({
   title,
   body,
   link,
+  action = 'View in portal',
+  footer = "You're receiving this because of your notification settings. Manage which updates email you in your portal profile.",
 }: {
   to: string
   name?: string | null
   title: string
   body?: string | null
   link?: string | null
-}) {
+  action?: string
+  footer?: string
+}): Promise<boolean> {
   const greeting = name ? `Hi ${name.split(' ')[0]},` : 'Hi,'
   const ctaUrl = link ? (link.startsWith('http') ? link : `${PORTAL_URL}${link}`) : PORTAL_URL
 
@@ -42,7 +46,7 @@ export async function sendNotificationEmail({
           <table cellpadding="0" cellspacing="0" style="margin:0 0 8px;">
             <tr><td style="background:#3a4a3a;border-radius:8px;text-align:center;">
               <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:13px 30px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">
-                View in portal →
+                ${escapeHtml(action)} →
               </a>
             </td></tr>
           </table>
@@ -50,7 +54,7 @@ export async function sendNotificationEmail({
         <tr><td style="padding:0 40px 32px;">
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:0 0 16px;">
           <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.6;">
-            You're receiving this because of your notification settings. Manage which updates email you in your portal profile.
+            ${escapeHtml(footer)}
           </p>
         </td></tr>
       </table>
@@ -59,5 +63,5 @@ export async function sendNotificationEmail({
 </body>
 </html>`
 
-  await sendEmail({ to, subject: title, html })
+  return sendEmail({ to, subject: title, html })
 }

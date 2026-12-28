@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { isPlainEmail } from '@/lib/email-lookup'
 
 export async function GET() {
   const supabase = await createClient()
@@ -27,6 +28,9 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
+  if (!isPlainEmail(body.email?.trim())) {
+    return NextResponse.json({ error: 'That email address doesn’t look right.' }, { status: 400 })
+  }
 
   const { data, error } = await supabase
     .from('introducer_leads')

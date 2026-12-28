@@ -1,4 +1,5 @@
 import type { createAdminClient } from '@/lib/supabase/admin'
+import { idsByEmail } from '@/lib/email-lookup'
 
 type Admin = ReturnType<typeof createAdminClient>
 
@@ -19,8 +20,7 @@ export async function eraseCandidate(admin: Admin, { userId, profileId }: { user
   const { data: person } = userId
     ? await admin.from('profiles').select('email').eq('id', userId).maybeSingle()
     : { data: null }
-  // ilike with the wildcards escaped: an exact match that ignores capitals.
-  const email = person?.email?.trim().replace(/[\\%_]/g, '\\$&')
+  const email = person?.email
 
   if (profileId) {
     const files = admin.storage.from('franchisee-documents')
@@ -47,11 +47,19 @@ export async function eraseCandidate(admin: Admin, { userId, profileId }: { user
   }
   if (userId) await must('agent record', admin.from('introducer_leads').update(blank).eq('franchisee_user_id', userId))
   if (email) {
-    await must('agent record', admin.from('introducer_leads').update(blank).ilike('email', email))
-    await must('enquiry', admin.from('leads').delete().ilike('email', email))
-    await must('invites', admin.from('invites').delete().ilike('email', email))
-    await must('marketplace contact', admin.from('foundry_contacts').delete().ilike('email', email))
+    const [agentRows, enquiries, invites, contacts] = await Promise.all([
+      idsByEmail(admin, 'introducer_leads', email), idsByEmail(admin, 'leads', email),
+      idsByEmail(admin, 'invites', email), idsByEmail(admin, 'foundry_contacts', email),
+    ])
+    if (agentRows.length) await must('agent record', admin.from('introducer_leads').update(blank).in('id', agentRows))
+    for (const id of enquiries) await must('notifications', admin.from('notifications').delete().like('link', `%${id}%`))
+    if (enquiries.length) await must('enquiry', admin.from('leads').delete().in('id', enquiries))
+    if (invites.length) await must('invites', admin.from('invites').delete().in('id', invites))
+    if (contacts.length) await must('marketplace contact', admin.from('foundry_contacts').delete().in('id', contacts))
   }
+
+  // Notifications that link to them. Matched on the record, never on a name: names can be shared, or chosen to match others.
+  if (profileId) await must('notifications', admin.from('notifications').delete().like('link', `%${profileId}%`))
 
   if (profileId) await must('candidate profile', admin.from('franchisee_profiles').delete().eq('id', profileId))
   // Last: the login. Its notifications and base profile go with it.
