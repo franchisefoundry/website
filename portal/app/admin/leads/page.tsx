@@ -12,7 +12,7 @@ import { ListTable, type ListColumn } from '@/components/admin/ListTable'
 
 const LEAD_COLUMNS = [
   { key: 'new', label: 'New', dot: '#2563eb' },
-  { key: 'meeting_requested', label: 'Meeting booked', dot: 'var(--ff-gold)' },
+  { key: 'meeting_requested', label: 'Needs a call', dot: 'var(--ff-gold)' },
   { key: 'converted', label: 'Approved', dot: 'var(--ff-green)' },
   { key: 'rejected', label: 'Rejected', dot: 'var(--ff-ink-3)' },
 ]
@@ -26,7 +26,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 const STATUS_LABELS: Record<string, string> = {
   new: 'New',
-  meeting_requested: 'Meeting booked',
+  meeting_requested: 'Needs a call',
   converted: 'Approved',
   rejected: 'Rejected',
 }
@@ -103,7 +103,7 @@ export default async function AdminLeadsPage({ searchParams }: { searchParams: P
     agentNames = Object.fromEntries((agents ?? []).map(a => [a.id, a.full_name ?? 'Agent']))
   }
 
-  // Cards default to the active working set (New + Meeting booked); List and
+  // Cards default to the active working set (New + Needs a call); List and
   // Kanban show every lead, with Approved/Rejected in their own place.
   const activeLeads = typedLeads.filter(l => l.status === 'new' || l.status === 'meeting_requested')
 

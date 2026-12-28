@@ -68,7 +68,7 @@ export function JourneyBrandCard({ rank, match, placeholder, delay = 0 }: Journe
                 <StarIcon className="w-3 h-3" /> Your primary match
               </span>
             )}
-            <p className="text-sm font-semibold text-ink leading-tight">{fr?.brand_name ?? 'Confidential brand'}</p>
+            <p className="text-sm font-semibold text-ink leading-tight">{fr?.brand_name ?? 'We’ll name them on our call'}</p>
             <p className="text-xs text-ink-3">{fr?.category ?? '—'}</p>
           </div>
         </div>

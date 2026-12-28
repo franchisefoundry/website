@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notify } from '@/lib/notifications'
+import { isIntroduced } from '@/lib/introduced'
 
 /**
  * Person-to-person messaging (tables from migration 007).
@@ -7,7 +8,8 @@ import { notify } from '@/lib/notifications'
  * Who can message whom:
  *   • admin      ↔ any other admin
  *   • franchisee ↔ a brand, only once an admin has revealed that match
- *     (matches.franchisor_revealed). Same rule from the brand's side.
+ *     (matches.franchisor_revealed) and the intro is booked (isIntroduced).
+ *     Same rule from the brand's side.
  *   • brand ↔ brand, franchisee ↔ franchisee and agents: never. They talk to
  *     the Franchise Foundry team through their normal thread instead.
  * The rule is re-checked on every send, so un-revealing a match closes the chat.
@@ -42,13 +44,13 @@ export async function allowedContacts(userId: string, role: string, admin: Admin
     const ids = (mine ?? []).map(r => r.id)
     if (!ids.length) return []
     const { data: matches } = await admin.from('matches')
-      .select('franchisor_profiles(user_id, brand_name, contact_name, archived_at)')
+      .select('status, pipeline_stage, franchisor_profiles(user_id, brand_name, contact_name, archived_at)')
       .in('franchisee_id', ids).eq('franchisor_revealed', true)
     const out = new Map<string, Contact>()
     for (const m of matches ?? []) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const b = m.franchisor_profiles as any
-      if (!b?.user_id || b.archived_at) continue
+      if (!b?.user_id || b.archived_at || !isIntroduced(m)) continue
       out.set(b.user_id, { userId: b.user_id, name: b.brand_name || 'Brand', subtitle: b.contact_name ? `Brand · ${b.contact_name}` : 'Brand', kind: 'brand' })
     }
     return [...out.values()]
@@ -59,13 +61,13 @@ export async function allowedContacts(userId: string, role: string, admin: Admin
     const ids = (mine ?? []).map(r => r.id)
     if (!ids.length) return []
     const { data: matches } = await admin.from('matches')
-      .select('franchisee_profiles(user_id, archived_at, profiles!franchisee_profiles_user_id_fkey(full_name))')
+      .select('status, pipeline_stage, franchisee_profiles(user_id, archived_at, profiles!franchisee_profiles_user_id_fkey(full_name))')
       .in('franchisor_id', ids).eq('franchisor_revealed', true)
     const out = new Map<string, Contact>()
     for (const m of matches ?? []) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const f = m.franchisee_profiles as any
-      if (!f?.user_id || f.archived_at) continue
+      if (!f?.user_id || f.archived_at || !isIntroduced(m)) continue
       out.set(f.user_id, { userId: f.user_id, name: f.profiles?.full_name || 'Candidate', subtitle: 'Matched candidate', kind: 'franchisee' })
     }
     return [...out.values()]

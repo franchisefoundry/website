@@ -115,7 +115,7 @@ export default async function MatchesPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={group.logoUrl} alt={group.brandName} className="w-8 h-8 rounded-lg object-contain bg-white border border-line p-0.5" />
               ) : (
-                <div className="w-8 h-8 rounded-lg bg-ff-green/10 flex items-center justify-center text-ff-green font-bold text-sm">
+                <div className="w-8 h-8 shrink-0 rounded-lg bg-ff-green/10 flex items-center justify-center text-ff-green font-bold text-sm">
                   {group.brandName.charAt(0)}
                 </div>
               )}
@@ -123,7 +123,7 @@ export default async function MatchesPage() {
                 <p className="text-sm font-semibold text-ink">{group.brandName}</p>
                 {group.category && <p className="text-xs text-ink-3">{group.category}</p>}
               </div>
-              <div className="ml-auto flex items-center gap-2">
+              <div className="ml-auto flex items-center gap-2 whitespace-nowrap">
                 <span className="text-xs text-ink-3 bg-surface-2 rounded-full px-2.5 py-1 font-medium">
                   {group.primary.length} primary
                 </span>
@@ -146,9 +146,9 @@ export default async function MatchesPage() {
                   const name = franchisee?.profiles?.full_name ?? 'Unknown'
                   return (
                     <div key={m.id} className="px-6 py-4">
-                      <div className="flex items-start gap-4">
+                      <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
                             <Link
                               href={`/admin/franchisees/${franchisee?.id}`}
                               className="text-sm font-medium text-ink hover:text-ff-green transition-colors"
@@ -171,7 +171,7 @@ export default async function MatchesPage() {
                             <RevealToggle matchId={m.id} revealed={(m as any).franchisor_revealed ?? false} />
                           </div>
                         </div>
-                        <div className="shrink-0 w-72">
+                        <div className="sm:shrink-0 sm:w-72">
                           <MatchNotesInline
                             matchId={m.id}
                             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -192,7 +192,7 @@ export default async function MatchesPage() {
               <details className="group border-t border-line-2">
                 <summary className="px-6 py-3 text-xs font-medium text-ink-3 cursor-pointer hover:text-ink-2 hover:bg-surface-2 transition-colors list-none flex items-center gap-1.5 select-none">
                   <span className="group-open:rotate-90 transition-transform inline-block">▶</span>
-                  {group.backups.length} franchisee{group.backups.length !== 1 ? 's' : ''} also have this as a backup option
+                  {group.backups.length} franchisee{group.backups.length !== 1 ? 's' : ''} also {group.backups.length !== 1 ? 'have' : 'has'} this as a backup option
                 </summary>
                 <div className="divide-y divide-line-2 bg-surface-2/50">
                   {group.backups.map(m => {
@@ -216,13 +216,15 @@ export default async function MatchesPage() {
                           >
                             {name}
                           </Link>
-                          <div className="ml-auto flex items-center gap-2 shrink-0">
+                          <div className="sm:ml-auto flex flex-wrap items-center gap-2">
                             {pipelineStage && (
                               <span className="text-xs text-ink-3 flex items-center gap-1">
                                 {pipelineStage.emoji} {pipelineStage.label}
                               </span>
                             )}
                             {statusBadge(m.status)}
+                            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                            <RevealToggle matchId={m.id} revealed={(m as any).franchisor_revealed ?? false} />
                             {m.score > 0 && (
                               <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${scoreColour(m.score)}`}>
                                 {m.score}%

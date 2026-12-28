@@ -3,25 +3,25 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Design tokens — Phase 0 foundation (refined from the existing identity).
+   Design tokens. The values live in tailwind.config.ts, so change them there.
    Neutrals carry a faint green bias so they read as chosen, not default.
    Gold is an accent used sparingly (one primary action / highlight per view).
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --ff-ground:     #f4f5f0;  /* warm off-white app background */
-  --ff-surface:    #ffffff;  /* cards, panels */
-  --ff-surface-2:  #fafbf7;  /* subtle inset */
-  --ff-ink:        #1b211a;  /* primary text (green-black) */
-  --ff-ink-2:      #59615a;  /* secondary text */
-  --ff-ink-3:      #8a918a;  /* faint text / captions */
-  --ff-border:     #e3e6df;  /* hairline borders */
-  --ff-border-2:   #eceee8;  /* softer dividers */
-  --ff-green:      #3a4a3a;
-  --ff-green-deep: #2b382b;
-  --ff-green-soft: #eef3ee;
-  --ff-gold:       #c8924a;  /* accent */
-  --ff-gold-ink:   #a2762f;  /* accent text on light */
-  --ff-gold-soft:  #f2e9d8;
+  --ff-ground:     theme('colors.ground');  /* warm off-white app background */
+  --ff-surface:    theme('colors.surface');  /* cards, panels */
+  --ff-surface-2:  theme('colors.surface-2');  /* subtle inset */
+  --ff-ink:        theme('colors.ink');  /* primary text (green-black) */
+  --ff-ink-2:      theme('colors.ink-2');  /* secondary text */
+  --ff-ink-3:      theme('colors.ink-3');  /* faint text / captions */
+  --ff-border:     theme('colors.line');  /* hairline borders */
+  --ff-border-2:   theme('colors.line-2');  /* softer dividers */
+  --ff-green:      theme('colors.ff-green');
+  --ff-green-deep: theme('colors.ff-green-deep');
+  --ff-green-soft: theme('colors.ff-green-soft');
+  --ff-gold:       theme('colors.ff-gold');  /* accent */
+  --ff-gold-ink:   theme('colors.ff-gold-ink');  /* accent text on light */
+  --ff-gold-soft:  theme('colors.ff-gold-soft');
   /* semantic (separate from the accent) */
   --ff-ok:   #3f8a52;  --ff-ok-bg:   #e8f3ec;
   --ff-warn: #a6721a;  --ff-warn-bg: #faf0dc;

@@ -64,7 +64,10 @@ function BrandSelector({
     if (res.ok) {
       setConfirming(false)
       setSearch('')
-      toast(`${pendingBrand?.brand_name ?? 'Brand'} assigned as ${label.toLowerCase()}`)
+      const { brandNotified } = await res.json().catch(() => ({}))
+      const done = `${pendingBrand?.brand_name ?? 'Brand'} assigned as ${label.toLowerCase()}`
+      if (isPrimary && !brandNotified) toast(`${done}, but they haven’t been told. Get in touch with them yourself.`, 'error')
+      else toast(done)
       onSuccess()
     } else {
       toast('Assignment failed. Please try again.', 'error')
@@ -73,12 +76,13 @@ function BrandSelector({
 
   async function remove() {
     setRemoving(true)
-    await fetch(`/api/admin/franchisees/${franchiseeId}/assign-brand`, {
+    const res = await fetch(`/api/admin/franchisees/${franchiseeId}/assign-brand`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rank }),
     })
     setRemoving(false)
+    if (!res.ok) return toast('That didn’t save. Please try again.', 'error')
     setSelected('')
     toast('Brand removed')
     onSuccess()
@@ -106,11 +110,6 @@ function BrandSelector({
         <div className={`rounded-lg px-3 py-2.5 border ${isPrimary ? 'bg-ff-green/5 border-ff-green/20' : 'bg-surface-2 border-line'}`}>
           <p className="text-xs font-semibold text-ink">{current.brand_name || 'Unnamed brand'}</p>
           <p className="text-xs text-ink-3">{current.category || '—'}</p>
-          {isPrimary && (
-            <p className="text-[10px] text-ff-green font-medium mt-0.5">
-              🔔 Franchisor notified on assignment
-            </p>
-          )}
         </div>
       )}
 
@@ -153,7 +152,9 @@ function BrandSelector({
         <div className="space-y-2">
           <p className="text-xs text-ink-2">
             Assign <strong>{pendingBrand?.brand_name}</strong> as {label.toLowerCase()}?
-            {isPrimary && ' The franchisor will receive an email notification.'}
+            {isPrimary
+              ? ' They’ll be told, and can see this candidate without a name.'
+              : ' They won’t see this candidate until you press Reveal to brand on the Matches page.'}
           </p>
           <div className="flex gap-2">
             <button

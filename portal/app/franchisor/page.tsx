@@ -136,7 +136,7 @@ export default async function FranchisorDashboard() {
         <div className="rise mt-4 bg-ff-gold-soft border border-[#e6cfa6] rounded-2xl px-5 py-4 flex items-center justify-between gap-4" style={{ animationDelay: '0.4s' }}>
           <div>
             <p className="text-sm font-semibold text-ff-gold-ink">{introCount} introduction{introCount !== 1 ? 's' : ''} arranged</p>
-            <p className="text-xs text-ff-gold-ink/80 mt-0.5">Your consultant will connect you with these candidates shortly.</p>
+            <p className="text-xs text-ink-2 mt-0.5">Your consultant will connect you with these candidates shortly.</p>
           </div>
           <Link href="/franchisor/matches" className="shrink-0 text-ff-gold-ink text-xs font-semibold hover:underline">View →</Link>
         </div>
