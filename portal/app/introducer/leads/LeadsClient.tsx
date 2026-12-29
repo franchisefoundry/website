@@ -145,8 +145,7 @@ export default function LeadsClient({ leads }: { leads: Lead[] }) {
   const [savingNotes, setSavingNotes] = useState(false)
   const [filter, setFilter] = useState<'all' | 'pending' | 'active' | 'complete'>('all')
   const [invitingId, setInvitingId] = useState<string | null>(null)
-  const [inviteLink, setInviteLink] = useState<string | null>(null)
-  const [inviteCopied, setInviteCopied] = useState(false)
+  const [invitedEmail, setInvitedEmail] = useState<string | null>(null)
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm(prev => ({ ...prev, [key]: value }))
@@ -215,7 +214,7 @@ export default function LeadsClient({ leads }: { leads: Lead[] }) {
       const res = await fetch(`/api/introducer/leads/${lead.id}/invite`, { method: 'POST' })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Failed to send invite')
-      setInviteLink(data.invite_link)
+      setInvitedEmail(data.email)
       router.refresh()
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong')
@@ -368,30 +367,17 @@ export default function LeadsClient({ leads }: { leads: Lead[] }) {
         </div>
       )}
 
-      {/* ── Invite link modal ────────────────────────────────────────────── */}
-      {inviteLink && (
+      {/* ── Invite sent ──────────────────────────────────────────────────── */}
+      {invitedEmail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/40" onClick={() => { setInviteLink(null); setInviteCopied(false) }} />
+          <div className="fixed inset-0 bg-black/40" onClick={() => setInvitedEmail(null)} />
           <div className="relative bg-surface rounded-2xl shadow-xl w-full max-w-md p-6">
-            <h3 className="text-base font-semibold text-ink mb-1">Invite link ready</h3>
-            <p className="text-xs text-ink-3 mb-4">
-              Copy and send this magic link directly to your lead. It will log them straight into the platform.
+            <h3 className="text-base font-semibold text-ink mb-1">Invite sent</h3>
+            <p className="text-sm text-ink-2 mb-4 break-words">
+              We&apos;ve emailed {invitedEmail} a link to set up their account. It works for 72 hours, so let them know to look out for it.
             </p>
-            <div className="bg-surface-2 border border-line rounded-lg px-3 py-2 text-xs text-ink-2 break-all mb-4">
-              {inviteLink}
-            </div>
             <button
-              onClick={() => {
-                navigator.clipboard.writeText(inviteLink)
-                setInviteCopied(true)
-                setTimeout(() => setInviteCopied(false), 2000)
-              }}
-              className="w-full bg-ff-green hover:bg-ff-green-deep text-white font-medium py-2.5 rounded-lg text-sm transition-colors mb-2"
-            >
-              {inviteCopied ? 'Copied!' : 'Copy link'}
-            </button>
-            <button
-              onClick={() => { setInviteLink(null); setInviteCopied(false) }}
+              onClick={() => setInvitedEmail(null)}
               className="w-full px-4 py-2.5 border border-line text-ink-2 text-sm font-medium rounded-lg hover:bg-surface-2 transition-colors"
             >
               Done

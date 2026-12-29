@@ -31,6 +31,7 @@ export async function sendAlarms(): Promise<number> {
 
   const rows = (data ?? []) as AlarmRow[]
   const people = await accounts(rows.flatMap(r => [r.actor_id, r.subject_type === 'account' ? r.subject_id : null]))
+  let sent = 0
   for (const r of rows) {
     const about = r.subject_type === 'account' && r.subject_id ? people.get(r.subject_id) : null
     const by = r.actor_id ? people.get(r.actor_id) : null
@@ -41,9 +42,18 @@ export async function sendAlarms(): Promise<number> {
       `${when(r.created_at)}, UK time.`,
       'If you or the other admin expected this, there is nothing to do. If not, open the Security page to lock the account or close the portal.',
     ]
-    await notifyAdmins({ type: 'security_alert', title: r.alarm, body: facts.filter(Boolean).join(' '), link: '/admin/security' })
+    const got = await notifyAdmins({
+      type: 'security_alert', title: r.alarm, body: facts.filter(Boolean).join(' '), link: '/admin/security', needsEmail: true,
+    })
+    // Nobody got the email: leave it waiting, so the five minute job tries again. Gives up after an hour.
+    if (!got && Date.now() - Date.parse(r.created_at) < 3_600_000) {
+      console.error('[security] alarm email failed, will try again')
+      await admin.from('security_events').update({ alarm_sent_at: null }).eq('id', r.id)
+      continue
+    }
+    sent++
   }
-  return rows.length
+  return sent
 }
 
 const label = (p: { name: string; email: string | null }) => p.email && p.email !== p.name ? `${p.name} (${p.email})` : p.name

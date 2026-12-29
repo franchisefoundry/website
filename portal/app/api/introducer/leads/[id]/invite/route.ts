@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { recordDenied } from '@/lib/security/record'
 import { issueInvite, inviteUrl } from '@/lib/supabase/issue-invite'
+import { sendNotificationEmail } from '@/lib/email/notification-email'
+import { isPlainEmail } from '@/lib/email-lookup'
 
 export async function POST(
   _req: Request,
@@ -13,7 +15,7 @@ export async function POST(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-  const { data: caller } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  const { data: caller } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single()
   if (caller?.role !== 'introducer' && caller?.role !== 'admin') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
@@ -31,15 +33,20 @@ export async function POST(
   if (leadError || !lead) return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
   if (lead.status !== 'submitted') return NextResponse.json({ error: 'Already invited' }, { status: 400 })
 
+  const email = lead.email.trim().toLowerCase()
+  if (!isPlainEmail(email)) {
+    return NextResponse.json({ error: 'That email address doesn’t look right. Check it and add them again.' }, { status: 400 })
+  }
+
   // Create the auth user so the on-demand magic link can be generated at /invite
   const fullName = [lead.first_name, lead.last_name].filter(Boolean).join(' ') || null
-  const { error: createError } = await admin.auth.admin.createUser({
-    email: lead.email.trim().toLowerCase(),
+  const { data: created, error: createError } = await admin.auth.admin.createUser({
+    email,
     email_confirm: true,
     user_metadata: { full_name: fullName ?? '', role: 'franchisee' },
   })
   if (createError) {
-    // An invite link signs its holder in, so agents only get one for a brand new account.
+    // Invites from agents are only for brand new accounts.
     if (createError.message.toLowerCase().includes('already')) {
       await recordDenied(user.id, `invite for existing account, lead ${id}`)
       return NextResponse.json(
@@ -52,10 +59,27 @@ export async function POST(
 
   // Issue a 72h invite token (the working /auth/invite flow)
   const { token, error: inviteError } = await issueInvite(admin, {
-    email: lead.email.trim().toLowerCase(), role: 'franchisee', fullName, invitedBy: user.id,
+    email, role: 'franchisee', fullName, invitedBy: user.id,
   })
   if (inviteError || !token) {
     return NextResponse.json({ error: inviteError ?? 'Failed to generate invite link' }, { status: 500 })
+  }
+
+  // The link signs its holder in, so it goes to the candidate and nobody else.
+  const sent = await sendNotificationEmail({
+    to: email,
+    name: lead.first_name,
+    title: 'You’ve been introduced to Franchise Foundry',
+    body: `${caller.full_name || 'One of our agents'} thinks we could help you find the right franchise. Set up your account to get started. It’s free, and the link works for 72 hours.`,
+    link: inviteUrl(token),
+    action: 'Set up my account',
+    footer: 'Not expecting this? Ignore it, or email connect@franchisefoundry.co.uk and we’ll delete your details.',
+  }).catch(() => false)
+  if (!sent) {
+    // Put things back, so they can try again.
+    await admin.from('invites').delete().eq('invite_token', token)
+    if (created?.user) await admin.auth.admin.deleteUser(created.user.id)
+    return NextResponse.json({ error: 'The invite email didn’t send. Try again in a few minutes.' }, { status: 502 })
   }
 
   // Mark as invited
@@ -69,12 +93,9 @@ export async function POST(
     user_id: user.id,
     type: 'lead_invited',
     title: 'Invite sent',
-    body: `You sent an invite to ${lead.first_name} ${lead.last_name}.`,
+    body: `We emailed ${lead.first_name} ${lead.last_name} their invite.`,
     link: '/introducer/leads',
   })
 
-  return NextResponse.json({
-    success: true,
-    invite_link: inviteUrl(token),
-  })
+  return NextResponse.json({ success: true, email })
 }

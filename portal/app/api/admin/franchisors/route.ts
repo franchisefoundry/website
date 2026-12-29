@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { idsByEmail } from '@/lib/email-lookup'
 import { issueInvite, inviteUrl } from '@/lib/supabase/issue-invite'
 import { sendInviteEmail } from '@/lib/supabase/send-invite-email'
 import { findBrandByName, isLocked, LOCKED_MESSAGE, removeBlankDraftBrands, uniqueBrandSlug } from '@/lib/franchisor-brands'
@@ -111,8 +112,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ id: brand.id, error: `Brand saved, but the invite failed: ${createError.message}` }, { status: 500 })
     }
     if (!userId) {
-      const { data: existingProfile } = await admin.from('profiles').select('id').ilike('email', email).maybeSingle()
-      userId = existingProfile?.id
+      userId = (await idsByEmail(admin, 'profiles', email))[0]
     }
     if (!userId) {
       return NextResponse.json({ id: brand.id, error: 'Brand saved, but could not find or create the login.' }, { status: 500 })

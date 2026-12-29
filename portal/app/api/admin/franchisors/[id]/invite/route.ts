@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { idsByEmail } from '@/lib/email-lookup'
 import { issueInvite } from '@/lib/supabase/issue-invite'
 import { sendInviteEmail } from '@/lib/supabase/send-invite-email'
 import { isLocked, LOCKED_MESSAGE, removeBlankDraftBrands } from '@/lib/franchisor-brands'
@@ -39,8 +40,7 @@ export async function POST(
 
     if (!userId) {
       // listUsers() only returns the first page, so look the existing login up by profile email
-      const { data: existing } = await admin.from('profiles').select('id').ilike('email', email.trim()).maybeSingle()
-      userId = existing?.id
+      userId = (await idsByEmail(admin, 'profiles', email))[0]
     }
 
     if (!userId) return NextResponse.json({ error: 'Could not find or create user.' }, { status: 500 })

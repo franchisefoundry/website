@@ -82,9 +82,12 @@ export default function PrivacyPolicyPage() {
 
       <Section title="5. Cookies">
         <p>
-          The portal uses only <strong>strictly necessary cookies</strong> to keep you securely signed in.
-          These are authentication session cookies set by Supabase. They are essential for the portal
-          to function and do not require your consent under UK GDPR.
+          The portal uses <strong>strictly necessary cookies</strong> to keep you securely signed in.
+          It can&apos;t work without them, so we don&apos;t ask for your consent.
+        </p>
+        <p>
+          If you reach our matching questions through someone&apos;s referral link, one more cookie remembers who
+          referred you for 30 days, so we can credit them.
         </p>
         <p>
           We do not use advertising cookies, analytics tracking cookies (e.g. Google Analytics),
