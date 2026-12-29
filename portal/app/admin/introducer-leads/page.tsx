@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { recordView } from '@/lib/security/record'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PageHeader } from '@/components/page-header'
 import IntroducerLeadsClient from './IntroducerLeadsClient'
@@ -7,6 +8,7 @@ import IntroducerLeadsClient from './IntroducerLeadsClient'
 export const dynamic = 'force-dynamic'
 
 export default async function AdminIntroducerLeadsPage() {
+  await recordView('lead list')
   const admin = createAdminClient()
 
   const { data: rows, error } = await admin

@@ -201,6 +201,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       .from('franchisor_profiles')
       .select('quiz_completed_at, status')
       .eq('user_id', user.id)
+      .is('archived_at', null)
 
     const hasAnyCompleted = profiles?.some(p => p.quiz_completed_at)
     const hasAnyActive    = profiles?.some(p => p.status === 'active')

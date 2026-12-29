@@ -49,9 +49,9 @@ export async function POST(
       await notify({
         userId: brand.user_id,
         event: 'brand_info_requested',
-        title: 'We need a bit more info',
+        title: brand.brand_name ? `We need a bit more info on ${brand.brand_name}` : 'We need a bit more info',
         body: `Before ${brand.brand_name ?? 'your brand'} goes live we need a few more details on your questionnaire. Our team will be in touch, or you can update your answers now.`,
-        link: '/franchisor/questionnaire',
+        link: `/franchisor/questionnaire?brand=${id}`,
       })
     } catch (err) {
       // Non-fatal — the status change succeeded regardless.

@@ -29,22 +29,14 @@ export default async function FranchisorAgreementPage() {
         .maybeSingle()
     : { data: null }
 
-  // Get the current agreement template content
-  const agreementId = fa?.agreement_id
-  const { data: agreement } = agreementId
+  // The wording goes to the browser only once this brand has been sent it
+  const { data: agreement } = fa && fa.status !== 'not_sent'
     ? await admin
         .from('agreements')
         .select('title, content, version')
-        .eq('id', agreementId)
+        .eq('id', fa.agreement_id)
         .maybeSingle()
-    : await admin
-        .from('agreements')
-        .select('title, content, version')
-        .eq('is_current', true)
-        .eq('template_key', 'master')
-        .order('version', { ascending: false })
-        .limit(1)
-        .maybeSingle()
+    : { data: null }
 
   // Get comments for this franchisor's agreement
   const { data: comments } = fa
