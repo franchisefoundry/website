@@ -15,17 +15,11 @@ export async function POST(req: NextRequest) {
   if (!profile) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const { body, conversation_id, recipient_id } = await req.json().catch(() => ({}))
-  let senderName = profile.full_name || 'Someone'
-  if (profile.role === 'franchisor') {
-    // Brands show up under their brand name
-    const { data: brand } = await supabase.from('franchisor_profiles').select('brand_name').eq('user_id', user.id).order('created_at').limit(1).maybeSingle()
-    if (brand?.brand_name) senderName = brand.brand_name
-  }
 
   const result = await sendDirectMessage({
     senderId: user.id,
     senderRole: profile.role,
-    senderName,
+    senderName: profile.full_name || 'Someone',
     body: String(body ?? ''),
     conversationId: conversation_id ?? null,
     recipientId: recipient_id ?? null,

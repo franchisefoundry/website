@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { idsByEmail } from '@/lib/email-lookup'
 import { issueInvite } from '@/lib/supabase/issue-invite'
 import { sendInviteEmail } from '@/lib/supabase/send-invite-email'
-import { removeBlankDraftBrands } from '@/lib/franchisor-brands'
+import { isLocked, LOCKED_MESSAGE, removeBlankDraftBrands } from '@/lib/franchisor-brands'
 
 export async function POST(
   request: NextRequest,
@@ -45,6 +45,8 @@ export async function POST(
 
     if (!userId) return NextResponse.json({ error: 'Could not find or create user.' }, { status: 500 })
 
+    if (await isLocked(admin, userId)) return NextResponse.json({ error: LOCKED_MESSAGE }, { status: 409 })
+
     await admin.from('profiles').upsert(
       { id: userId, email, full_name: name, role: 'franchisor' },
       { onConflict: 'id' }
@@ -53,6 +55,9 @@ export async function POST(
     await admin.from('franchisor_profiles')
       .update({ user_id: userId, contact_email: email, contact_name: name })
       .eq('id', id)
+
+    // Their sign-in may have been blocked when an earlier brand was removed
+    await admin.auth.admin.updateUserById(userId, { ban_duration: 'none' })
 
     // Drop the blank draft the DB trigger created for this new login, otherwise
     // the brand shows up twice and the franchisor lands on the empty one.

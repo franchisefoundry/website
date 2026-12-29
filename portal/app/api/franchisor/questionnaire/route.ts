@@ -26,6 +26,7 @@ export async function PATCH(request: NextRequest) {
       .select('id, brand_name, status, answers_changed_at')
       .eq('id', franchisorId)
       .eq('user_id', user.id)
+      .is('archived_at', null)
       .single()
 
     if (!profile) {

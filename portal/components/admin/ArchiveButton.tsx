@@ -8,7 +8,8 @@ const REASONS = ['No longer active', 'Withdrew / not proceeding', 'Duplicate rec
 
 /**
  * Archive a record with a required reason. Archiving keeps the record but pulls
- * all portal access (bans sign-in) and, for a brand, removes them from matching.
+ * all portal access (bans sign-in) and, for a brand, removes it from matching.
+ * A brand owner with other live brands keeps their sign-in for those.
  */
 export function ArchiveButton({
   type, id, name, redirectTo,
@@ -59,7 +60,7 @@ export function ArchiveButton({
           <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="px-5 pt-5">
               <h3 className="text-base font-semibold text-ink">Archive {name}</h3>
-              <p className="text-sm text-ink-2 mt-1.5">Archiving keeps the record but <strong>removes all portal access</strong>{type === 'franchisors' ? ' and pulls the brand from matching' : ''}. A reason is required.</p>
+              <p className="text-sm text-ink-2 mt-1.5">Archiving keeps the record but <strong>removes all portal access</strong>{type === 'franchisors' ? ' to this brand and pulls it from matching. An owner with other brands can still sign in to those' : ''}. A reason is required.</p>
             </div>
             <div className="px-5 py-4 space-y-3">
               <div>

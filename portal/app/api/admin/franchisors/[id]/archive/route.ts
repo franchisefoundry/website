@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-
-const FOREVER = '876000h'
+import { settleLogin } from '@/lib/franchisor-brands'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -19,9 +18,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { data: b } = await admin.from('franchisor_profiles').select('user_id').eq('id', id).single()
 
   // Inactive removes the brand from the matching pool for future runs.
-  await admin.from('franchisor_profiles')
+  const { error } = await admin.from('franchisor_profiles')
     .update({ status: 'inactive', archived_at: new Date().toISOString(), archive_reason: reason })
     .eq('id', id)
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   // Withdraw existing open matches/introductions for this brand.
   await admin.from('matches')
@@ -29,8 +29,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     .eq('franchisor_id', id)
     .in('status', ['suggested', 'shown', 'interested'])
 
-  // Revoke portal access.
-  if (b?.user_id) await admin.auth.admin.updateUserById(b.user_id, { ban_duration: FOREVER })
+  // Revoke portal access, unless they have another live brand.
+  if (b?.user_id) await settleLogin(admin, b.user_id)
 
   return NextResponse.json({ success: true })
 }

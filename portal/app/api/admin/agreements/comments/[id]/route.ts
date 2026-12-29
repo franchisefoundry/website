@@ -37,14 +37,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     try {
       const { data: c } = await admin.from('agreement_comments').select('franchisor_agreement_id').eq('id', id).single()
       const { data: fa } = c ? await admin.from('franchisor_agreements').select('franchisor_profile_id').eq('id', c.franchisor_agreement_id).single() : { data: null }
-      const { data: fp } = fa ? await admin.from('franchisor_profiles').select('user_id').eq('id', fa.franchisor_profile_id).single() : { data: null }
+      const { data: fp } = fa ? await admin.from('franchisor_profiles').select('id, user_id, brand_name').eq('id', fa.franchisor_profile_id).single() : { data: null }
       if (fp?.user_id) {
         await notify({
           userId: fp.user_id,
           event: 'agreement_reply',
-          title: 'The team replied on your agreement',
+          title: fp.brand_name ? `The team replied on your ${fp.brand_name} agreement` : 'The team replied on your agreement',
           body: replyText.length > 140 ? `${replyText.slice(0, 140)}…` : replyText,
-          link: '/franchisor/agreement',
+          link: `/franchisor/agreement?brand=${fp.id}`,
         })
       }
     } catch (e) { console.error('[agreement reply] notify failed', e) }

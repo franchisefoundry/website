@@ -14,7 +14,7 @@ export function RestoreButton({ type, id }: { type: 'franchisees' | 'franchisors
     })
     setLoading(false)
     if (res.ok) router.refresh()
-    else alert('Could not restore this record.')
+    else alert((await res.json().catch(() => null))?.error ?? 'Could not restore this record.')
   }
   return (
     <button onClick={restore} disabled={loading}

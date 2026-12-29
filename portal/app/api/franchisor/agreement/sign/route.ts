@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOwnAgreement } from '@/lib/own-agreement'
 import { generateAgreementPdf } from '@/lib/pdf/generate-agreement'
 import { notifyAdmins } from '@/lib/notifications'
 
@@ -16,27 +17,13 @@ export async function POST(req: NextRequest) {
     .single()
   if (profile?.role !== 'franchisor') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const { signerName } = await req.json()
+  const { agreementId, signerName } = await req.json()
   if (!signerName?.trim()) return NextResponse.json({ error: 'Signer name required' }, { status: 400 })
 
   const admin = createAdminClient()
 
-  // Get franchisor profile
-  const { data: fp } = await admin
-    .from('franchisor_profiles')
-    .select('id, brand_name')
-    .eq('user_id', user.id)
-    .single()
-  if (!fp) return NextResponse.json({ error: 'Franchisor profile not found' }, { status: 404 })
-
-  // Get the franchisor agreement
-  const { data: fa } = await admin
-    .from('franchisor_agreements')
-    .select('*, agreements(title, content, version)')
-    .eq('franchisor_profile_id', fp.id)
-    .single()
-
-  if (!fa) return NextResponse.json({ error: 'No agreement found for this account' }, { status: 404 })
+  const fa = await getOwnAgreement(admin, user.id, agreementId)
+  if (!fa) return NextResponse.json({ error: 'We couldn’t find that agreement. Refresh the page and try again.' }, { status: 404 })
   if (fa.status === 'signed') return NextResponse.json({ error: 'Already signed' }, { status: 409 })
   if (fa.status !== 'sent') return NextResponse.json({ error: 'Agreement has not been sent for signing yet' }, { status: 400 })
 
@@ -47,11 +34,11 @@ export async function POST(req: NextRequest) {
     '0.0.0.0'
 
   const signedAt = new Date().toISOString()
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const agreement = (fa as any).agreements
+  const agreement = fa.agreements
 
   // Generate PDF
   const pdfBytes = await generateAgreementPdf({
+    brandName: fa.franchisor_profiles.brand_name,
     signerName: signerName.trim(),
     signerEmail: profile.email ?? '',
     signerIp: ip,
@@ -88,7 +75,7 @@ export async function POST(req: NextRequest) {
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 })
 
   // Notify admins
-  const brandLabel = fp.brand_name || profile.full_name || profile.email || 'A franchisor'
+  const brandLabel = fa.franchisor_profiles.brand_name || profile.full_name || profile.email || 'A franchisor'
   await notifyAdmins({
     type: 'agreement_signed',
     title: 'Agreement signed',

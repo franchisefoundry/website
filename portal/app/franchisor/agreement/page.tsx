@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { resolveBrand } from '@/lib/resolve-brand'
 import { PageHeader } from '@/components/page-header'
 import AgreementView from './AgreementView'
 
@@ -11,44 +12,31 @@ export default async function FranchisorAgreementPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, full_name, email')
+    .select('role, full_name')
     .eq('id', user.id)
     .single()
 
   const admin = createAdminClient()
 
-  // Get the franchisor profile
-  const { data: fp } = await admin
-    .from('franchisor_profiles')
-    .select('id')
-    .eq('user_id', user.id)
-    .single()
+  const { brandProfile: brand } = await resolveBrand()
 
-  // Get the franchisor's agreement
-  const { data: fa } = fp
+  // Get this brand's agreement
+  const { data: fa } = brand
     ? await admin
         .from('franchisor_agreements')
         .select('id, status, sent_at, signed_at, signer_name, signed_pdf_path, agreement_id')
-        .eq('franchisor_profile_id', fp.id)
+        .eq('franchisor_profile_id', brand.id)
         .maybeSingle()
     : { data: null }
 
-  // Get the current agreement template content
-  const agreementId = fa?.agreement_id
-  const { data: agreement } = agreementId
+  // The wording goes to the browser only once this brand has been sent it
+  const { data: agreement } = fa && fa.status !== 'not_sent'
     ? await admin
         .from('agreements')
         .select('title, content, version')
-        .eq('id', agreementId)
+        .eq('id', fa.agreement_id)
         .maybeSingle()
-    : await admin
-        .from('agreements')
-        .select('title, content, version')
-        .eq('is_current', true)
-        .eq('template_key', 'master')
-        .order('version', { ascending: false })
-        .limit(1)
-        .maybeSingle()
+    : { data: null }
 
   // Get comments for this franchisor's agreement
   const { data: comments } = fa
@@ -62,10 +50,13 @@ export default async function FranchisorAgreementPage() {
   return (
     <div>
       <PageHeader
-        title="Your agreement"
+        title={brand?.brand_name ? `${brand.brand_name} agreement` : 'Your agreement'}
         description="Review, comment on and e-sign your Franchise Foundry franchise agreement."
       />
       <AgreementView
+        key={fa?.id ?? brand?.id}
+        brandName={brand?.brand_name ?? null}
+        canAct={profile?.role === 'franchisor'}
         franchisorAgreement={fa ?? null}
         agreementContent={agreement?.content ?? ''}
         agreementTitle={agreement?.title ?? 'Franchise Agreement'}

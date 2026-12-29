@@ -5,7 +5,7 @@ import { notify } from '@/lib/notifications'
 import { threadAdminIds } from '@/lib/direct-messages'
 
 /**
- * POST /api/messages  { body }
+ * POST /api/messages  { body, brand_id? }
  * A client (franchisee / brand / agent) sends a message on their own thread.
  * Server-mediated (messages are admin-RLS); the thread is resolved from the
  * signed-in user, so a client can only ever post to their own conversation.
@@ -13,10 +13,9 @@ import { threadAdminIds } from '@/lib/direct-messages'
  * nobody has picked it up yet).
  */
 export async function POST(req: NextRequest) {
-  const thread = await getClientThread()
+  const { body, brand_id } = await req.json().catch(() => ({}))
+  const thread = await getClientThread(typeof brand_id === 'string' ? brand_id : undefined)
   if (!thread) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
-
-  const { body } = await req.json().catch(() => ({}))
   if (!body || !String(body).trim()) return NextResponse.json({ error: 'Empty message' }, { status: 400 })
   const text = String(body).trim().slice(0, 4000)
 

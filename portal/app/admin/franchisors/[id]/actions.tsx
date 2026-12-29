@@ -108,7 +108,7 @@ export default function FranchisorStatusActions({ franchisor, linkedUser }: Prop
             {unlinkConfirm ? (
               <div className="space-y-2">
                 <p className="text-xs text-red-600 font-medium">
-                  This will remove portal access for this user. The brand profile will be kept.
+                  They&apos;ll lose access to this brand. The brand profile is kept, and they can still sign in to any other brands they have.
                 </p>
                 <div className="flex gap-2">
                   <button

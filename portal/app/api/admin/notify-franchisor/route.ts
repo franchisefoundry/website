@@ -110,6 +110,7 @@ export async function POST(request: NextRequest) {
     await sendFranchisorMatchNotification({
       franchisorEmail,
       franchisorName,
+      brandId: franchisorId,
       brandName: typedFranchisor.brand_name ?? 'your brand',
       matches: matchDetails,
     })

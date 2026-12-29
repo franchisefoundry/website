@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation'
-import { headers, cookies } from 'next/headers'
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NavSidebar } from '@/components/nav-sidebar'
 import PreviewBanner from '@/components/preview-banner'
 import InactivityTimeout from '@/components/inactivity-timeout'
 import { notifyAdmins } from '@/lib/notifications'
+import { pickActiveBrand } from '@/lib/resolve-brand'
 import { canSeeFoundry, foundryMode } from '@/lib/foundry/access'
 import { countOpenIntros } from '@/lib/foundry/my-intros'
 
@@ -48,16 +49,15 @@ export default async function FranchisorLayout({ children }: { children: React.R
   let activeBrandId: string | undefined
 
   if (profile?.role === 'franchisor') {
-    const { data: allBrands } = await supabase
+    const { data: allBrands } = await createAdminClient()
       .from('franchisor_profiles')
       .select('id, brand_name, status')
       .eq('user_id', user.id)
+      .is('archived_at', null)
       .order('created_at', { ascending: true })
     brands = allBrands ?? []
 
-    const cookieStore = await cookies()
-    const fromCookie = cookieStore.get('ff_active_brand_id')?.value
-    activeBrandId = brands.find(b => b.id === fromCookie)?.id ?? brands[0]?.id
+    activeBrandId = (await pickActiveBrand(brands))?.id
   }
 
   // Use x-pathname (set by middleware) only to decide full-screen vs sidebar.
@@ -94,7 +94,8 @@ export default async function FranchisorLayout({ children }: { children: React.R
       <NavSidebar profile={sidebarProfile} brands={brands} activeBrandId={activeBrandId} adminPreview={isPreview} foundry={foundry} badges={badges} />
       <main className="flex-1 overflow-auto pt-14 md:pt-0">
         {isPreview && <PreviewBanner role="franchisor" />}
-        <div className="w-full max-w-[1760px] mx-auto p-4 md:p-6 xl:p-8">{children}</div>
+        {/* Keyed so half-filled forms reset when the owner switches brand, instead of carrying over */}
+        <div key={activeBrandId} className="w-full max-w-[1760px] mx-auto p-4 md:p-6 xl:p-8">{children}</div>
       </main>
     </div>
   )

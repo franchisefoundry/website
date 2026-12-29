@@ -161,7 +161,7 @@ async function canEditBrand(admin: ReturnType<typeof createAdminClient>, userId:
   if (profile?.role !== 'franchisor') return false
   if (!franchisorId) return true // a new brand, saved under their own account
   const { data: brand } = await admin
-    .from('franchisor_profiles').select('id').eq('id', String(franchisorId)).eq('user_id', userId).maybeSingle()
+    .from('franchisor_profiles').select('id').eq('id', String(franchisorId)).eq('user_id', userId).is('archived_at', null).maybeSingle()
   return !!brand
 }
 

@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data: match } = await admin
     .from('matches')
-    .select('franchisor_profiles(user_id, brand_name)')
+    .select('franchisor_profiles(id, user_id, brand_name)')
     .eq('id', id).single()
 
   if (!match) return NextResponse.json({ error: 'Match not found' }, { status: 404 })
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           event: 'candidate_matched',
           title: 'New candidate matched',
           body: `A new candidate has been matched to ${fr.brand_name ?? 'your brand'}.`,
-          link: '/franchisor/matches',
+          link: `/franchisor/matches?brand=${fr.id}`,
         })
       } catch (e) { console.error('[reveal] notify failed', e) }
     }

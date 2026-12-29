@@ -13,6 +13,7 @@ export default async function FranchisorPendingPage() {
     .from('franchisor_profiles')
     .select('status, quiz_completed_at')
     .eq('user_id', user.id)
+    .is('archived_at', null)
 
   if (profiles?.some(p => p.status === 'active')) redirect('/franchisor')
 

@@ -12,11 +12,12 @@ export async function POST(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-  // Every brand this person owns: one login can have several.
+  // Every live brand this person owns: one login can have several.
   const { data: brands } = await supabase
     .from('franchisor_profiles')
     .select('id, brand_name')
     .eq('user_id', user.id)
+    .is('archived_at', null)
   if (!brands?.length) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { action } = await request.json() // 'interested' | 'pass'

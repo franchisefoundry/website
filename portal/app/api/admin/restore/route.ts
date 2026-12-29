@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isLocked, LOCKED_MESSAGE } from '@/lib/franchisor-brands'
 
 const TABLES: Record<string, string> = {
   franchisees: 'franchisee_profiles',
@@ -35,6 +36,8 @@ export async function POST(req: NextRequest) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     authId = (data as any)?.user_id ?? null
   }
+
+  if (authId && await isLocked(admin, authId)) return NextResponse.json({ error: LOCKED_MESSAGE }, { status: 409 })
 
   const patch: Record<string, unknown> = { archived_at: null, archive_reason: null }
   if (type !== 'introducers') patch.status = 'active'

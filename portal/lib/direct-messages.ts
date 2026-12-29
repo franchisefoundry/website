@@ -51,24 +51,30 @@ export async function allowedContacts(userId: string, role: string, admin: Admin
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const b = m.franchisor_profiles as any
       if (!b?.user_id || b.archived_at || !isIntroduced(m)) continue
-      out.set(b.user_id, { userId: b.user_id, name: b.brand_name || 'Brand', subtitle: b.contact_name ? `Brand · ${b.contact_name}` : 'Brand', kind: 'brand' })
+      // One owner can have several brands: it's one chat, named after each brand introduced
+      const name = [out.get(b.user_id)?.name, b.brand_name || 'Brand'].filter(Boolean).join(' and ')
+      out.set(b.user_id, { userId: b.user_id, name, subtitle: b.contact_name ? `Brand · ${b.contact_name}` : 'Brand', kind: 'brand' })
     }
     return [...out.values()]
   }
 
   if (role === 'franchisor') {
-    const { data: mine } = await admin.from('franchisor_profiles').select('id').eq('user_id', userId)
+    const { data: mine } = await admin.from('franchisor_profiles').select('id, brand_name').eq('user_id', userId).is('archived_at', null)
     const ids = (mine ?? []).map(r => r.id)
     if (!ids.length) return []
     const { data: matches } = await admin.from('matches')
-      .select('status, pipeline_stage, franchisee_profiles(user_id, archived_at, profiles!franchisee_profiles_user_id_fkey(full_name))')
+      .select('franchisor_id, status, pipeline_stage, franchisee_profiles(user_id, archived_at, profiles!franchisee_profiles_user_id_fkey(full_name))')
       .in('franchisor_id', ids).eq('franchisor_revealed', true)
     const out = new Map<string, Contact>()
     for (const m of matches ?? []) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const f = m.franchisee_profiles as any
       if (!f?.user_id || f.archived_at || !isIntroduced(m)) continue
-      out.set(f.user_id, { userId: f.user_id, name: f.profiles?.full_name || 'Candidate', subtitle: 'Matched candidate', kind: 'franchisee' })
+      // With several brands, say which one each candidate is for
+      const brand = ids.length > 1 ? mine?.find(b => b.id === m.franchisor_id)?.brand_name : null
+      const before = out.get(f.user_id)
+      const subtitle = brand ? (before ? `${before.subtitle} and ${brand}` : `Matched with ${brand}`) : before?.subtitle ?? 'Matched candidate'
+      out.set(f.user_id, { userId: f.user_id, name: f.profiles?.full_name || 'Candidate', subtitle, kind: 'franchisee' })
     }
     return [...out.values()]
   }
@@ -206,11 +212,15 @@ export async function sendDirectMessage(args: {
   ])
 
   const { data: recipient } = await admin.from('profiles').select('role').eq('id', recipientId).single()
+  // Brands go by the name the candidate knows them by: the brand they were introduced to
+  const senderName = args.senderRole === 'franchisor'
+    ? (await allowedContacts(recipientId, recipient?.role ?? '', admin)).find(c => c.userId === args.senderId)?.name ?? args.senderName
+    : args.senderName
   try {
     await notify({
       userId: recipientId,
       event: 'new_message',
-      title: `New message from ${args.senderName}`,
+      title: `New message from ${senderName}`,
       body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
       link: messagesHref(recipient?.role ?? 'franchisee', conversationId!),
     })
