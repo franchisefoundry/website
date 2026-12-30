@@ -30,6 +30,7 @@
   --sans: 'Sora', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --gut: clamp(16px, 4vw, 56px);
+  --page: 1440px; /* Wider screens keep the 1440px layout, centred. Backgrounds still run edge to edge */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -188,7 +189,7 @@ a.card:hover { border-color: var(--green); }
 
 /* Header */
 .site-h { position: relative; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
-.site-h .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; padding: 14px var(--gut); }
+.site-h .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; max-width: var(--page); margin: 0 auto; padding: 14px var(--gut); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand b { font-weight: 800; font-size: 18px; letter-spacing: -.03em; }
 .ff-logo { display: block; width: 154px; height: 40px; }
@@ -198,6 +199,7 @@ a.card:hover { border-color: var(--green); }
 .mega-btn svg { transition: transform .2s; }
 .mega-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
 .h-actions { display: flex; align-items: center; gap: 14px; }
+.h-actions .login, .h-actions .btn { white-space: nowrap; }
 .h-actions .login { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: none; }
 .nav .m-only { display: none; }
 .nav .nav-go { font-weight: 700; }
@@ -211,7 +213,7 @@ a.card:hover { border-color: var(--green); }
 .mega-col h3 { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .1em; color: var(--label); margin-bottom: 8px; }
 .mega-col a { display: flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 500; text-decoration: none; }
 .mega-col a:hover { text-decoration: underline; }
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .menu-btn { display: inline-flex; align-items: center; }
   .site-h .nav { display: none; }
   .site-h .bar-in { flex-wrap: wrap; }
@@ -224,6 +226,8 @@ a.card:hover { border-color: var(--green); }
   .nav .mega .mega-cta { display: none; }
   .site-h.open .nav .mega a { min-height: 44px; border-bottom: 0; font-size: 15px; line-height: 1.25; }
 }
+/* Small laptops, or a bigger one zoomed in: keep the menu on one line */
+@media (min-width: 1121px) and (max-width: 1279px) { .site-h .bar-in { column-gap: 16px; } .site-h .brand { flex: 0 0 auto; } .nav { flex-wrap: nowrap; column-gap: clamp(11px, 1.5vw, 18px); white-space: nowrap; } .h-actions { gap: 10px; } .h-actions .btn { padding: 0 14px; } }
 @media (max-width: 480px) { .h-actions .btn { display: none; } .brand b { font-size: 16px; } }
 
 /* App header (matching, results, portal) */
@@ -244,10 +248,10 @@ a.card:hover { border-color: var(--green); }
 .site-f .legal a { color: #A9B5AA; text-decoration: none; }
 
 /* Marquee */
-@keyframes ffmarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes ffmarquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 16px)); } }
 .marquee { display: flex; align-items: center; height: 64px; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
-.marquee .lab { position: relative; z-index: 1; flex: 0 0 auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 22px 0 var(--gut); background: inherit; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--label); box-shadow: 16px 0 16px #fff; }
-.marquee .track { display: flex; align-items: center; gap: 56px; white-space: nowrap; padding-left: 24px; animation: ffmarquee 32s linear infinite; }
+.marquee .lab { position: relative; z-index: 1; flex: 0 0 auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 22px 0 max(var(--gut), calc(50% - var(--page) / 2 + var(--gut))); background: inherit; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--label); box-shadow: 16px 0 16px #fff; }
+.marquee .track { display: flex; align-items: center; gap: 56px; white-space: nowrap; padding-left: 24px; animation: ffmarquee 128s linear infinite; }
 .marquee.surface { background: var(--surface); }
 .marquee.surface .lab { box-shadow: 16px 0 16px var(--surface); }
 @media (prefers-reduced-motion: reduce) { .marquee .track { animation: none; } }
@@ -264,28 +268,48 @@ a.card:hover { border-color: var(--green); }
 .hero-right-bg { margin: 0 calc(var(--gut) * -1); padding: 40px var(--gut); background: var(--deep); }
 @media (min-width: 1180px) {
   .hero { height: 860px; display: block; }
-  .hero-in { position: absolute; inset: 0; display: block; padding: 0; }
-  .hero-left { position: absolute; left: 56px; top: 80px; width: 660px; }
-  .hero-right { position: absolute; right: 44px; top: 56px; width: 480px; }
+  .hero-in { position: absolute; inset: 0; display: block; max-width: var(--page); margin: 0 auto; padding: 0; }
+  .hero-left { position: absolute; left: 56px; top: 80px; width: min(660px, 51.6% - 68px); } /* the % keeps it clear of the diagonal */
+  .hero-right { position: absolute; right: 44px; top: 56px; width: min(480px, 39.7% - 56px); }
   .hero-right-bg { margin: 0; padding: 0; background: none; }
   .slab { display: block; position: absolute; inset: 0; z-index: 1; background: var(--deep); clip-path: polygon(60% 0, 100% 0, 100% 100%, 50% 100%); transition: clip-path 420ms cubic-bezier(.2,.8,.2,1); }
   .slab::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 48px 48px; }
   .seam { display: block; position: absolute; inset: 0; z-index: 2; background: var(--gold); clip-path: polygon(59.7% 0, 60.3% 0, 50.3% 100%, 49.7% 100%); transition: clip-path 420ms cubic-bezier(.2,.8,.2,1); pointer-events: none; }
-  .hero.wide .slab { clip-path: polygon(57% 0, 100% 0, 100% 100%, 48% 100%); }
-  .hero.wide .seam { clip-path: polygon(56.7% 0, 57.3% 0, 48.3% 100%, 47.7% 100%); }
+  .hero.wide .slab { clip-path: polygon(59% 0, 100% 0, 100% 100%, 49% 100%); }
+  .hero.wide .seam { clip-path: polygon(58.7% 0, 59.3% 0, 49.3% 100%, 48.7% 100%); }
   .hero .marquee { position: absolute; z-index: 0; left: 0; right: 0; top: 760px; }
-  .hero .marquee .lab { padding-left: 56px; }
+}
+/* Past 1440px the diagonal stays put in the middle, instead of drifting off with the screen */
+@media (min-width: 1440px) {
+  .slab { clip-path: polygon(calc(50% + 144px) 0, 100% 0, 100% 100%, 50% 100%); }
+  .seam { clip-path: polygon(calc(50% + 140px) 0, calc(50% + 148px) 0, calc(50% + 4px) 100%, calc(50% - 4px) 100%); }
+  .hero.wide .slab { clip-path: polygon(calc(50% + 101px) 0, 100% 0, 100% 100%, calc(50% - 29px) 100%); }
+  .hero.wide .seam { clip-path: polygon(calc(50% + 97px) 0, calc(50% + 105px) 0, calc(50% - 25px) 100%, calc(50% - 33px) 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .slab, .seam { transition: none; } }
 .match-form { display: flex; align-items: stretch; padding: 6px; background: #fff; border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 10px 30px rgba(22,26,22,.07); max-width: 640px; }
 .match-form label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px 14px; border-right: 1px solid #EDF0ED; font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--label); letter-spacing: .08em; }
 .match-form label:last-of-type { border-right: 0; }
+.match-form label:first-child { flex-grow: 1.25; }
+.match-form label:nth-child(2) { flex-grow: .9; }
 .match-form select, .match-form input { width: 100%; border: 0; padding: 0; background: transparent; font-family: var(--sans); font-size: 15px; font-weight: 600; letter-spacing: 0; }
 .match-form .btn { flex: 0 0 auto; min-height: 56px; border-radius: 11px; }
 @media (max-width: 640px) {
   .match-form { flex-wrap: wrap; }
   .match-form label { flex: 1 1 40%; border-right: 0; border-bottom: 1px solid #EDF0ED; min-height: 56px; }
   .match-form .btn { flex: 1 1 100%; margin-top: 6px; }
+}
+.hero-left .lede { text-wrap: pretty; }
+.f-title { margin-top: 10px; font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -.035em; }
+/* Small laptops: type shrinks with its column, so the headings keep their line breaks and nothing touches the diagonal */
+@media (min-width: 1180px) and (max-width: 1439px) {
+  .hero-left h1 { font-size: min(76px, calc((51.6vw - 68px) / 8.75)) !important; }
+  .f-title { font-size: min(34px, calc((39.7vw - 56px) / 13.8)); }
+}
+@media (min-width: 1180px) and (max-width: 1365px) {
+  .match-form label { padding: 6px 8px 6px 10px; }
+  .match-form select, .match-form input { font-size: 13px; }
+  .match-form .btn { padding-left: 14px; padding-right: 14px; font-size: 14px; }
 }
 .ex-matches { display: flex; gap: 12px; align-items: stretch; }
 .ex-matches > div { flex: 1; min-width: 0; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
@@ -367,6 +391,7 @@ a.card:hover { border-color: var(--green); }
 .split-links a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 28px var(--gut); text-decoration: none; }
 .split-links a + a { border-left: 1px solid var(--line); }
 @media (max-width: 900px) { .split-links a + a { border-left: 0; border-top: 1px solid var(--line); } }
+@media (min-width: 1440px) { .split-links a:first-child { padding-left: calc(100% - 664px); } .split-links a:last-child { padding-right: calc(100% - 664px); } }
 .split-links b { display: block; font-size: 17px; }
 .split-links .go { font-weight: 700; color: var(--green); white-space: nowrap; }
 .split-links a:hover .go { text-decoration: underline; }
