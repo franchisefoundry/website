@@ -14,7 +14,7 @@
       var setMega = function (open) { if (!megaBtn) return; megaBtn.setAttribute('aria-expanded', String(open)); mega.hidden = !open }
       // In the small-screen menu it opens under its own row, not below the whole list
       if (megaBtn) {
-        var small = window.matchMedia('(max-width: 1080px)')
+        var small = window.matchMedia('(max-width: 1120px)')
         var place = function () { if (small.matches) megaBtn.after(mega); else head.appendChild(mega) }
         place()
         if (small.addEventListener) small.addEventListener('change', place)

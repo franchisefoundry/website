@@ -554,9 +554,10 @@ const MARKERS = {
 // Brand strips and founder details come from v2-src/details.mjs. A blank there leaves nothing on the page.
 const brandLogo = (b, alt = b) => { const l = BRAND_LOGOS[b]; return l ? `<img class="b-logo${l.shape ? ' ' + l.shape : ''}" src="${l.src}" alt="${esc(alt)}" width="${l.w}" height="${l.h}">` : esc(b) }
 const wordmarks = (style = '', hidden = '') => NAMED_BRANDS.map(b => `<span class="wordmark"${style}${hidden}>${brandLogo(b, hidden ? '' : b)}</span>`).join('')
+// Eight copies, so the logos never run out part way across a wide monitor. The scroll moves by half of them.
 const marquee = (label, cls = '', style = '', mark = '', phone = '') => NAMED_BRANDS.length ? `<div class="marquee${cls}" aria-label="${label}">
       <span class="lab">${mark}${phone ? `<span class="d-txt">${label.toUpperCase()}</span><span class="m-txt">${phone.toUpperCase()}</span>` : label.toUpperCase()}</span>
-      <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"')}</div>
+      <div class="track">${wordmarks(style)}${wordmarks(style, ' aria-hidden="true"').repeat(7)}</div>
     </div>` : ''
 // "Who we work with" cards. The name sits next to the logo, so the logo's alt is empty.
 const BRAND_KIND = { 'OakBerry': 'Açaí and smoothie bowls', 'Zambrero': 'Mexican quick service', 'You Me Sushi': 'Sushi and Japanese', 'Sides': 'Fried chicken', 'Chapati Man': 'Indian street food', 'Café2U': 'Mobile coffee', 'PG Fast Foods': 'Quick service burgers' }
