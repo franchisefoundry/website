@@ -11,7 +11,7 @@ The source for franchisefoundry.co.uk. It replaced the old hand-written pages; t
 - `v2-src/parked/`: the mock matching, results and booking, log in and brand portal pages, with their scripts. Not built or linked. To bring one back, move its page to `v2-src/pages/` and its script to `v2/assets/`, and delete its redirect.
 - `v2-src/details.mjs`: company number and address, founder photos, bios and LinkedIn links, and brands happy to be named. Blanks stay off the pages, and the build lists them.
 - Guides come from the CMS: every Published article in `content/articles/` becomes `/guides/<slug>/`, and the guides hub and home page list them (`<!--guides:...-->` markers in the page source). The build also rewrites the old `/articles/` addresses between the `GUIDES` markers in `_redirects`.
-- The guide card on the phone home page steps through the numbered headings in `how-to-buy-a-franchise.html` (`<!--guides:steps-->`), so it follows if they change. The card's title says how many there are: change that by hand.
+- The guide card on the home page steps through the numbered headings in `how-to-buy-a-franchise.html` (`<!--guides:steps-->`), so it follows if they change. The card's title says how many there are: change that by hand.
 - Franchise jargon answers (`/guides/franchise-jargon/` and the tab in Home's FAQs) are in `v2-src/jargon.mjs`, with where the figures come from.
 - Guide topics (the filter on the guides hub) are set in `v2-src/guide-topics.mjs`, not the CMS.
 - The address comes from the title, so changing the title of a published article changes its link.

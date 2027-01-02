@@ -766,3 +766,46 @@ a.card:hover { border-color: var(--green); }
 .thanks .wrap { padding-top: 88px; padding-bottom: 88px; }
 .thanks h1 { font-size: clamp(42px, 5.6vw, 72px); line-height: .98; letter-spacing: -.05em; font-weight: 700; }
 .thanks-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; }
+
+/* ── Home: pictures on the example matches and the guide card ───────────────
+   Phones have their own version of both in phone.css. The photos are AI-made and
+   labelled as such in the files. */
+@media (min-width: 721px) {
+  .ex-matches > div > .between { align-items: center !important; flex-wrap: nowrap; gap: 8px !important; }
+  .ex-matches > div > .between::before { content: ''; flex: none; width: 42px; height: 42px; border-radius: 10px; background: var(--tint) center/cover; }
+  .ex-matches > div:nth-child(1) > .between::before { background-image: url(/v2/assets/phone/takeaway.jpg); }
+  .ex-matches > div:nth-child(2) > .between::before { background-image: url(/v2/assets/phone/coffee.jpg); }
+  .ex-matches > div:nth-child(3) > .between::before { background-image: url(/v2/assets/phone/wok.jpg); }
+  .ex-matches .kicker { white-space: nowrap; }
+  .ex-matches .p { margin-left: auto; }
+
+  .guide-split { display: grid; gap: 16px; }
+  .guide-split .rail { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+  .guide-split .guide-card { min-height: 0; text-wrap: balance; }
+  .p-guide { position: relative; display: flex; align-items: flex-end; min-height: 520px; border-radius: 20px; overflow: hidden; color: #fff; text-decoration: none; background: linear-gradient(rgba(29,36,29,0) 22%, rgba(29,36,29,.7) 52%, #1d241d 78%), url(/v2/assets/phone/cafe-owner-large.jpg) 50% 0/cover #1d241d; }
+  .p-guide .shot { display: none; }
+  .p-guide .tx { display: block; width: 100%; padding: 32px; }
+  .p-guide b { display: block; max-width: 460px; font-size: clamp(34px, 3vw, 42px); line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+  .p-guide .bars { display: flex; gap: 6px; margin-top: 20px; }
+  .p-guide .bars i { flex: 1; height: 5px; border-radius: 5px; background: rgba(255,255,255,.25); overflow: hidden; }
+  .p-guide .bars i::after { content: ''; display: block; width: 0; height: 100%; border-radius: 5px; background: #d4a574; }
+  .p-guide .bars .bar-full::after, .p-guide .bars .bar-now::after { width: 100%; }
+  .p-guide .step { display: block; min-height: 46px; margin-top: 14px; }
+  .p-guide .step small { display: block; font-size: 14px; font-weight: 600; color: var(--gold-soft); }
+  .p-guide .step strong { display: block; margin-top: 2px; font-size: 19px; font-weight: 600; }
+  .p-guide .go { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; padding: 0 22px; border-radius: 12px; background: #fff; color: var(--ink); font-weight: 700; }
+  .p-guide:hover .go { background: var(--cream); }
+}
+@media (min-width: 721px) and (max-width: 1300px) {
+  .ex-matches > div { padding: 14px 12px; }
+  .ex-matches > div > .between::before { width: 34px; height: 34px; border-radius: 8px; }
+}
+@media (min-width: 1000px) {
+  .guide-split { grid-template-columns: 1.15fr 1fr; }
+}
+@media (min-width: 721px) and (prefers-reduced-motion: no-preference) {
+  .p-guide .bar-now::after { animation: tick-fill 2.6s linear; }
+  .p-guide .step.pop { animation: tick-in .35s ease-out; }
+}
+@keyframes tick-fill { from { width: 0; } }
+@keyframes tick-in { from { opacity: 0; transform: translateY(6px); } }
