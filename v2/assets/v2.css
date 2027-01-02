@@ -264,10 +264,15 @@ a.card:hover { border-color: var(--green); }
 .hero-left { display: flex; flex-direction: column; gap: 22px; max-width: 660px; }
 .hero-right { color: #fff; }
 .slab, .seam { display: none; }
-.hero .marquee { position: relative; z-index: 3; }
+.hero .marquee { position: relative; z-index: 3; height: 92px; }
+/* Home shows the logos bigger than the other strips. Gap and padding go together: the scroll only loops cleanly while gap / 2 - padding / 2 is 16px. */
+.hero .marquee .lab { font-size: 13px; }
+.hero .marquee .track { gap: 52px; padding-left: 20px; }
+.hero .marquee .b-logo { zoom: 1.4; }
 .hero-right-bg { margin: 0 calc(var(--gut) * -1); padding: 40px var(--gut); background: var(--deep); }
+@media (min-width: 721px) and (max-width: 1179px) { .hero-in { padding-bottom: 0; } } /* the Foundry panel meets the logo strip */
 @media (min-width: 1180px) {
-  .hero { height: 860px; display: block; }
+  .hero { height: 822px; display: block; }
   .hero-in { position: absolute; inset: 0; display: block; max-width: var(--page); margin: 0 auto; padding: 0; }
   .hero-left { position: absolute; left: 56px; top: 80px; width: min(660px, 51.6% - 68px); } /* the % keeps it clear of the diagonal */
   .hero-right { position: absolute; right: 44px; top: 56px; width: min(480px, 39.7% - 56px); }
@@ -277,7 +282,7 @@ a.card:hover { border-color: var(--green); }
   .seam { display: block; position: absolute; inset: 0; z-index: 2; background: var(--gold); clip-path: polygon(59.7% 0, 60.3% 0, 50.3% 100%, 49.7% 100%); transition: clip-path 420ms cubic-bezier(.2,.8,.2,1); pointer-events: none; }
   .hero.wide .slab { clip-path: polygon(59% 0, 100% 0, 100% 100%, 49% 100%); }
   .hero.wide .seam { clip-path: polygon(58.7% 0, 59.3% 0, 49.3% 100%, 48.7% 100%); }
-  .hero .marquee { position: absolute; z-index: 0; left: 0; right: 0; top: 760px; }
+  .hero .marquee { position: absolute; z-index: 0; left: 0; right: 0; top: 730px; }
 }
 /* Past 1440px the diagonal stays put in the middle, instead of drifting off with the screen */
 @media (min-width: 1440px) {
