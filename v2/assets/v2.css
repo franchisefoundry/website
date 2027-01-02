@@ -164,6 +164,12 @@ a.card:hover { border-color: var(--green); }
 .faq button::after { content: '+'; flex: 0 0 auto; font-family: var(--mono); font-size: 18px; color: var(--green); }
 .faq button[aria-expanded="true"]::after { content: '\2212'; }
 .faq .a { margin: 0 0 18px; max-width: 620px; color: var(--muted); }
+.faq .a .link { display: inline; }
+.faq-tabs { gap: 8px; margin-bottom: 22px; }
+.jargon { padding-top: 12px; padding-bottom: 72px; }
+.jargon h2 { margin: 36px 0 12px; font-size: 24px; letter-spacing: -.03em; font-weight: 700; }
+.jargon-link { flex-wrap: nowrap; align-items: center; gap: 16px; margin-top: 14px; padding: 18px 22px; border-radius: 16px; }
+.jargon-link b { display: block; margin-bottom: 4px; font-size: 18px; }
 
 /* Forms */
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }

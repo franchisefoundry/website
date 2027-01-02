@@ -118,19 +118,33 @@
 
     // FAQ accordions: one open at a time, the first open to start. On phones they all start
     // closed and open on their own, so the row you tapped doesn't jump
+    // (data-faq="open" keeps the first one open there too)
     $$('[data-faq]').forEach(function (faq) {
       var items = $$('[data-q]', faq)
       var set = function (btn, open) { btn.setAttribute('aria-expanded', String(open)); btn.nextElementSibling.hidden = !open }
       items.forEach(function (btn, i) {
         btn.id = btn.id || 'q-' + Math.random().toString(36).slice(2, 8)
         btn.nextElementSibling.setAttribute('aria-labelledby', btn.id)
-        set(btn, i === 0 && !phone.matches)
+        set(btn, i === 0 && (!phone.matches || faq.getAttribute('data-faq') === 'open'))
         btn.addEventListener('click', function () {
           var open = btn.getAttribute('aria-expanded') !== 'true'
           if (!phone.matches) items.forEach(function (b) { set(b, false) })
           set(btn, open)
         })
       })
+    })
+
+    // Home FAQ tabs: each button shows the block it controls and hides the others
+    $$('[data-tabs]').forEach(function (box) {
+      var tabs = $$('[aria-controls]', box)
+      var show = function (tab) {
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-pressed', String(t === tab))
+          document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab
+        })
+      }
+      tabs.forEach(function (t) { t.addEventListener('click', function () { show(t) }) })
+      show(tabs[0])
     })
 
     // Home hero: the dark slab widens while you're over The Foundry side
