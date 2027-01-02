@@ -270,6 +270,7 @@ a.card:hover { border-color: var(--green); }
 .hero .marquee .track { gap: 52px; padding-left: 20px; }
 .hero .marquee .b-logo { zoom: 1.4; }
 .hero-right-bg { margin: 0 calc(var(--gut) * -1); padding: 40px var(--gut); background: var(--deep); }
+@media (min-width: 721px) and (max-width: 1179px) { .hero-in { padding-bottom: 0; } } /* the Foundry panel meets the logo strip */
 @media (min-width: 1180px) {
   .hero { height: 822px; display: block; }
   .hero-in { position: absolute; inset: 0; display: block; max-width: var(--page); margin: 0 auto; padding: 0; }
@@ -330,7 +331,7 @@ a.card:hover { border-color: var(--green); }
 .f-cols > div + div { padding-top: 44px; }
 .f-tile { position: relative; overflow: hidden; border-radius: 14px; background: var(--green-2); }
 .f-tile img { width: 100%; height: 100%; object-fit: cover; }
-.f-tile::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12,18,12,.72)); }
+.f-tile::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(12,18,12,.8)); }
 .f-tile b { position: absolute; z-index: 1; left: 14px; bottom: 12px; font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
 .f-tile .ph-tag { color: #C8D6C8; }
 .f-card { padding: 14px; border-radius: 14px; background: #fff; color: var(--ink); }
