@@ -71,9 +71,10 @@
     syncFolds()
     if (phone.addEventListener) phone.addEventListener('change', syncFolds)
 
-    // Phones: rows ease in, example scores count up, and the guide card walks through its steps.
+    // Phones: rows ease in, and example scores count up.
     // Skipped when the phone asks for less motion: everything is then simply there
-    if (phone.matches && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var canMove = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (phone.matches && canMove) {
       document.body.classList.add('moves')
       var countUp = function (el) {
         var to = +el.textContent, from
@@ -94,6 +95,7 @@
       }, { threshold: .2 })
       $$('.p-example li, .how li, .rules li, .steps3 li, .p-guide, .founders .founder').forEach(function (el) { onSee.observe(el) })
     }
+    // The guide card walks through its steps
     var walk = $('.p-guide [data-steps]')
     if (walk) {
       var names = walk.getAttribute('data-steps').split('|'), ticks = $$('.p-guide .bars i'), now = 0, timer
@@ -106,7 +108,7 @@
       }
       goTo(0)
       // Once through each time the card comes into view, then it rests on the last step
-      if (document.body.classList.contains('moves')) new IntersectionObserver(function (entries) {
+      if (canMove) new IntersectionObserver(function (entries) {
         clearInterval(timer)
         if (!entries[0].isIntersecting) return
         goTo(0)

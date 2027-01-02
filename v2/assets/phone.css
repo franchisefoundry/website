@@ -272,7 +272,7 @@ main ul.brand-wall > .brand-row { flex-direction: column; justify-content: cente
 .founders .did { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; line-height: 1.35; color: #e9ede7; }
 
 /* Home: one strong guide, its seven steps ticking through */
-.p-guide { position: relative; border-radius: 18px; overflow: hidden; background: #1d241d; color: #fff; text-decoration: none; }
+.p-guide { display: block; position: relative; border-radius: 18px; overflow: hidden; background: #1d241d; color: #fff; text-decoration: none; }
 .p-guide .shot { display: block; height: 300px; background: linear-gradient(rgba(29,36,29,0) 120px, #1d241d), url(/v2/assets/phone/cafe-owner.jpg) 50% 0/cover; }
 .p-guide .tx { position: relative; display: block; margin-top: -66px; padding: 0 20px 20px; }
 .p-guide b { display: block; font-size: 29px; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
