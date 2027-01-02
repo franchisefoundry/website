@@ -134,9 +134,9 @@ main .row > .btn-lg, main .row:has(> .btn-gold) > .btn { flex: 1 1 100%; }
 .rail .guide-card .avatar { display: none; }
 .rail .guide-card .by { font-size: 12px; }
 main [style*="font-size:44px"] { font-size: clamp(36px, 11vw, 44px) !important; }
-/* Harry's photo: crop past the wall sign above the head */
-.founder-photo img[alt^="Harry"] { transform: scale(1.4); transform-origin: 50% 80%; }
-.person .photo img[alt^="Harry"] { object-position: 50% 30% !important; }
+/* Harry's photo: a phone copy with the wall sign taken out, so the whole head fits with room above it */
+img[src="/images/harry.jpg"] { content: url(/images/harry-phone.jpg); }
+.person .photo img[alt^="Harry"] { object-position: 50% 18% !important; }
 
 .dark-grid h1 { font-size: 31px !important; }
 .feature > .stack > * { text-wrap: pretty; }
