@@ -19,7 +19,7 @@ export const JARGON = [
   ['What’s working capital?', 'Cash in the bank to keep you going until the site pays for itself. Wages and rent are due from day one, even if it’s quiet. Plan for three to six months’ worth.'],
   ['What’s EBITDA?', 'Profit before loan interest, tax and wear and tear on your kit. It’s handy for comparing one site with another. It isn’t what you take home, because your loan and your tax still come out of it.'],
  ]],
- ['What you sign', [
+ ['Before you sign', [
   ['What’s a franchise agreement?', 'The contract between you and the brand. It covers what you pay, what they do for you, how long it lasts and how you get out. Have a franchise solicitor read it before you sign.'],
   ['What’s a disclosure document?', 'The brand’s facts and figures: who runs it, how its sites are doing and what you’ll pay. UK brands don’t have to give you one by law, so ask for it. If they won’t, ask why.', 'what-franchisors-not-required-to-tell-you.md', 'What a brand doesn’t have to tell you'],
   ['What’s a territory?', 'The area that’s yours, where the brand agrees not to open another site. Not every brand offers one. Check where the lines are and whether delivery orders count.'],
@@ -32,6 +32,6 @@ export const JARGON = [
 export const HOME = [
   ['What’s a royalty?', 'The brand’s cut of your sales, paid every week or month. At 6%, a £10,000 week costs you £600, even if you didn’t make a profit.'],
   ['What are COGS?', 'Cost of goods sold: the food, drink and packaging you sell. If a burger sells for £10 before VAT and costs you £3 to make, your COGS are 30%.'],
-  ['What’s working capital?', 'Cash in the bank to keep you going until the site pays for itself. Plan for three to six months’ worth.'],
+  ['What’s working capital?', 'Cash in the bank to keep you going until the site pays for itself. Plan for three to six months of wages and rent.'],
   ['What’s a territory?', 'The area that’s yours, where the brand agrees not to open another site. Not every brand offers one.'],
 ]
