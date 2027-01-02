@@ -12,6 +12,7 @@ The source for franchisefoundry.co.uk. It replaced the old hand-written pages; t
 - `v2-src/details.mjs`: company number and address, founder photos, bios and LinkedIn links, and brands happy to be named. Blanks stay off the pages, and the build lists them.
 - Guides come from the CMS: every Published article in `content/articles/` becomes `/guides/<slug>/`, and the guides hub and home page list them (`<!--guides:...-->` markers in the page source). The build also rewrites the old `/articles/` addresses between the `GUIDES` markers in `_redirects`.
 - The guide card on the phone home page steps through the numbered headings in `how-to-buy-a-franchise.html` (`<!--guides:steps-->`), so it follows if they change. The card's title says how many there are: change that by hand.
+- Franchise jargon answers (`/guides/franchise-jargon/` and the tab in Home's FAQs) are in `v2-src/jargon.mjs`, with where the figures come from.
 - Guide topics (the filter on the guides hub) are set in `v2-src/guide-topics.mjs`, not the CMS.
 - The address comes from the title, so changing the title of a published article changes its link.
 - Explore franchising guides (`/franchises/<slug>/`): cuisine and "how you'd run it" pages come from two templates in `build-v2.mjs`. The copy is in `v2-src/sectors.mjs`; add a page by adding an entry. `EXPLORE` in `build-v2.mjs` switches the pages and their menus on and off.

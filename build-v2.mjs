@@ -17,6 +17,7 @@ import { marked } from 'marked'
 import { BRAND_LOGOS } from './v2-src/details.mjs'
 import { TOPICS as TOPIC_ORDER, BY_FILE, BY_CATEGORY } from './v2-src/guide-topics.mjs'
 import { SECTORS as SECTOR_LIST, FORMATS, TEAMS_CONFIRMED } from './v2-src/sectors.mjs'
+import { JARGON, HOME as JARGON_HOME } from './v2-src/jargon.mjs'
 import { SOURCES, RANGE_NOTES } from './v2-src/sector-data.mjs'
 import { SOCIAL, NAMED_BRANDS, COMPANY, PEOPLE } from './v2-src/details.mjs'
 // Browse order for the cuisines; anything not listed goes at the end.
@@ -96,7 +97,7 @@ const FOOT = [
   { h: 'HOW YOU’D RUN IT', items: FORMATS.map(x => ({ t: x.name, href: `/v2/franchises/${x.slug}/` })) },
   { h: 'BY BUDGET', items: byBudget },
   { h: 'BY AREA', items: byArea },
-  { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', get href() { return articleHref('franchise-royalty-cost.md') } }, { t: 'Funding a franchise', href: GUIDE + '#s6' }, { t: 'All guides', href: '/v2/guides/' }] },
+  { h: 'GUIDES', items: [{ t: 'How to buy a franchise', href: GUIDE }, { t: 'Fees and royalties', get href() { return articleHref('franchise-royalty-cost.md') } }, { t: 'Funding a franchise', href: GUIDE + '#s6' }, { t: 'Franchise jargon', href: '/v2/guides/franchise-jargon/' }, { t: 'All guides', href: '/v2/guides/' }] },
   { h: 'COMPANY', items: [{ t: 'Who we work with', href: '/v2/brands/' }, { t: 'For brands', href: '/v2/for-brands/' }, { t: 'For partners', href: '/v2/for-partners/' }, { t: 'About and contact', href: '/v2/about/' }, { t: 'Log in', href: LOGIN }] }
 ]
 
@@ -156,7 +157,7 @@ function schema(meta, body, url) {
   const out = []
   if (meta.org) out.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Franchise Foundry', url: SITE + '/' }, { '@context': 'https://schema.org', '@type': 'Organization', name: 'Franchise Foundry', legalName: 'Franchise Foundry Ltd', url: SITE + '/', logo: SITE + '/images/logo-full.png', sameAs: SOCIAL.map(s => s[1]), email: 'connect@franchisefoundry.co.uk', slogan: 'Discover. Connect. Franchise.', founder: [{ '@type': 'Person', name: 'Harry' }, { '@type': 'Person', name: 'Ben' }] })
   const qa = [...body.matchAll(/<button[^>]*data-q[^>]*>([\s\S]*?)<\/button>\s*<p class="a"[^>]*>([\s\S]*?)<\/p>/g)]
-  if (qa.length) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(m => ({ '@type': 'Question', name: strip(m[1]), acceptedAnswer: { '@type': 'Answer', text: strip(m[2]) } })) })
+  if (qa.length) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(m => ({ '@type': 'Question', name: strip(m[1]), acceptedAnswer: { '@type': 'Answer', text: strip(m[2].replace(/<a class="link"[\s\S]*?<\/a>/g, '')) } })) })
   const crumb = body.match(/<nav aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/)
   if (crumb) {
     const items = [...crumb[1].matchAll(/<(?:a href="([^"]*)"|span aria-current="page")[^>]*>([^<]*)</g)]
@@ -251,7 +252,7 @@ function loadGuides() {
   }
   out.sort((a, b) => new Date(b.date) - new Date(a.date))
   const seen = new Set()
-  for (const g of out) { while (seen.has(g.slug) || g.slug === 'how-to-buy-a-franchise') g.slug += '-2'; seen.add(g.slug) }
+  for (const g of out) { while (seen.has(g.slug) || ['how-to-buy-a-franchise', 'franchise-jargon'].includes(g.slug)) g.slug += '-2'; seen.add(g.slug) }
   return out
 }
 
@@ -555,6 +556,14 @@ const MARKERS = {
   'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">${costs(x).total ? `${esc(costs(x).total)}<span class="m-hide"> · ${esc(x.hours.toUpperCase())}</span>` : `<span class="m-hide">${esc(x.hours.toUpperCase())}</span>`}</span></a>`).join('\n      '),
   // Read next on "How to buy a franchise": the published articles closest to it, topped up with the newest.
   'guides:next': () => ['the-real-cost-of-buying-a-hospitality-franchise-in-2027.md', 'franchise-royalty-cost.md', 'franchisor-support-evaluation.md'].map(f => GUIDES.find(g => g.file === f)).concat(GUIDES).filter((g, i, a) => g && a.indexOf(g) === i).slice(0, 3).map(g => `<a class="card stack" style="--gap:8px;padding:20px;border-radius:14px" href="/v2/guides/${g.slug}/"><span class="kicker green">${esc(g.category.toUpperCase())}</span><b style="font-size:18px;line-height:1.25">${esc(g.title)}</b></a>`).join('\n        '),
+  // Jargon answers (v2-src/jargon.mjs). Home's short ones have class "a short", which keeps them out of
+  // Home's FAQ data for Google: the full answers on the jargon page are the ones to index.
+  'jargon:home': () => JARGON_HOME.map(([q, a]) => `<div><button type="button" data-q aria-expanded="false">${esc(q)}</button><p class="a short">${esc(a)}</p></div>`).join('\n          '),
+  'jargon:count': () => String(JARGON.flatMap(g => g[1]).length),
+  'jargon:all': () => JARGON.map(([name, terms]) => `<h2>${esc(name)}</h2>
+      <div class="faq">
+        ${terms.map(([q, a, file, label]) => { const g = file && GUIDES.find(x => x.file === file); return `<div><button type="button" data-q aria-expanded="false">${esc(q)}</button><p class="a">${esc(a)}${g ? ` <a class="link" href="/v2/guides/${g.slug}/">${esc(label)} ↗</a>` : ''}</p></div>` }).join('\n        ')}
+      </div>`).join('\n      '),
   'guides:latest': () => GUIDES.slice(0, 3).map(g => guideCard(g).replace(' sm"', '"')).join('\n      '),
 }
 // Brand strips and founder details come from v2-src/details.mjs. A blank there leaves nothing on the page.
@@ -588,7 +597,7 @@ for (const [k, p] of Object.entries(PEOPLE)) Object.assign(MARKERS, {
 })
 const waiting = [...Object.entries(COMPANY).filter(e => !e[1]).map(e => 'company ' + e[0]), ...Object.values(PEOPLE).flatMap(p => Object.entries(p).filter(e => !e[1]).map(e => `${p.name} ${e[0]}`)), ...(NAMED_BRANDS.length ? [] : ['named brands'])]
 if (waiting.length) log('left off the pages, still blank in v2-src/details.mjs:', waiting.join(', '))
-const fill = src => src.replace(/<!--((?:guides|sectors|formats|brands|ben|harry):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
+const fill = src => src.replace(/<!--((?:guides|jargon|sectors|formats|brands|ben|harry):[a-z]+)-->/g, (m, k) => MARKERS[k] ? MARKERS[k]() : m)
 
 for (const g of GUIDES) {
   publish(`guides/${g.slug}`, guidePage(g, GUIDES), iso(g.date).slice(0, 10))
