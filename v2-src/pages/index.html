@@ -169,12 +169,24 @@
         <h2 class="h2 mt-10">Questions people ask.</h2>
         <p class="mt-12 muted">Anything else, ask us. You’ll get Harry or Ben.</p>
       </div>
-      <div class="faq lg" data-faq>
-        <div><button type="button" data-q aria-expanded="true">Is it really free for franchisees?</button><p class="a">Yes. Our service is free for franchisees. Brands pay us a success fee when someone signs.</p></div>
-        <div><button type="button" data-q aria-expanded="false">Why are brand names hidden until the call?</button><p class="a">It’s easy to go for the name you already know. We’d rather you looked at the budget and the hours first. You’ll hear every name on the call.</p></div>
-        <div class="m-hide"><button type="button" data-q aria-expanded="false">Who will I actually speak to?</button><p class="a">Ben or Harry, the founders. We’ve both worked in hospitality for years and built franchise brands.</p></div>
-        <div><button type="button" data-q aria-expanded="false">Does who pays you change who you recommend?</button><p class="a">No. Brands pay us when someone signs, and Foundry suppliers may pay us too. Neither changes who we recommend.</p></div>
-        <div class="m-hide"><button type="button" data-q aria-expanded="false">What happens after the call?</button><p class="a">We’ll introduce you to the brands you want to meet and get you ready for discovery day. You can see where you’re up to in your portal.</p></div>
+      <div data-tabs>
+        <div class="row faq-tabs" role="group" aria-label="Pick a set of questions">
+          <button type="button" class="pill" aria-pressed="true" aria-controls="faq-us">Working with us</button>
+          <button type="button" class="pill" aria-pressed="false" aria-controls="faq-jargon">Franchise jargon</button>
+        </div>
+        <div class="faq lg" id="faq-us" data-faq>
+          <div><button type="button" data-q aria-expanded="true">Is it really free for franchisees?</button><p class="a">Yes. Our service is free for franchisees. Brands pay us a success fee when someone signs.</p></div>
+          <div><button type="button" data-q aria-expanded="false">Why are brand names hidden until the call?</button><p class="a">It’s easy to go for the name you already know. We’d rather you looked at the budget and the hours first. You’ll hear every name on the call.</p></div>
+          <div class="m-hide"><button type="button" data-q aria-expanded="false">Who will I actually speak to?</button><p class="a">Ben or Harry, the founders. We’ve both worked in hospitality for years and built franchise brands.</p></div>
+          <div><button type="button" data-q aria-expanded="false">Does who pays you change who you recommend?</button><p class="a">No. Brands pay us when someone signs, and Foundry suppliers may pay us too. Neither changes who we recommend.</p></div>
+          <div class="m-hide"><button type="button" data-q aria-expanded="false">What happens after the call?</button><p class="a">We’ll introduce you to the brands you want to meet and get you ready for discovery day. You can see where you’re up to in your portal.</p></div>
+        </div>
+        <div id="faq-jargon">
+          <div class="faq lg" data-faq>
+          <!--jargon:home-->
+          </div>
+          <a class="link mt-8" href="/v2/guides/franchise-jargon/">See all <!--jargon:count--> franchise terms ↗</a>
+        </div>
       </div>
     </div>
   </section>
