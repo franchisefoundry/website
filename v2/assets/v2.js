@@ -71,6 +71,49 @@
     syncFolds()
     if (phone.addEventListener) phone.addEventListener('change', syncFolds)
 
+    // Phones: rows ease in, example scores count up, and the guide card walks through its steps.
+    // Skipped when the phone asks for less motion: everything is then simply there
+    if (phone.matches && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.body.classList.add('moves')
+      var countUp = function (el) {
+        var to = +el.textContent, from
+        requestAnimationFrame(function step(t) {
+          from = from || t
+          var k = Math.min(1, (t - from) / 1100)
+          el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)))
+          if (k < 1) requestAnimationFrame(step)
+        })
+      }
+      var onSee = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return
+          onSee.unobserve(e.target)
+          e.target.classList.add('seen')
+          if (e.target.matches('.p-example li')) countUp($('i', e.target))
+        })
+      }, { threshold: .2 })
+      $$('.p-example li, .how li, .rules li, .steps3 li, .p-guide, .founders .founder').forEach(function (el) { onSee.observe(el) })
+    }
+    var walk = $('.p-guide [data-steps]')
+    if (walk) {
+      var names = walk.getAttribute('data-steps').split('|'), ticks = $$('.p-guide .bars i'), now = 0, timer
+      var goTo = function (n) {
+        now = n
+        ticks.forEach(function (b, i) { b.className = i < n ? 'bar-full' : i === n ? 'bar-now' : '' })
+        walk.children[0].textContent = 'Step ' + (n + 1)
+        walk.children[1].textContent = names[n]
+        walk.classList.remove('pop'); void walk.offsetWidth; walk.classList.add('pop')
+      }
+      goTo(0)
+      // Once through each time the card comes into view, then it rests on the last step
+      if (document.body.classList.contains('moves')) new IntersectionObserver(function (entries) {
+        clearInterval(timer)
+        if (!entries[0].isIntersecting) return
+        goTo(0)
+        timer = setInterval(function () { if (now === names.length - 1) clearInterval(timer); else goTo(now + 1) }, 2600)
+      }, { threshold: .3 }).observe($('.p-guide'))
+    }
+
     // FAQ accordions: one open at a time, the first open to start. On phones they all start
     // closed and open on their own, so the row you tapped doesn't jump
     $$('[data-faq]').forEach(function (faq) {
