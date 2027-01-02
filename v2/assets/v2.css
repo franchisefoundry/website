@@ -264,7 +264,11 @@ a.card:hover { border-color: var(--green); }
 .hero-left { display: flex; flex-direction: column; gap: 22px; max-width: 660px; }
 .hero-right { color: #fff; }
 .slab, .seam { display: none; }
-.hero .marquee { position: relative; z-index: 3; }
+.hero .marquee { position: relative; z-index: 3; height: 92px; }
+/* Home shows the logos bigger than the other strips. Gap and padding go together: the scroll only loops cleanly while gap / 2 - padding / 2 is 16px. */
+.hero .marquee .lab { font-size: 13px; }
+.hero .marquee .track { gap: 52px; padding-left: 20px; }
+.hero .marquee .b-logo { zoom: 1.4; }
 .hero-right-bg { margin: 0 calc(var(--gut) * -1); padding: 40px var(--gut); background: var(--deep); }
 @media (min-width: 1180px) {
   .hero { height: 860px; display: block; }
@@ -277,7 +281,7 @@ a.card:hover { border-color: var(--green); }
   .seam { display: block; position: absolute; inset: 0; z-index: 2; background: var(--gold); clip-path: polygon(59.7% 0, 60.3% 0, 50.3% 100%, 49.7% 100%); transition: clip-path 420ms cubic-bezier(.2,.8,.2,1); pointer-events: none; }
   .hero.wide .slab { clip-path: polygon(59% 0, 100% 0, 100% 100%, 49% 100%); }
   .hero.wide .seam { clip-path: polygon(58.7% 0, 59.3% 0, 49.3% 100%, 48.7% 100%); }
-  .hero .marquee { position: absolute; z-index: 0; left: 0; right: 0; top: 760px; }
+  .hero .marquee { position: absolute; z-index: 0; left: 0; right: 0; top: 768px; }
 }
 /* Past 1440px the diagonal stays put in the middle, instead of drifting off with the screen */
 @media (min-width: 1440px) {
@@ -326,7 +330,7 @@ a.card:hover { border-color: var(--green); }
 .f-cols > div + div { padding-top: 44px; }
 .f-tile { position: relative; overflow: hidden; border-radius: 14px; background: var(--green-2); }
 .f-tile img { width: 100%; height: 100%; object-fit: cover; }
-.f-tile::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(12,18,12,.82)); }
+.f-tile::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12,18,12,.72)); }
 .f-tile b { position: absolute; z-index: 1; left: 14px; bottom: 12px; font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
 .f-tile .ph-tag { color: #C8D6C8; }
 .f-card { padding: 14px; border-radius: 14px; background: #fff; color: var(--ink); }

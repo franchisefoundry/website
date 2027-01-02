@@ -38,6 +38,10 @@ main p a:not(.btn) { padding-block: 12px; }
 .hero-left .eyebrow { font-size: 11px !important; letter-spacing: .04em; }
 .hero-left h1 { text-wrap: balance; }
 .hero + .dark .split { padding-bottom: 20px !important; }
+/* "Who we work with" sits above its logos, so they get the full width */
+.hero .marquee { display: block; height: auto; padding: 16px 0 18px; }
+.hero .marquee .lab { height: auto; padding-bottom: 14px; box-shadow: none; }
+.hero .marquee .track { width: max-content; gap: 40px; padding-left: 8px; margin-left: 8px; }
 
 /* ── About ──────────────────────────────────────────────────────────────── */
 /* Both "guides" buttons open the same page, which is already in the menu */
