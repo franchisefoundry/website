@@ -544,6 +544,12 @@ const MARKERS = {
       </span>
     </a>`,
   'guides:list': () => [FEATURED, ...GUIDES.filter(g => g !== FEATURED)].filter(Boolean).map(guideCard).join('\n      '),
+  // Phone home page: the guide's own numbered headings tick through on the card (v2.js moves it on)
+  'guides:steps': () => {
+    const steps = [...readFileSync(new URL('./v2-src/pages/guides/how-to-buy-a-franchise.html', import.meta.url), 'utf8').matchAll(/<h2[^>]*>\s*\d+\.\s*(.*?)<\/h2>/g)].map(m => m[1].replace(/<[^>]+>/g, '').trim())
+    if (!steps.length) return ''
+    return `<span class="bars" aria-hidden="true">${'<i></i>'.repeat(steps.length)}</span><span class="step" aria-hidden="true" data-steps="${steps.join('|').replace(/"/g, '&quot;')}"><small>Step 1</small><strong>${steps[0]}</strong></span>`
+  },
   'guides:count': () => `${GUIDES.length} GUIDES`,
   'sectors:cards': () => SECTOR_PAGES.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker green">${esc(x.name.toUpperCase())}</span><b>${esc(x.short)} franchises</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">${esc(costs(x).total)}<span class="m-hide"> · ${x.formats.length} FORMATS</span></span></a>`).join('\n      '),
   'formats:cards': () => FORMATS.map(x => `<a class="card stack sector-card" href="/v2/franchises/${x.slug}/"><span class="kicker gold">HOW YOU’D RUN IT</span><b>${esc(x.name)}</b><span class="muted small">${esc(x.lede)}</span><span class="mono xs label">${costs(x).total ? `${esc(costs(x).total)}<span class="m-hide"> · ${esc(x.hours.toUpperCase())}</span>` : `<span class="m-hide">${esc(x.hours.toUpperCase())}</span>`}</span></a>`).join('\n      '),
